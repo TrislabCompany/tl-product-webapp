@@ -1,9 +1,10 @@
 import { LanguageSwitch } from "@trislabcompany/framework-ui";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense } from "react"; // feature:staff-area
 import { useTranslation } from "react-i18next";
 import { Link, Route, Routes } from "react-router";
 import ItemsPage from "./features/items/ItemsPage";
-import { changeLanguage, loadNamespaces } from "./i18n";
+import { changeLanguage } from "./i18n";
+import { loadNamespaces } from "./i18n"; // feature:staff-area
 import type { AppConfig } from "./lib/config";
 
 // The staff area is a page few users open: its code and its texts load together, when it opens.

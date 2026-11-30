@@ -23,9 +23,15 @@ const lazyCatalogs = {
 
 export type LazyNamespace = keyof typeof lazyCatalogs;
 
-// What i18next.d.ts checks every t() key against: the eager and lazy catalogs together.
+/** Every lazy namespace, for the tests, which render pages without their routes. */
+export const LAZY_NAMESPACES = Object.keys(lazyCatalogs) as LazyNamespace[];
+
+type Loaded<T> = T extends () => Promise<{ default: infer C }> ? C : never;
+
+// What i18next.d.ts checks every t() key against: the eager and lazy catalogs together. A product without a lazy
+// namespace keeps an empty lazyCatalogs, and this still compiles.
 export type Catalogs = typeof eagerCatalogs & {
-  [K in LazyNamespace]: Awaited<ReturnType<(typeof lazyCatalogs)[K]>>["default"];
+  [K in LazyNamespace]: Loaded<(typeof lazyCatalogs)[K]>;
 };
 
 export const frameworkI18n = createFrameworkI18n<LazyNamespace>({
