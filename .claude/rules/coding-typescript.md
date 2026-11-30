@@ -12,7 +12,7 @@ Checked by: `pnpm --dir web test`, which runs `tsc --noEmit` (strict), ESLint (`
 ## Types
 
 - No `any`. Use `unknown` and narrow it, or write the type. An `as` cast only at a boundary where the shape is known (a parsed response), as in `api.ts`.
-- The API's types are hand-written in the feature's `api.ts`, with the API's field names (camelCase). Change them in the same PR as the endpoint.
+- The API's types come from its OpenAPI document: `node scripts/api-contract.mjs` writes `openapi/Api.json` and `web/src/api/generated/schema.d.ts`, and the feature's `api.ts` aliases them (`type Schemas = components["schemas"]`). Never edit the generated files; run the script in the same PR as the endpoint and commit what it writes. `ci / ci` fails when they are out of date (`--check`). The generated types make every property required and type numbers as `number`, as the API writes them. Hand-write a type only where the document lacks it, and say why.
 
 ## Components
 

@@ -2,11 +2,13 @@
 // the container, and the Vite dev server locally, pass /api on to the API, so
 // the page and the API share one origin and need no CORS settings.
 
-export interface Item {
-  id: number;
-  name: string;
-  done: boolean;
-}
+import type { components } from "../../api/generated/schema";
+
+/**
+ * The API's item, from its OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs). The entity
+ * marks only `name` as required, but the API writes every field.
+ */
+export type Item = Required<components["schemas"]["Item"]>;
 
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api/items${path}`, {

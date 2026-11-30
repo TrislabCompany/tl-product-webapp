@@ -13,6 +13,7 @@ Checked by: review, and the integration tests for each endpoint. The front end, 
 
 - Every route is under `/api/<feature>` (the `/api` group in `Program.cs`); plural nouns, no verbs in the path: `GET /api/items`, `PUT /api/items/{id}`.
 - Return `TypedResults` and declare every outcome in the lambda's `Results<…>` type, so the OpenAPI document (`/api/openapi/v1.json`) is complete.
+- After changing an endpoint or a DTO, run `node scripts/api-contract.mjs` and commit `openapi/` and `web/src/api/generated/`: the front end's types come from them, and `ci / ci` fails while they are out of date.
 - Errors are always ProblemDetails (RFC 9457) with `traceId`; validation errors are a `ValidationProblem` keyed by the field name in camelCase. Don't invent another error shape.
 - JSON is camelCase. Times are UTC, ISO 8601. A list that can grow past a page takes `page` and `pageSize` (capped) and answers `{ items, page, pageSize, total }`.
 

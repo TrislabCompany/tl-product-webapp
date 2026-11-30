@@ -6,6 +6,7 @@ using Api.Features.Staff; // feature:staff-area
 using Api.Features.Items;
 using Api.Platform;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Trislab.Framework.Eventing;
 using Trislab.Framework.Shared.Health;
 using Trislab.Framework.Shared.Multitenancy;
@@ -107,6 +108,13 @@ builder.Services.AddInvoiceDocumentsSi(); // module:invoice-documents
 // The app's own features: the sample's context, on the same Postgres.
 builder.Services.AddAppDbContext(builder.Configuration);
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>(tags: ["ready"]);
+
+// The OpenAPI document is written at build time by running this host under dotnet-getdocument (scripts/api-contract.mjs).
+// That run only needs the endpoints: no hosted service starts, so no database, cache or job store is reached.
+if (Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider")
+{
+    builder.Services.RemoveAll<IHostedService>();
+}
 
 var app = builder.Build();
 

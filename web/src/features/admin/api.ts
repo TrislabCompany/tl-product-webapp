@@ -1,11 +1,10 @@
 // Calls the staff area of the API: the sign-in of the framework's Identity module, and the staff endpoints
 // under /api/admin, at the relative path /api like every call of the app. Single-tenant mode takes no
 // `tenant` header at sign-in.
+import type { components } from "../../api/generated/schema";
 
-export interface StaffSummary {
-  items: number;
-  doneItems: number;
-}
+/** From the API's OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs). */
+export type StaffSummary = components["schemas"]["StaffSummary"];
 
 /** A failed call: the status, and the trace id of the ProblemDetails answer, which support quotes. */
 export class ApiError extends Error {

@@ -3,12 +3,16 @@
   <PropertyGroup>
     <!-- The mediator's generator warns about a domain event no module handles; the framework turns it off too. -->
     <NoWarn>$(NoWarn);MSG0005</NoWarn>
+    <!-- The OpenAPI document the front end is typed from is written by scripts/api-contract.mjs, not by every build:
+         generating it runs the host under dotnet-getdocument, which a test or image build doesn't need. -->
+    <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Mediator.Abstractions" />
     <PackageReference Include="Mediator.SourceGenerator" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
   </ItemGroup>
 

@@ -1,37 +1,34 @@
 // Calls the framework's InvoiceDocuments module at /api/v1/invoice-documents with the staff member's token. Its
 // permissions are the module's own (the Admin role holds them all); a staff member without them gets 403.
-// Enums travel as numbers, as the framework's JSON writes them.
+// Enums travel as their names: the API writes them with a string converter (Program.cs). The types come from the
+// API's OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs).
+import type { components } from "../../api/generated/schema";
 import { ApiError } from "../admin/api";
 
-export const DocumentType = { Quote: 0, ProForma: 1, Invoice: 2, CreditNote: 3, AdvanceInvoice: 4 } as const;
-export type DocumentType = (typeof DocumentType)[keyof typeof DocumentType];
+type Schemas = components["schemas"];
 
-export const DocumentStatus = { Draft: 0, Issued: 1, Paid: 2, Converted: 3 } as const;
-export type DocumentStatus = (typeof DocumentStatus)[keyof typeof DocumentStatus];
+export type DocumentType = Schemas["DocumentType"];
+export const DocumentType = {
+  Quote: "Quote",
+  ProForma: "ProForma",
+  Invoice: "Invoice",
+  CreditNote: "CreditNote",
+  AdvanceInvoice: "AdvanceInvoice",
+} as const satisfies Record<DocumentType, DocumentType>;
 
-export interface DocumentSummary {
-  id: string;
-  type: DocumentType;
-  status: DocumentStatus;
-  number: string | null;
-  customerName: string;
-  currency: string;
-  issueDate: string | null;
-  dueDate: string | null;
-  totalGross: number;
-  isOverdue: boolean;
-}
+export type DocumentStatus = Schemas["DocumentStatus"];
+export const DocumentStatus = {
+  Draft: "Draft",
+  Issued: "Issued",
+  Paid: "Paid",
+  Converted: "Converted",
+} as const satisfies Record<DocumentStatus, DocumentStatus>;
 
-export interface Customer {
-  id: string;
-  name: string;
-}
+export type DocumentSummary = Schemas["DocumentSummaryDto"];
 
-export interface Item {
-  id: string;
-  name: string;
-  unitPrice: number;
-}
+export type Customer = Schemas["CustomerDto"];
+
+export type Item = Schemas["ItemDto"];
 
 interface Page<T> {
   items: T[];

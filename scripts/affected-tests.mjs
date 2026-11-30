@@ -19,6 +19,8 @@ import { pathToFileURL } from 'node:url';
 export const PARTS = {
   api: ['dotnet test src/App.slnx'],
   web: ['pnpm --dir web install --frozen-lockfile', 'pnpm --dir web test'],
+  // The committed OpenAPI document and the front end's generated types are what the API builds today.
+  contract: ['node scripts/api-contract.mjs --check'],
 };
 
 // path pattern -> the parts it needs ([] = none, 'all' = every part). `*` matches within one folder, `**` across folders.
@@ -47,10 +49,18 @@ export const RULES = [
   ['scripts/affected-tests.mjs', 'all'],
   ['.github/workflows/ci.yml', 'all'],
   // The API: its projects, their build settings and the SDK.
-  ['src/**', ['api']],
-  ['global.json', ['api']],
-  ['nuget.config', ['api']],
+  // The API's tests change no contract.
+  ['src/Tests/**', ['api']],
+  ['src/**', ['api', 'contract']],
+  ['global.json', ['api', 'contract']],
+  ['nuget.config', ['api', 'contract']],
   ['.editorconfig', ['api']],
+  // The contract: the document, the generated types, the generator's version and the script.
+  ['openapi/**', ['contract']],
+  ['web/src/api/generated/**', ['contract', 'web']],
+  ['web/package.json', ['contract', 'web']],
+  ['web/pnpm-lock.yaml', ['contract', 'web']],
+  ['scripts/api-contract.mjs', ['contract', 'web']],
   // The front end, and the scripts and the manifest, which `pnpm --dir web test` checks.
   ['web/**', ['web']],
   ['scripts/**', ['web']],

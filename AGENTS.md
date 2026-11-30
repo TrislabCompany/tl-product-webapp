@@ -58,6 +58,7 @@ cp .env.example .env && docker compose up --build    # the whole app on http://l
 node scripts/affected-tests.mjs                      # the tests this branch affects (--all for everything)
 dotnet test src/App.slnx                             # API tests; the integration tests need Docker
 pnpm --dir web install && pnpm --dir web test        # tsc, ESLint, Vitest and the template checks
+node scripts/api-contract.mjs                        # after an API change: the OpenAPI document and the front end's types
 ```
 
 Run `node scripts/affected-tests.mjs` before every push: `ci / ci` runs the same parts, builds the three images, scans them with Trivy and checks `platform.yaml`. A push to `main` runs everything. Before starting work, check the open issues labelled `ci-main`: a red `main` is fixed by the next PR. How the parts are picked: [docs/getting-started.md](docs/getting-started.md#4-run-the-tests).
