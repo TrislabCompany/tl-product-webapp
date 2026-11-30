@@ -51,10 +51,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         _ = Services;
     }
 
-    // As in an Environment: Development would validate the whole container at start, and fail on the framework's
-    // handlers that need services this API does not register (the framework's own migrator turns that check off too).
+    // As in an Environment, but with the whole container validated when the host is built, as Development does:
+    // a module's handler that needs a service this API doesn't register fails here, not on its first request.
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseEnvironment("Production");
+        builder.UseEnvironment("Production")
+            .UseDefaultServiceProvider(options =>
+            {
+                options.ValidateOnBuild = true;
+                options.ValidateScopes = true;
+            });
 
     public override async ValueTask DisposeAsync()
     {
