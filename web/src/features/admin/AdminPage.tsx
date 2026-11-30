@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ApiError, getSummary, signIn, type StaffSummary } from "./api";
+import { ApiError, asApiError } from "../../lib/apiError";
+import { getSummary, signIn, type StaffSummary } from "./api";
 import { readToken, saveToken } from "./session";
 import InvoiceDocumentsSection from "../invoice-documents/InvoiceDocumentsSection"; // module:invoice-documents
 
@@ -70,7 +71,7 @@ function Summary({ token, onSignOut }: { token: string; onSignOut: () => void })
       if (e instanceof ApiError && e.status === 401) {
         onSignOut(); // the token expired: sign in again
       } else {
-        setError(e instanceof ApiError ? e : new ApiError(0, undefined, String(e)));
+        setError(asApiError(e));
       }
     });
   }, [token, onSignOut]);

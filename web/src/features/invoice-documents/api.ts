@@ -3,7 +3,7 @@
 // Enums travel as their names: the API writes them with a string converter (Program.cs). The types come from the
 // API's OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs).
 import type { components } from "../../api/generated/schema";
-import { ApiError } from "../admin/api";
+import { apiErrorFrom } from "../../lib/apiError";
 
 type Schemas = components["schemas"];
 
@@ -46,13 +46,7 @@ async function call(token: string, method: string, path: string, body?: unknown)
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   if (!response.ok) {
-    let traceId: string | undefined;
-    try {
-      traceId = ((await response.json()) as { traceId?: string }).traceId;
-    } catch {
-      // An answer without a JSON body has no trace id.
-    }
-    throw new ApiError(response.status, traceId, `${method} ${BASE}${path}: ${response.status}`);
+    throw await apiErrorFrom(method, `${BASE}${path}`, response);
   }
   return response;
 }
