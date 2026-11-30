@@ -91,6 +91,10 @@ builder.AddTrislabPlatform(o =>
     o.EnableCaching = true;
     o.EnableMailing = true;
     o.EnableJobs = true;
+    // Files checks the storage quota before an upload; in single-tenant mode the check always allows. // module:files
+    o.EnableQuotas = true; // module:files
+    // Notifications pushes each new notification to the user's open pages through the realtime hub. // module:notifications
+    o.EnableRealtime = true; // module:notifications
 });
 
 // The transactional outbox is framework infrastructure with one owner, so the host registers it once.
