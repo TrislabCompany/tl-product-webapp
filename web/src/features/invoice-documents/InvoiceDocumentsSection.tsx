@@ -171,7 +171,7 @@ function NewDraft({ token, onCreated, onError }: { token: string; onCreated: () 
     <form onSubmit={submit} aria-labelledby="new-draft">
       <h3 id="new-draft">{t("invoicesNewDraft")}</h3>
       <label htmlFor="draft-type">{t("invoicesType")}</label>
-      <select id="draft-type" value={type} onChange={(e) => setType(Number(e.target.value) as DocumentType)}>
+      <select id="draft-type" value={type} onChange={(e) => setType(e.target.value as DocumentType)}>
         {[DocumentType.Invoice, DocumentType.ProForma, DocumentType.Quote].map((value) => (
           <option key={value} value={value}>
             {t(TYPE_KEYS[value])}

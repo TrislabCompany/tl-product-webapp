@@ -79,7 +79,7 @@ node scripts/affected-tests.mjs --dry-run   # only which parts, and why
 node scripts/affected-tests.mjs --all       # everything
 ```
 
-The script has two parts: `api` runs `dotnet test src/App.slnx`, and `web` runs `pnpm --dir web install` and `pnpm --dir web test`. Each changed path picks its parts by the rules at the top of the script: `src/` the API, `web/`, `scripts/` and the manifest the front end, documentation nothing. A path no rule knows runs both, so a new folder is tested until it gets its rule; a product adds its own folders there.
+The script has three parts: `api` runs `dotnet test src/App.slnx`, `web` runs `pnpm --dir web install` and `pnpm --dir web test`, and `contract` runs `node scripts/api-contract.mjs --check`, which fails when the committed OpenAPI document (`openapi/Api.json`) or the front end's generated types (`web/src/api/generated/`) differ from what the API builds today; it builds the API, so it needs `PACKAGES_TOKEN`, and on a fresh checkout it installs `web/node_modules` itself. Each changed path picks its parts by the rules at the top of the script: `src/` the API and the contract, `web/`, `scripts/` and the manifest the front end, `openapi/` and the generated types the contract, documentation nothing. A path no rule knows runs every part, so a new folder is tested until it gets its rule; a product adds its own folders there.
 
 `ci / ci` runs the same script. On a PR it runs the parts the PR affects, and a PR that changes only documentation runs no test, only the Markdown lint and the template manifest check. A push to `main`, the merge, runs everything, and a failure there opens the issue "main is failing: ci / ci".
 

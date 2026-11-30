@@ -64,6 +64,10 @@ paths:
   - { path: platform.yaml, ownership: product }
   - { path: docs/brief.md, ownership: product }
   - { path: web/pnpm-lock.yaml, ownership: product }
+  # Generated from the product's own API: after an update that changes the API, run node scripts/api-contract.mjs
+  # and commit what it writes (ci / ci fails until then). Never merged from the template.
+  - { path: openapi/**, ownership: product }
+  - { path: web/src/api/generated/**, ownership: product }
   # The sample feature, the product's starting point: its endpoints, its context and migrations, its page
   - { path: src/Api/Features/Items/**, ownership: product }
   - { path: src/Api/Data/**, ownership: product }

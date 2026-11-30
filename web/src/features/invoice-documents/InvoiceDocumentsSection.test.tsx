@@ -6,8 +6,8 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 const documents = [
-  { id: "d1", type: 2, status: 0, number: null, customerName: "Example Household", currency: "EUR", issueDate: null, dueDate: null, totalGross: 146.4, isOverdue: false },
-  { id: "d2", type: 2, status: 1, number: "RAC-2026-00002", customerName: "Example Company", currency: "EUR", issueDate: "2026-11-26", dueDate: "2026-12-11", totalGross: 323.3, isOverdue: false },
+  { id: "d1", type: "Invoice", status: "Draft", number: null, customerName: "Example Household", currency: "EUR", issueDate: null, dueDate: null, totalGross: 146.4, isOverdue: false },
+  { id: "d2", type: "Invoice", status: "Issued", number: "RAC-2026-00002", customerName: "Example Company", currency: "EUR", issueDate: "2026-11-26", dueDate: "2026-12-11", totalGross: 323.3, isOverdue: false },
 ];
 
 // Answers by path, so the order of the section's calls doesn't matter.
@@ -73,7 +73,7 @@ test("creates a draft from the chosen customer and item", async () => {
   await waitFor(() => {
     const post = fetch.mock.calls.find(([url, init]) => String(url).endsWith("/documents") && (init as RequestInit)?.method === "POST");
     expect(JSON.parse((post![1] as RequestInit).body as string)).toEqual({
-      type: 2,
+      type: "Invoice",
       customerId: "c1",
       lines: [{ itemId: "i1", quantity: 3 }],
     });

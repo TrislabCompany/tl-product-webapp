@@ -273,7 +273,7 @@ function main() {
       `edited ${edited.length} file(s), deleted ${deleted.size} file(s).`,
   );
   if (!args.dryRun) {
-    console.log('Next: run `dotnet build src/App.slnx` and `pnpm --dir web test`, then update README.md and docs/.');
+    console.log('Next: run `dotnet build src/App.slnx`, `node scripts/api-contract.mjs` (the OpenAPI document and the front end\'s types, without the removed modules) and `pnpm --dir web test`, then update README.md and docs/.');
   }
 }
 
