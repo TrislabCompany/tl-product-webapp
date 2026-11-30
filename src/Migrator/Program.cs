@@ -21,6 +21,7 @@ using Trislab.Modules.Identity; // module:identity
 using Trislab.Modules.InvoiceDocuments; // module:invoice-documents
 using Trislab.Modules.InvoiceDocuments.Si; // module:invoice-documents
 using Trislab.Modules.Notifications; // module:notifications
+using Trislab.Modules.Translations; // module:translations
 using Trislab.Modules.Webhooks; // module:webhooks
 
 // The init container of the api app: it runs to completion before the API starts, in every replica
@@ -80,6 +81,7 @@ var moduleAssemblies = new Assembly[]
     typeof(AuditingModule).Assembly, // module:auditing
     typeof(FilesModule).Assembly, // module:files
     typeof(NotificationsModule).Assembly, // module:notifications
+    typeof(TranslationsModule).Assembly, // module:translations
     typeof(WebhooksModule).Assembly, // module:webhooks
     typeof(InvoiceDocumentsModule).Assembly, // module:invoice-documents
 };

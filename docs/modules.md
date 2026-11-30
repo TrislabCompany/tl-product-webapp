@@ -12,6 +12,7 @@ Every module declares which tenancy modes it supports. A webapp runs in single-t
 | Auditing | An append-only audit trail: entity changes, security events, exceptions and HTTP activity | Recommended |
 | Files | Uploads and downloads with presigned URLs, and the users' avatars | While the product stores files |
 | Notifications | Each user's in-app inbox. Any module adds to it by publishing `UserNotificationRequestedIntegrationEvent` | Optional |
+| Translations | Texts the administrator changes without a release, by language, namespace and key, for the API's messages and the front end alike. Cached by the API and, with an ETag, by the browser. The front end reads them under `web.<namespace>` | Recommended |
 | Webhooks | The webhooks a user sets up, signed and retried | Optional |
 | InvoiceDocuments | The documents the organisation issues to its own customers: customers and items, quotes, pro formas, invoices, credit notes and advance invoices, numbering that never changes, a PDF, e-mail, marked paid by hand, an export for the accountant. Registered with its Slovenian rule pack (`Trislab.Modules.InvoiceDocuments.Si`, VAT, numbering and the required content); a product adds the packs of the countries it serves. In the staff area, `/admin` lists the documents, creates a draft, issues it, marks an invoice paid and opens the PDF | When the organisation issues invoices |
 

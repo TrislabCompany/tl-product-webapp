@@ -57,7 +57,13 @@ Every endpoint of the API needs a signed-in user unless it opts out with `.Allow
 
 `web/src/main.tsx` loads `/config.json` first, starts i18n with the deployment's default language, then renders the app. `App.tsx` holds the routes and the layout; each feature is a folder in `web/src/features/`, and calls the API at the relative path `/api`. The build writes `web/dist/`, which the image serves; hashed files under `/assets/` are cached for a year.
 
-The front end is built on `@trislabcompany/framework-ui`, the framework's npm package: `web/src/i18n.ts` sets up i18next with `createFrameworkI18n`, and the header has its `LanguageSwitch`. Every text is in English (`en-US`) and Slovenian (`sl-SI`): English is in the main bundle, Slovenian is one lazy chunk, loaded when chosen. A text is added to both `web/src/locales/en-US/<namespace>.json` and `sl-SI/`, and read with `t()`; `web/src/i18n.test.ts` fails on a key one language lacks or on different `{{placeholders}}`.
+The front end is built on `@trislabcompany/framework-ui`, the framework's npm package: `web/src/i18n.ts` sets up i18next with `createFrameworkI18n`, and the header has its `LanguageSwitch`. Every text is in English (`en-US`) and Slovenian (`sl-SI`), one file per namespace and language, and each is loaded only when it is used:
+
+- the English of the first screen (`common`, `items`) is in the main bundle;
+- the English of a page few users open (`admin`) loads with the page (`loadNamespaces`);
+- each Slovenian file loads when Slovenian is on screen and a page uses that namespace.
+
+Vite names every file by its content's hash, and nginx lets the browser keep `/assets/` for a year, so a returning user downloads only what changed. Over each namespace the app applies the texts the administrator changed without a release, from the framework's Translations module (`GET /api/v1/translations/overrides?lng=&ns=web.<namespace>`): the API keeps them in its cache, and the browser keeps them and revalidates them with their ETag, so an unchanged set costs a 304. A text is added to both `web/src/locales/en-US/<namespace>.json` and `sl-SI/`, and read with `t()`. `web/src/i18n.test.ts` and `framework-ui-check-i18n` (`pnpm run check:i18n`) fail on a key one language lacks or on different `{{placeholders}}`; the check also fails on a file over 300 keys and on first-screen texts over 24 KiB.
 
 ## 6. The framework
 
