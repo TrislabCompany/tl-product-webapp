@@ -89,6 +89,7 @@ paths:
   # Shared: the template's starting point, which the product may adapt.
   - { path: AGENTS.md, ownership: shared }
   - { path: .claude/rules/**, ownership: shared }
+  - { path: .claude/agents/**, ownership: shared }
   - { path: .github/pull_request_template.md, ownership: shared }
   - { path: docs/**, ownership: shared }
   - { path: scripts/**, ownership: shared }

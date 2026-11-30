@@ -47,6 +47,7 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
 | `template-manifest.yaml` | The ownership of every path, for `update-from-template` ([docs/template-releases.md](docs/template-releases.md)); starter only <!-- starter-only --> |
 | `scripts/` | The affected tests, the manifest check, the template update (`update-from-template.mjs`), and in the starter `init-product.mjs` and its choices |
 | `.claude/rules/` | The coding rules, loaded by path (index below) |
+| `.claude/agents/` | The read-only reviewers run before a PR: `code-reviewer` (the diff against the rules) and `architecture-guard` (the structure, with the build and tests) |
 | `.agents/skills/` | The skills below; the only place skills are written |
 | `.claude/skills/` | One pointer per skill, with the same front matter, so that Claude Code lists it |
 
@@ -102,6 +103,7 @@ The rules for writing code are in `.claude/rules/`. Each has `paths:` front matt
 - Branch from `main` with a short kebab-case topic (`item-due-dates`). One change per PR; a workflow change goes in its own PR.
 - The PR title is an imperative plain sentence of 72 characters or fewer; it becomes the squash commit. Answer the PR template's checklist.
 - A PR merges with `ci / ci` green and one code owner's approval, never your own. The author resolves the threads.
+- Before opening a PR, run the two agents in `.claude/agents/`, `code-reviewer` and `architecture-guard` (another tool: read the file and follow it), and fix what they find.
 - A review checks: correctness and edge cases, a test for each behaviour change, logs per `logging.md`, contracts per `api-contracts.md`, docs updated, no secrets.
 
 ## Docs and tooling
