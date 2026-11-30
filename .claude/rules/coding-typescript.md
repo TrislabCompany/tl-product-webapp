@@ -22,7 +22,7 @@ Checked by: `pnpm --dir web test`, which runs `tsc --noEmit` (strict), ESLint (`
 
 ## Errors and logging
 
-- `api.ts` throws an `Error` with the method, path and status; the page shows the message in its error state. Never swallow a rejected promise.
+- `api.ts` throws an `ApiError` (`web/src/lib/apiError.ts`, built by `apiErrorFrom`) with the method, path, status and the ProblemDetails `traceId`; the page shows the message in its error state. Never swallow a rejected promise.
 - No `console.log` in committed code. A `console.warn` or `console.error` only where the user can't be told, with a short `<area>: <what>` message and no personal data.
 - When the API returns ProblemDetails, show its `traceId` with the error, so the user can quote it (`logging.md`).
 
