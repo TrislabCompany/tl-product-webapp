@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ApiError } from "../admin/api";
+import { type ApiError, asApiError } from "../../lib/apiError";
 import {
   createDraft,
   DocumentStatus,
@@ -207,8 +207,4 @@ function NewDraft({ token, onCreated, onError }: { token: string; onCreated: () 
       <button type="submit">{t("invoicesCreateDraft")}</button>
     </form>
   );
-}
-
-function asApiError(e: unknown): ApiError {
-  return e instanceof ApiError ? e : new ApiError(0, undefined, String(e));
 }
