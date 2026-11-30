@@ -12,14 +12,15 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "tsc --noEmit && pnpm run lint && pnpm run check:colors && pnpm run check:template && vitest run && pnpm run test:scripts",
+    "test": "tsc --noEmit && pnpm run lint && pnpm run check:colors && pnpm run check:i18n && pnpm run check:template && vitest run && pnpm run test:scripts",
     "lint": "eslint . --max-warnings 0",
     "check:colors": "framework-ui-check-colors src",
+    "check:i18n": "framework-ui-check-i18n src/locales --eager common,items",
     "check:template": "cd .. && node scripts/check-template-manifest.mjs",
     "test:scripts": "cd .. && node --test \"scripts/*.test.mjs\""
   },
   "dependencies": {
-    "@trislabcompany/framework-ui": "0.8.0",
+    "@trislabcompany/framework-ui": "0.9.0-pr.59.4",
     "i18next": "26.7.1",
     "i18next-browser-languagedetector": "8.3.0",
     "react": "19.3.1",

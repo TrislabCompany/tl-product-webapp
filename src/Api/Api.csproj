@@ -34,6 +34,8 @@
     <PackageReference Include="Trislab.Modules.Files.Contracts" /> <!-- module:files -->
     <PackageReference Include="Trislab.Modules.Notifications" /> <!-- module:notifications -->
     <PackageReference Include="Trislab.Modules.Notifications.Contracts" /> <!-- module:notifications -->
+    <PackageReference Include="Trislab.Modules.Translations" /> <!-- module:translations -->
+    <PackageReference Include="Trislab.Modules.Translations.Contracts" /> <!-- module:translations -->
     <PackageReference Include="Trislab.Modules.Webhooks" /> <!-- module:webhooks -->
     <PackageReference Include="Trislab.Modules.Webhooks.Contracts" /> <!-- module:webhooks -->
     <PackageReference Include="Trislab.Modules.InvoiceDocuments" /> <!-- module:invoice-documents -->

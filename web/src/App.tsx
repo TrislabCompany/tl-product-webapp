@@ -1,10 +1,14 @@
 import { LanguageSwitch } from "@trislabcompany/framework-ui";
+import { lazy, Suspense } from "react"; // feature:staff-area
 import { useTranslation } from "react-i18next";
 import { Link, Route, Routes } from "react-router";
-import AdminPage from "./features/admin/AdminPage"; // feature:staff-area
 import ItemsPage from "./features/items/ItemsPage";
 import { changeLanguage } from "./i18n";
+import { loadNamespaces } from "./i18n"; // feature:staff-area
 import type { AppConfig } from "./lib/config";
+
+// The staff area is a page few users open: its code and its texts load together, when it opens.
+const AdminPage = lazy(() => Promise.all([import("./features/admin/AdminPage"), loadNamespaces(["admin"])]).then(([page]) => page)); // feature:staff-area
 
 export default function App({ config }: { config: AppConfig }) {
   const { t } = useTranslation();
@@ -23,7 +27,7 @@ export default function App({ config }: { config: AppConfig }) {
       <main>
         <Routes>
           <Route path="/" element={<ItemsPage />} />
-          {config.PUBLIC_STAFF_AREA === "true" && <Route path="/admin" element={<AdminPage />} />} {/* feature:staff-area */}
+          {config.PUBLIC_STAFF_AREA === "true" && <Route path="/admin" element={<Suspense fallback={null}><AdminPage /></Suspense>} />} {/* feature:staff-area */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

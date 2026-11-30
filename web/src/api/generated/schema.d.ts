@@ -1056,6 +1056,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/translations/overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The product's overrides of one language and namespace, with an ETag */
+        get: operations["GetTranslationOverrides"];
+        /** Set the text of one key in one language and namespace */
+        put: operations["SetTranslationOverride"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/translations/overrides/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every translation override of the product, optionally of one language and namespace */
+        get: operations["ListTranslationOverrides"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/translations/overrides/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove one translation override */
+        delete: operations["DeleteTranslationOverride"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audits": {
         parameters: {
             query?: never;
@@ -2773,6 +2825,12 @@ export interface components {
         SetProfileImageCommand: {
             imageUrl: null | string;
         };
+        SetTranslationOverrideCommand: {
+            culture: string;
+            namespace: string;
+            key: string;
+            value: string;
+        };
         SignInResponse: {
             accessToken: null | string;
             refreshToken: null | string;
@@ -2820,6 +2878,16 @@ export interface components {
             refreshTokenExpiresAt: string;
             /** Format: date-time */
             accessTokenExpiresAt: string;
+        };
+        TranslationOverrideDto: {
+            /** Format: uuid */
+            id: string;
+            culture: string;
+            namespace: string;
+            key: string;
+            value: string;
+            /** Format: date-time */
+            updatedAtUtc: string;
         };
         TwoFactorEnrollmentResponse: {
             sharedKey: string;
@@ -5507,6 +5575,98 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetTranslationOverrides: {
+        parameters: {
+            query: {
+                lng: string;
+                ns: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    SetTranslationOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetTranslationOverrideCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationOverrideDto"];
+                };
+            };
+        };
+    };
+    ListTranslationOverrides: {
+        parameters: {
+            query?: {
+                lng?: string;
+                ns?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationOverrideDto"][];
+                };
+            };
+        };
+    };
+    DeleteTranslationOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
