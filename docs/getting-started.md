@@ -91,6 +91,16 @@ The tests of each part:
 | Integration tests | `src/Tests/Integration.Tests` | The API's endpoints, after the real migrator, against a real Postgres 17: sign-in in single-tenant mode, the protected and the public endpoints. The tests start a throw-away container themselves, so Docker must run |
 | Front end | `web/src/**/*.test.ts(x)`, with `pnpm --dir web test` | The type check, the linter, the template manifest check, the components and the English and Slovenian texts with Vitest, and the tests of the scripts |
 
+### A change that needs the framework's pull request
+
+Every `tl-framework` pull request that changes a package publishes a prerelease of all of them: the next MINOR after the newest release, then the pull request and the run, such as `0.7.0-pr.56.1` ([the framework's packages page](https://github.com/TrislabCompany/tl-framework/blob/main/docs/packages.md#3-using-the-packages-in-a-product), item 5). The framework's Renovate preset skips `-pr.` versions, so nothing here takes one by itself. When this repository needs the change, its pull request opens at the same time as the framework's:
+
+1. **Pin the prerelease** that the framework run's summary names: `TrislabFrameworkVersion` in `src/Directory.Packages.props`, and `pnpm --dir web add @trislabcompany/framework-ui@<version> --save-exact`, which updates the lockfile.
+2. **Say `Depends on TrislabCompany/tl-framework#<number>`** in the description. Each push to the framework pull request publishes a new run: pin the newest.
+3. **Before merging, pin the release.** Once the framework pull request is merged and released, set both pins to the release in the same pull request and push. This repository never merges on a prerelease: the PR template's checklist asks for it.
+
+### The images
+
 `ci / ci` also builds the three images, scans them with Trivy and checks `platform.yaml`. To build one image yourself, as the pipeline does:
 
 ```sh
