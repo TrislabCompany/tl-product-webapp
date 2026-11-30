@@ -27,11 +27,12 @@ framework code, a log formatter, correlation middleware or tenancy code here →
 
 ```bash
 grep -rn "using Api.Features\." src/Api/Features --include="*.cs"
-grep -rn "from \"\.\./\.\./features/\|from \"@/features/" web/src/features
+grep -rnE "from \"\.\./[a-z-]+/" web/src/features    # a sibling feature's folder
 ```
 
-A feature may use only its own folder, `src/Api/Data/`, `web/src/lib/`, and the framework's `Contracts`. A hit that
-crosses into another feature → **FAIL**, unless the code moves to `Data/` or `lib/`.
+A feature may use only its own folder, `src/Api/Data/`, `web/src/lib/`, `web/src/api/generated/` and the
+framework's `Contracts`. A hit that crosses into another feature → **FAIL**: what both use moves to `Data/` or
+`lib/`.
 
 ### 3. Platform settings in one place
 
@@ -46,10 +47,11 @@ The known readers are `src/Api/Platform/PlatformConfiguration.cs`, the settings-
 
 ```bash
 grep -rn "\.Migrate(\|MigrateAsync(\|EnsureCreated" src/Api --include="*.cs"   # must be empty
-git diff --name-only origin/main...HEAD -- src/Api/Data/Migrations
+git diff --name-only --diff-filter=MDR origin/main...HEAD -- src/Api/Data/Migrations | grep -v ModelSnapshot   # must be empty
 ```
 
-A migration is added, never edited once on `main` (a changed existing migration file → **FAIL**). In development
+A migration is added, never edited, deleted or renamed once on `main` (any hit above → **FAIL**; the model
+snapshot changes with every new migration, so the grep leaves it out). In development
 mode it may drop or reshape; the PR body must list it.
 
 ### 5. The front end calls the API only from `api.ts`
@@ -81,7 +83,7 @@ of `template-init.yml`). A new module also needs its choice in `scripts/init/cho
 ### 7. Every endpoint signed-in or deliberately public
 
 ```bash
-grep -rn "AllowAnonymous" src/Api --include="*.cs"
+grep -rn "AllowAnonymous" src/Api --include="*.cs"    # a hit in a comment needs no check
 ```
 
 Each hit must be meant to be public (the items sample, `/api/health/info` and the probes `/healthz` and `/readyz`
@@ -99,7 +101,7 @@ node scripts/check-template-manifest.mjs                       # every file has 
 
 ```bash
 dotnet build src/App.slnx 2>&1 | grep -E "warning|error"   # none (TreatWarningsAsErrors)
-node scripts/affected-tests.mjs                            # the parts of ci / ci this change affects
+node scripts/affected-tests.mjs                            # the parts ci / ci runs that this change affects
 ```
 
 The integration tests need Docker; if it isn't running, say so rather than reporting a failure.

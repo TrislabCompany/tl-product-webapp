@@ -72,8 +72,9 @@ packages.
   types; a component never calls `fetch`. Runtime settings come from `web/src/lib/config.ts`.
 - Every text on screen is in `web/src/locales/en-US/<namespace>.json` and `sl-SI/`, read with `t()`; no literal
   text in JSX or in an attribute such as `aria-label`. A new namespace is added to `web/src/i18n.ts`, eager only when
-  the first screen needs it, otherwise lazy and loaded by its page (`loadNamespaces`). Dates and numbers go through
-  the formatters of `@trislabcompany/framework-ui`.
+  the first screen needs it (and then also to the `--eager` list of `check:i18n` in `web/package.json`), otherwise
+  lazy and loaded by its page (`loadNamespaces`). Dates and numbers go through the formatters of
+  `@trislabcompany/framework-ui`.
 - Colours only as the theme's variables; `web/src/theme.css` is the only file with colour values.
 - A `.tsx` file exports only components. No `console.log`; a rejected promise is never swallowed, and the page shows
   the ProblemDetails `traceId` with an error.
@@ -87,7 +88,11 @@ packages.
 
 ### The repository
 
-- `.github/workflows/` unchanged, or the workflow change is alone in its own PR.
+- The platform contract (`AGENTS.md`): every image listens on 8080, runs as a non-root user and pins its base image
+  by digest; `web` and `api` answer `/healthz` and `/readyz`; `platform.yaml` stays within the stamp's caps.
+- `.github/workflows/` unchanged, or the workflow change is alone in its own PR. A tag is never moved or deleted.
+- The PR title is an imperative sentence of 72 characters or fewer; no `Co-Authored-By:` or "generated with" line in
+  a commit or the PR.
 - A new file has an ownership in `template-manifest.yaml` (`node scripts/check-template-manifest.mjs`). A line or
   file only the starter has carries the `starter-only` marker.
 - Framework pins are a release, never a prerelease (no `-pr.` in `TrislabFrameworkVersion` or
