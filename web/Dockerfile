@@ -21,13 +21,14 @@ FROM nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28
 # folders 40-config.sh writes /config.json and the /api upstream into, owned
 # by the nginx user.
 # Upgrades musl and zlib to the Alpine fixes of CVE-2026-107891 and
-# CVE-2026-85091, and nginx, from nginx.org's repository, to 1.30.7, the fix of
+# CVE-2026-85091, OpenSSL (libcrypto3, libssl3) to 3.5.9-r2, the fix of
+# CVE-2026-124709, and nginx, from nginx.org's repository, to 1.30.7, the fix of
 # CVE-2026-113425, CVE-2026-118899, CVE-2026-121810, CVE-2026-123007,
 # CVE-2026-123633 and CVE-2026-123634, until the base image is rebuilt with
 # them; drop these upgrades once Trivy passes without them. nginx upgrades only
 # after the modules are deleted: they pin its old version.
 USER root
-RUN apk upgrade --no-cache musl musl-utils zlib
+RUN apk upgrade --no-cache musl musl-utils zlib libcrypto3 libssl3
 RUN apk del --no-network curl nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
     && apk add --no-cache -X "https://nginx.org/packages/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/main" "nginx>=1.30.7" \
     && install -d -o nginx -g nginx /usr/share/nginx/config /etc/nginx/upstream
