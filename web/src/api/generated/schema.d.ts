@@ -84,6 +84,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/identity/token/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Exchange an API key for an access token
+         * @description A service account's sign-in: the key buys a 15-minute access token in its tenant, with the account's roles. There is no refresh token; exchange the key again.
+         */
+        post: operations["ExchangeApiKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/identity/roles": {
         parameters: {
             query?: never;
@@ -171,6 +191,90 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity/service-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the tenant's service accounts and their keys
+         * @description Every service account of the tenant with its roles and keys. A key's secret is never shown again; its prefix names it.
+         */
+        get: operations["GetServiceAccounts"];
+        put?: never;
+        /**
+         * Create a service account
+         * @description A machine identity in the tenant with these roles. Giving roles also needs the permission to manage user roles. Change its roles later with POST /users/{id}/roles.
+         */
+        post: operations["CreateServiceAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity/service-accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a service account
+         * @description Deactivates the service account and revokes all its keys at once.
+         */
+        delete: operations["DeleteServiceAccount"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity/service-accounts/{id}/keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create an API key
+         * @description Returns the key's secret once: only its hash is kept. Every key expires (1 to 365 days).
+         */
+        post: operations["CreateApiKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity/service-accounts/{id}/keys/{keyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke an API key
+         * @description The key is refused from now on. An access token it already bought lives until it expires (15 minutes at most).
+         */
+        delete: operations["RevokeApiKey"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1007,9 +1111,69 @@ export interface paths {
         put?: never;
         /**
          * Give a tenant an Admin again
-         * @description Platform operators only, after checking with the customer. An active member with the address becomes Admin, or the address is invited as Admin. Nothing else changes; the tenant's active Admins get an e-mail, and the tenant's audit trail records it.
+         * @description The product admin only, after checking with the customer. An active member with the address becomes Admin, or the address is invited as Admin. Nothing else changes; the tenant's active Admins get an e-mail, and the tenant's audit trail records it.
          */
         post: operations["RestoreAdminAccess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity/tenants/{tenantId}/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite a user in a tenant's name
+         * @description The product admin only. The tenant's own invitation to a member without roles; its Admins give the roles. The tenant's audit trail records who sent it and why.
+         */
+        post: operations["InviteToTenant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity/accounts/{id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lock an account
+         * @description The product admin only. Ends every session of the account in every tenant, takes the permissions from its access tokens and refuses its sign-ins and tokens until it is unlocked. A password reset doesn't unlock it. Audited in every tenant of the account, with the reason.
+         */
+        post: operations["LockAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/identity/accounts/{id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unlock an account
+         * @description The product admin only. The account can sign in again with its password; its old sessions stay ended. Audited in every tenant of the account, with the reason.
+         */
+        post: operations["UnlockAccount"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2128,6 +2292,9 @@ export interface components {
             tenant: string;
             tenantName: null | string;
         };
+        AccountLockRequest: {
+            reason: string;
+        };
         AddUsersRequest: {
             userIds: string[];
         };
@@ -2147,6 +2314,25 @@ export interface components {
         AnonymousTypeOfint: {
             /** Format: int32 */
             revokedCount: number;
+        };
+        ApiKeyDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            prefix: string;
+            /** Format: date-time */
+            createdOnUtc: string;
+            /** Format: date-time */
+            expiresAtUtc: string;
+            /** Format: date-time */
+            lastUsedAtUtc: null | string;
+            /** Format: date-time */
+            revokedAtUtc: null | string;
+        };
+        ApiKeyTokenResponse: {
+            accessToken: string;
+            /** Format: date-time */
+            accessTokenExpiresAt: string;
         };
         AssignUserRolesCommand: {
             userId: string;
@@ -2224,6 +2410,11 @@ export interface components {
             code: string;
             password: string;
         };
+        CreateApiKeyRequest: {
+            name: string;
+            /** Format: int32 */
+            expiresInDays: number;
+        };
         CreateCustomerCommand: {
             name: string;
             email: null | string;
@@ -2260,10 +2451,18 @@ export interface components {
             unitPrice: number;
             taxCode: string;
         };
+        CreateServiceAccountCommand: {
+            name: string;
+            roles: null | string[];
+        };
         CreateWebhookSubscriptionCommand: {
             url: string;
             events: string[];
             secret: null | string;
+        };
+        CreatedApiKeyDto: {
+            key: components["schemas"]["ApiKeyDto"];
+            secret: string;
         };
         CustomerDto: {
             /** Format: uuid */
@@ -2384,6 +2583,9 @@ export interface components {
         DocumentType: "Quote" | "ProForma" | "Invoice" | "CreditNote" | "AdvanceInvoice";
         /** @enum {unknown} */
         ExceptionArea: "None" | "Api" | "Worker" | "Ui" | "Infra" | "Unknown";
+        ExchangeApiKeyCommand: {
+            apiKey: string;
+        };
         FileAssetDto: {
             /** Format: uuid */
             id: string;
@@ -2545,6 +2747,12 @@ export interface components {
             acceptedOnUtc: null | string;
             /** Format: date-time */
             revokedOnUtc: null | string;
+        };
+        InviteToTenantRequest: {
+            email: string;
+            reason: string;
+            firstName?: null | string;
+            lastName?: null | string;
         };
         InviteUserCommand: {
             email: string;
@@ -2846,7 +3054,7 @@ export interface components {
             permissions: null | string[];
         };
         /** @enum {unknown} */
-        SecurityAction: "None" | "LoginSucceeded" | "LoginFailed" | "TokenIssued" | "TokenRevoked" | "PasswordChanged" | "RoleAssigned" | "RoleRevoked" | "PermissionDenied" | "PolicyFailed" | "ImpersonationStarted" | "ImpersonationEnded" | "TwoFactorEnabled" | "TwoFactorDisabled" | "InvitationSent" | "InvitationAccepted" | "InvitationRevoked" | "InvitationExpired" | "MembershipAdded" | "MembershipRemoved" | "MembershipDeactivated" | "MembershipActivated" | "TenantSwitched" | "RefreshTokenReuseDetected" | "SessionsRevoked" | "PasswordReset" | "AccountLockedOut" | "ImpersonationRequested" | "ImpersonationApproved" | "ImpersonationDenied" | "AdminAccessRestored" | "RoleCreated" | "RoleUpdated" | "RoleDeleted" | "RolePermissionsChanged" | "GroupCreated" | "GroupUpdated" | "GroupDeleted" | "GroupMembersAdded" | "GroupMemberRemoved";
+        SecurityAction: "None" | "LoginSucceeded" | "LoginFailed" | "TokenIssued" | "TokenRevoked" | "PasswordChanged" | "RoleAssigned" | "RoleRevoked" | "PermissionDenied" | "PolicyFailed" | "ImpersonationStarted" | "ImpersonationEnded" | "TwoFactorEnabled" | "TwoFactorDisabled" | "InvitationSent" | "InvitationAccepted" | "InvitationRevoked" | "InvitationExpired" | "MembershipAdded" | "MembershipRemoved" | "MembershipDeactivated" | "MembershipActivated" | "TenantSwitched" | "RefreshTokenReuseDetected" | "SessionsRevoked" | "PasswordReset" | "AccountLockedOut" | "ImpersonationRequested" | "ImpersonationApproved" | "ImpersonationDenied" | "AdminAccessRestored" | "RoleCreated" | "RoleUpdated" | "RoleDeleted" | "RolePermissionsChanged" | "GroupCreated" | "GroupUpdated" | "GroupDeleted" | "GroupMembersAdded" | "GroupMemberRemoved" | "ServiceAccountCreated" | "ServiceAccountDeleted" | "ApiKeyCreated" | "ApiKeyRevoked" | "ApiKeyRejected" | "AccountLocked" | "AccountUnlocked" | "InvitedByProductAdmin";
         SelectTenantCommand: {
             selectionToken: string;
             tenant: string;
@@ -2858,6 +3066,15 @@ export interface components {
             documentId: string;
             toEmail?: null | string;
             message?: null | string;
+        };
+        ServiceAccountDto: {
+            id: string;
+            name: string;
+            isActive: boolean;
+            /** Format: date-time */
+            createdOnUtc: string;
+            roles: string[];
+            keys: components["schemas"]["ApiKeyDto"][];
         };
         SetProfileImageCommand: {
             imageUrl: null | string;
@@ -3007,6 +3224,7 @@ export interface components {
             email?: null | string;
             isActive?: boolean;
             emailConfirmed?: boolean;
+            isLocked?: boolean;
             phoneNumber?: null | string;
             imageUrl?: null | string;
             twoFactorEnabled?: boolean;
@@ -3273,6 +3491,37 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExchangeApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExchangeApiKeyCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyTokenResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3558,6 +3807,117 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetServiceAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceAccountDto"][];
+                };
+            };
+        };
+    };
+    CreateServiceAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateServiceAccountCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceAccountDto"];
+                };
+            };
+        };
+    };
+    DeleteServiceAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CreateApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateApiKeyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedApiKeyDto"];
+                };
+            };
+        };
+    };
+    RevokeApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                keyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5536,6 +5896,150 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InviteToTenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteToTenantRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LockAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountLockRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UnlockAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountLockRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
