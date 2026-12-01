@@ -23,3 +23,4 @@ Checked by: `dotnet test src/App.slnx` and `pnpm --dir web test`, both in `ci / 
 - No sleeps and no real clock; inject `TimeProvider` where time matters.
 - If Docker isn't running, the integration tests fail at start: that is the environment, not the code. Run `Api.Tests` and say so in the PR.
 - A test that needs a sign-in uses the first administrator or the demo user of the test data (`ApiFactory`, `TestDataSeeder`), never a token built by hand.
+- **How an agent runs tests.** Run `node scripts/affected-tests.mjs` once before the push; never the whole suite locally (CI runs it on `main`). After a failure, re-run only the failed project or file. Never run two test commands at the same time: they interfere. Report a summary, counts and failures, never the output.
