@@ -1,14 +1,20 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent, type JSXElementConstructor } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, asApiError } from "../../lib/apiError";
 import { getSummary, signIn, type StaffSummary } from "./api";
 import { readToken, saveToken } from "./session";
-import InvoiceDocumentsSection from "../invoice-documents/InvoiceDocumentsSection"; // module:invoice-documents
 
 // The staff area at /admin: a sign-in form, then what only staff may see. The API refuses every staff request
 // without a signed-in user who holds the staff permission, so this page only shows what the API allows
 // (docs/staff-area.md). Replace the summary with the product's own staff pages.
-export default function AdminPage() {
+//
+// What the framework's modules add below the summary comes in as `sections` (web/src/staffSections.ts, passed by
+// App.tsx), so the staff area never imports another feature.
+
+/** A section a module adds to the staff area, shown once the summary has loaded, with the staff member's token. */
+export type StaffSection = JSXElementConstructor<{ token: string }>;
+
+export default function AdminPage({ sections = [] }: { sections?: readonly StaffSection[] }) {
   const { t } = useTranslation("admin");
   const [token, setToken] = useState(readToken);
 
@@ -20,7 +26,7 @@ export default function AdminPage() {
   return (
     <>
       <h1>{t("title")}</h1>
-      {token ? <Summary token={token} onSignOut={() => update(undefined)} /> : <SignIn onSignedIn={update} />}
+      {token ? <Summary token={token} sections={sections} onSignOut={() => update(undefined)} /> : <SignIn onSignedIn={update} />}
     </>
   );
 }
@@ -61,7 +67,15 @@ function SignIn({ onSignedIn }: { onSignedIn: (token: string) => void }) {
   );
 }
 
-function Summary({ token, onSignOut }: { token: string; onSignOut: () => void }) {
+function Summary({
+  token,
+  sections,
+  onSignOut,
+}: {
+  token: string;
+  sections: readonly StaffSection[];
+  onSignOut: () => void;
+}) {
   const { t } = useTranslation("admin");
   const [summary, setSummary] = useState<StaffSummary>();
   const [error, setError] = useState<ApiError>();
@@ -99,7 +113,13 @@ function Summary({ token, onSignOut }: { token: string; onSignOut: () => void })
           <dd>{summary.doneItems}</dd>
         </dl>
       )}
-      {summary !== undefined && <InvoiceDocumentsSection token={token} />} {/* module:invoice-documents */}
+      {summary !== undefined && (
+        <Suspense fallback={null}>
+          {sections.map((Section, i) => (
+            <Section key={i} token={token} />
+          ))}
+        </Suspense>
+      )}
     </>
   );
 }
