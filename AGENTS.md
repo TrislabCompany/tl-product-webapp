@@ -62,7 +62,14 @@ pnpm --dir web install && pnpm --dir web test        # tsc, ESLint, Vitest and t
 node scripts/api-contract.mjs                        # after an API change: the OpenAPI document and the front end's types
 ```
 
-Run `node scripts/affected-tests.mjs` before every push: `ci / ci` runs the same parts, builds the three images, scans them with Trivy and checks `platform.yaml`. A push to `main` runs everything. Before starting work, check the open issues labelled `ci-main`: a red `main` is fixed by the next PR. How the parts are picked: [docs/getting-started.md](docs/getting-started.md#4-run-the-tests).
+Run `node scripts/affected-tests.mjs` **once** before every push: `ci / ci` runs the same parts, builds the three images, scans them with Trivy and checks `platform.yaml`. A push to `main` runs everything. Before starting work, check the open issues labelled `ci-main`: a red `main` is fixed by the next PR. How the parts are picked: [docs/getting-started.md](docs/getting-started.md#4-run-the-tests).
+
+How an agent runs tests (they cost time and tokens):
+
+- Never run the whole suite locally (`--all`, or every test project): CI runs it on `main`.
+- After a failure, re-run only the failed test project or file, then the affected-tests command once more before the push.
+- Never run two test commands at the same time: they share ports, containers and build output, and interfere.
+- Report a summary (counts and the failures), never the output.
 
 ## Development mode: breaking changes are allowed
 
@@ -82,7 +89,7 @@ The mode ends when the first product built from this starter goes to production.
 - The API reads the platform's settings (`DATABASE_URL`, `PLATFORM_*`, the secrets) **only** in `src/Api/Platform/PlatformConfiguration.cs`; everything else reads configuration keys ([docs/configuration.md](docs/configuration.md)).
 - The front end calls the API at the relative path `/api`, through its nginx. `/config.json` holds only `PLATFORM_*` and `PUBLIC_*` keys.
 - **Migrations are backward compatible:** the previous API revision keeps serving on the migrated database, and a rollback never reverses one. Add first, drop in a later release; never edit a migration that has run ([docs/deployment.md](docs/deployment.md#3-migrations)). Not yet: in development mode breaking changes are allowed (`AGENTS.md`, "Development mode").
-- **Logs come from the framework.** The framework's logging writes them; this repository has no formatter or correlation code, and `src/Api/appsettings.Production.json` only configures it ([.claude/rules/logging.md](.claude/rules/logging.md)).
+- **Observability comes from the framework.** The framework's logging writes them; this repository has no formatter or correlation code, and `src/Api/appsettings.Production.json` only configures it ([.claude/rules/logging.md](.claude/rules/logging.md), which also covers meters, trace sources and audit versus log).
 - `platform.yaml` stays within the stamp's caps.
 
 ## Coding rules
@@ -94,7 +101,9 @@ The rules for writing code are in `.claude/rules/`. Each has `paths:` front matt
 | Where code goes: features, `Program.cs`, platform settings, the front end's API calls | `architecture.md` |
 | C# style, naming, async, errors | `coding-csharp.md` |
 | TypeScript and React style, errors, naming, texts in both languages, colours | `coding-typescript.md` |
-| Log messages, levels, data never logged, the trace id | `logging.md` |
+| Log messages, levels, data never logged, the trace id, audit versus log, meters and trace sources | `logging.md` (observability) |
+| Permissions, endpoint access, tokens, the staff area, service accounts | `security.md` |
+| Adding a setting or a secret, environment values, `PUBLIC_*` | `configuration.md` |
 | Unit, integration and front-end tests | `testing.md` |
 | Routes, errors, JSON, compatibility, migrations | `api-contracts.md` |
 
@@ -117,7 +126,9 @@ The rules for writing code are in `.claude/rules/`. Each has `paths:` front matt
 - **Release, deploy and promote only with the workflows** ([docs/deployment.md](docs/deployment.md#7-steps-for-developers)). A tag `vX.Y.Z` is never moved or deleted; a wrong release is replaced by the next version. In the template repository itself a tag is `template-webapp/vX.Y.Z`, made only by the `template-release` workflow, never a `v*` tag.
 - **Don't change the workflows** in `.github/workflows/`: they only call the platform's reusable workflows. Ask the platform team.
 - **No framework source here.** Use the packages. A missing feature or a bug in a module is a change in `tl-framework`; do not copy the code, and do not write a log formatter, correlation middleware or tenancy code.
-- **Every endpoint needs a signed-in user unless it opts out.** The framework protects all of them; a public endpoint says `.AllowAnonymous()` (the sample's items and `/api/health/info` do). A staff or admin endpoint requires a permission, never just a sign-in: staff endpoints go inside the group of `Features/Staff/StaffEndpoints.cs`, which `StaffAreaTests` checks.
+- **Every endpoint needs a permission or is explicitly anonymous, with a reason and a test** ([.claude/rules/security.md](.claude/rules/security.md), D-46 of tl-product-ideas). The framework requires a sign-in for all of them; a public endpoint says `.AllowAnonymous()` (`/api/health/info` does; the sample's items still do, a gap step 38b closes). A staff or admin endpoint requires a permission, never just a sign-in: staff endpoints go inside the group of `Features/Staff/StaffEndpoints.cs`, which `StaffAreaTests` checks. The server reads permissions from the database, never from the token.
+- **Reuse before you write, and the rule of three** (D-45 of tl-product-ideas; [.claude/rules/architecture.md](.claude/rules/architecture.md#reuse-and-the-rule-of-three)). Before a new entity, module, endpoint group or UI section, look in the framework's module list (`docs/modules.md`, `tl-framework` `docs/modules.md`, the packages) and reuse. Features are composed in `web/src/App.tsx` (and lists such as `web/src/staffSections.ts`) and never import each other. When a third product needs it, stop and report to the user; nothing moves to the framework without a yes.
+- **A setting follows the configuration rule** ([.claude/rules/configuration.md](.claude/rules/configuration.md), D-47): options class validated at start, default once in `appsettings.json`, value from the stamp, docs.
 - **Colours only in `web/src/theme.css`.** Everything else uses the theme's variables; `pnpm --dir web test` fails on a raw colour ([docs/theme.md](docs/theme.md)).
 - **Every text on screen is in both languages.** A text goes in `web/src/locales/en-US/<namespace>.json` and `sl-SI/`, and is read with `t()`; the test `i18n.test.ts` fails on a key one language lacks.
 - **No secrets** in the repository, the images or `appsettings.json`. They reach the app as environment variables from the stamp's Key Vault. Never read `.env`; `.env.example` lists the names. A token for GitHub Packages is `PACKAGES_TOKEN`, never in a file.

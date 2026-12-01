@@ -16,7 +16,7 @@ packages.
 1. `git status` and `git diff origin/main...HEAD` plus `git diff HEAD` (committed and uncommitted). Group the files
    by area: API feature, `Program.cs`, data and migrations, migrator, front end, tests, docs, scripts.
 2. Check each file against the rule its path loads (`architecture.md`, `coding-csharp.md`, `coding-typescript.md`,
-   `logging.md`, `testing.md`, `api-contracts.md`) and the checklist below.
+   `logging.md`, `testing.md`, `api-contracts.md`, `security.md`, `configuration.md`) and the checklist below.
 3. Report each finding with `file:line`, what is wrong, why it matters here, and a concrete fix. Say plainly when
    there are none.
 
@@ -34,15 +34,32 @@ packages.
 - A line that belongs to a framework module ends with `// module:<name>`, and a staff-area line with
   `// feature:staff-area`, so `init-product` can remove it. An untagged import or registration of a module breaks
   the copies that leave the module out (CI's `init` jobs).
+- **Reuse and the rule of three** (D-45): the PR says what was looked up in the framework's module list
+  (`docs/modules.md`, the packages) before a new entity, module, endpoint group or UI section. A need that a second
+  product has too is kept here with a candidate comment naming the other product, and the PR says so. A third
+  product's need is a stop: the PR reports what can be shared, what stays a profile and what moving it affects, and
+  nothing moved without a yes from the user. Features are composed in `web/src/App.tsx` and lists such as
+  `web/src/staffSections.ts`, and never import each other.
 
 ### Security
 
 - Every endpoint needs a signed-in user unless it says `.AllowAnonymous()`, and an anonymous endpoint must be meant
   to be public. A staff or admin endpoint requires a permission (`.RequirePermission(...)`), never only a sign-in,
   and sits inside the group of `Features/Staff/StaffEndpoints.cs`.
+- Every endpoint is `.RequirePermission(...)` or explicitly `.AllowAnonymous()`, with a reason and a test
+  (`security.md`). Permissions are read from the database, never decided from a token claim or a role name, in the
+  API or the front end. No new place keeps a token in browser storage, no token or e-mail in a log, and a security
+  change (role, group, permission, lock, invitation, key) is audited. "Operator" is written "product admin".
 - No secrets in code, `appsettings*.json`, images or tests; never `.env`. The platform's settings are read only in
   `src/Api/Platform/PlatformConfiguration.cs` (and the migrator's own start-up).
 - The repository is public: no client names, personal data, prices or internal addresses anywhere.
+
+### Configuration (`configuration.md`)
+
+- A new setting follows the rule: its row in `docs/configuration.md`, an options class validated at start in every
+  environment, the default once in `appsettings.json` (no copy in a per-environment file), the value from the
+  stamp, and the name in `.env.example`. Platform names are `UPPER_SNAKE`, product names `Section__Key`. No secret
+  in a committed file except a marked local Development value. The front end reads `PUBLIC_*` only.
 
 ### API and data (`api-contracts.md`, `coding-csharp.md`)
 
@@ -65,6 +82,8 @@ packages.
 - Message templates are constants with PascalCase ids (`{ItemId}`), never `$"…"`. The level fits: `Error` only
   when a person must act. An exception is logged once, where it is handled, with the exception object.
 - Never logged: secrets, tokens, connection strings, bodies, e-mail addresses, names, phone numbers, IP addresses.
+- Observability: a meter or trace source of a module is named `Trislab.Modules.<Name>`. A change a person cares
+  about is audited, not only logged (audit versus log).
 
 ### Front end (`coding-typescript.md`)
 
@@ -83,6 +102,8 @@ packages.
 
 - Every behaviour change has a test that fails without it; a bug fix starts with the reproducing test. An endpoint
   has an integration test for its success and for each typed error.
+- The tests were run the cheap way: the affected-tests command once before the push, never the whole suite locally,
+  only the failed project or file re-run, never two test commands at once, and the report is a summary.
 - Test names are sentences; tests don't share data or depend on order; no sleeps or real clock; a signed-in test
   uses the first administrator or the demo user of the test data, never a hand-made token.
 

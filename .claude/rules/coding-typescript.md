@@ -32,6 +32,16 @@ Checked by: `pnpm --dir web test`, which runs `tsc --noEmit` (strict), ESLint (`
 - A new namespace is added to `web/src/i18n.ts` and to both language folders: to `eagerCatalogs` only when the first screen needs it, otherwise to `lazyCatalogs`, loaded by its page (`loadNamespaces`, as `App.tsx` does for `admin`). `pnpm run check:i18n` keeps the first screen's texts within their budget. Dates and numbers go through the formatters of `@trislabcompany/framework-ui` (`formatDate`, `formatNumber`, `formatMoney`), in the language on screen; the API sends values, never formatted text.
 - `@trislabcompany/framework-ui` is the framework's package: a missing feature or a bug in it is a change in `tl-framework`, not a copy here.
 
+## The client contract
+
+How the front end meets the server (D-45 and D-46 of tl-product-ideas); a module's client package follows it too.
+
+- Call the relative `/api` only, through the feature's `api.ts` and the generated types. Never put the API's address in code or in `/config.json`.
+- Gate by the user's permissions, which the server returns (`/identity/me` and `/identity/permissions`, used from step 38b) and the query cache holds. Hiding a button is a convenience: the server checks again. Never decide from a role name or a token claim.
+- **Tokens.** The target is a BFF that holds the session in an httpOnly cookie, so the browser holds no token (step 38b). Until then the staff area keeps the access token in `sessionStorage` (`web/src/features/admin/session.ts`), with no refresh. Don't add another place that stores a token, and never log one.
+- A module's client package exports only its index (pages, sections, an API client, its i18n namespace, routes as values). Import another package only through its public index, never a deep path.
+- Runtime settings are `PUBLIC_*` only (`lib/config.ts`); a secret never gets that name.
+
 ## Look
 
 - Colours, the font and the radius are the theme's variables (`var(--primary)`, `var(--border)`, `var(--radius-sm)`), never a value. The product's look is `web/src/theme.css`, the only file with colours; `styles.css` holds the layout ([docs/theme.md](../../docs/theme.md)). `framework-ui-check-colors src` fails on a hex value, a colour function or Tailwind's palette anywhere else, and `src/theme.test.ts` on a variable set outside `theme.css`.

@@ -80,7 +80,7 @@ grep -n "Trislab\.Modules\." src/Api/Program.cs src/Migrator/Program.cs | grep -
 An untagged line stays behind when a product leaves the module out, and the copy no longer builds (the `init` jobs
 of `template-init.yml`). A new module also needs its choice in `scripts/init/choices.json` with the tests it removes.
 
-### 7. Every endpoint signed-in or deliberately public
+### 7. Every endpoint has a permission or is deliberately public
 
 ```bash
 grep -rn "AllowAnonymous" src/Api --include="*.cs"    # a hit in a comment needs no check
@@ -89,6 +89,14 @@ grep -rn "AllowAnonymous" src/Api --include="*.cs"    # a hit in a comment needs
 Each hit must be meant to be public (the items sample, `/api/health/info` and the probes `/healthz` and `/readyz`
 are). Staff and admin endpoints sit in
 the group of `src/Api/Features/Staff/StaffEndpoints.cs` and require a permission; `StaffAreaTests` checks it.
+Every other endpoint says `.RequirePermission(...)` or `.AllowAnonymous()` with a reason, and has a test for it. The
+Items sample's anonymous writes are a known gap of step 38b: don't copy them into a new feature.
+
+```bash
+grep -rnE "localStorage|sessionStorage" web/src --include="*.ts" --include="*.tsx" | grep -v "\.test\."   # only features/admin/session.ts until step 38b
+```
+
+Any other place that keeps a token in browser storage → **FAIL**.
 
 ### 8. Workflows and ownership
 
@@ -97,12 +105,34 @@ git diff --name-only origin/main...HEAD -- .github/workflows    # empty, or the 
 node scripts/check-template-manifest.mjs                       # every file has an ownership
 ```
 
-### 9. Build and tests
+### 9. Reuse and the rule of three
+
+For a new entity, module, endpoint group or UI section, the PR says what was looked up in the framework's module
+list (`docs/modules.md`, the packages). A need a second product has stays here with a candidate comment naming the
+other product. A third product's need means the work stops with a report to the user (what can be shared, what stays
+a profile, what moving it affects); anything already moved without a yes → **FAIL**. A new feature that imports
+another feature, or a module's deep path → **FAIL**.
+
+### 10. Configuration and observability
+
+```bash
+git diff origin/main...HEAD -- src/Api/appsettings.json src/Api/appsettings.Production.json docs/configuration.md .env.example
+```
+
+A new setting has its row in `docs/configuration.md`, validated options, one default in `appsettings.json`, and a name
+in `.env.example`; a deployed environment has no copy of a default. No secret in a committed file, and no front-end
+runtime key that is not `PUBLIC_*`. No log line carries an e-mail, name, phone or token, and a change a person cares
+about is audited, not only logged.
+
+### 11. Build and tests
 
 ```bash
 dotnet build src/App.slnx 2>&1 | grep -E "warning|error"   # none (TreatWarningsAsErrors)
 node scripts/affected-tests.mjs                            # the parts ci / ci runs that this change affects
 ```
+
+Run the affected-tests command once; never the whole suite (`--all` is CI's job); re-run only a failed project or
+file; never run two test commands at the same time; report counts and failures, not the output.
 
 The integration tests need Docker; if it isn't running, say so rather than reporting a failure.
 
@@ -117,7 +147,9 @@ Platform settings    : ✅ one place | ❌ read at {file:line}
 Migrations           : ✅ migrator only, none edited | ❌ {file}
 API calls            : ✅ only api.ts, contract current | ❌ {file:line} / contract out of date
 init-product tags    : ✅ tagged | ❌ untagged {file:line}
-Endpoint access      : ✅ | ❌ {endpoint} public or unpermissioned
+Endpoint access      : ✅ | ❌ {endpoint} public or unpermissioned / token in browser storage
+Reuse                : ✅ looked up, no cross-feature import | ❌ {what}
+Configuration / logs : ✅ | ❌ {setting or log line}
 Workflows / manifest : ✅ | ❌ {what}
 Build / tests        : ✅ 0 warnings, affected tests pass | ❌ {n}
 
