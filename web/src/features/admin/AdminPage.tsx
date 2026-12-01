@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState, type FormEvent, type JSXElementConstruct
 import { useTranslation } from "react-i18next";
 import { ApiError, asApiError } from "../../lib/apiError";
 import { getSummary, signIn, type StaffSummary } from "./api";
-import { readToken, saveToken } from "./session";
+import { readToken, saveToken } from "../../lib/session";
 
 // The staff area at /admin: a sign-in form, then what only staff may see. The API refuses every staff request
 // without a signed-in user who holds the staff permission, so this page only shows what the API allows

@@ -75,6 +75,22 @@ public class StaffAreaTests(ApiFactory factory)
         Assert.True(summary!.Items >= 3);
     }
 
+    // The Staff role holds the permissions of what the staff area shows (src/Migrator/StaffRoleSeeder.cs): each
+    // section's reads answer the staff user. A section adds its paths on its module's line.
+    [Theory]
+    [InlineData("/api/admin/summary")]
+    [InlineData("/api/v1/invoice-documents/documents?pageSize=50")] // module:invoice-documents
+    [InlineData("/api/v1/invoice-documents/customers?pageSize=100")] // module:invoice-documents
+    [InlineData("/api/v1/invoice-documents/items?pageSize=100")] // module:invoice-documents
+    public async Task Lets_the_staff_role_read_what_the_staff_area_shows(string path)
+    {
+        var staff = await SignedInAsync("staff@example.com", DemoPassword);
+
+        var response = await staff.GetAsync(new Uri(path, UriKind.Relative), Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
     // The path of every staff endpoint without a route parameter, read from the running app.
     private IEnumerable<string> StaffPaths() =>
         StaffEndpointsOf(factory).Select(e => e.RoutePattern.RawText!).Where(p => !p.Contains('{', StringComparison.Ordinal));

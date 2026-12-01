@@ -31,7 +31,7 @@ What works on the first deploy, with no change:
 - The sample feature, a list of items with forms, ready to replace with your own features.
 - **The framework in single-tenant mode:** one fixed tenant set in configuration, no tenant catalog, sign-up, plans or quotas. Sign-in, users, roles and sessions (Identity), the audit trail (Auditing), files, in-app notifications and webhooks are registered; `init-product` removes the ones a product does not need ([docs/modules.md](docs/modules.md)).
 - **An optional staff area under `/admin`,** for an app with a public part: staff sign in through the framework's Identity, and every `/api/admin` endpoint answers only to a user with the staff permission; a test fails if one answers without a sign-in ([docs/staff-area.md](docs/staff-area.md)). `init-product` removes it unless the product keeps it.
-- **Every endpoint protected by default:** the framework requires a signed-in user unless the endpoint says `.AllowAnonymous()`. The sample's items and the health info are public on purpose.
+- **Every endpoint protected by default:** the framework requires a signed-in user unless the endpoint says `.AllowAnonymous()`. The sample's list of items and the health info are public on purpose; changing an item needs a staff sign-in. Rate limiting is on.
 - **A front end on `@trislabcompany/framework-ui`,** with every text in English and Slovenian, a language switch, and a test that fails when one language lacks a key.
 - **Mail** through Azure Communication Services, with the framework's SMTP sender; off until the stamp passes its credentials.
 - **Logs and correlation from the framework,** as JSON lines in every deployed Environment; this repository has no logging code of its own.

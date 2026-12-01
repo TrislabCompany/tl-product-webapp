@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { createItem, deleteItem, listItems, updateItem, type Item } from "./api";
+import { canChangeItems, createItem, deleteItem, listItems, updateItem, type Item } from "./api";
 
-// The sample feature: a list of items, a form that adds one, and a form per
-// item that renames it. Replace it with the product's own features.
+// The sample feature: a list of items for everyone and, for a signed-in staff
+// member, a form that adds one and a form per item that renames it. Replace it
+// with the product's own features.
 export default function ItemsPage() {
   const { t } = useTranslation("items");
+  const [canChange] = useState(canChangeItems);
   const [items, setItems] = useState<Item[]>();
   const [error, setError] = useState<string>();
   const [name, setName] = useState("");
@@ -48,22 +50,26 @@ export default function ItemsPage() {
     <>
       <h1>{t("title")}</h1>
       {error && <p role="alert">{error}</p>}
-      <form onSubmit={add} className="add">
-        <label htmlFor="new-item">{t("newItem")}</label>
-        <input id="new-item" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} required />
-        <button type="submit" disabled={!name.trim()}>
-          {t("add")}
-        </button>
-      </form>
+      {canChange ? (
+        <form onSubmit={add} className="add">
+          <label htmlFor="new-item">{t("newItem")}</label>
+          <input id="new-item" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} required />
+          <button type="submit" disabled={!name.trim()}>
+            {t("add")}
+          </button>
+        </form>
+      ) : (
+        <p>{t("readOnly")}</p>
+      )}
       {items === undefined ? (
         !error && <p>Loading…</p>
       ) : items.length === 0 ? (
         <p>{t("empty")}</p>
       ) : (
         <ul className="items">
-          {items.map((item) => (
-            <ItemRow key={item.id} item={item} onSave={save} onDelete={remove} />
-          ))}
+          {items.map((item) =>
+            canChange ? <ItemRow key={item.id} item={item} onSave={save} onDelete={remove} /> : <li key={item.id}>{item.name}</li>,
+          )}
         </ul>
       )}
     </>

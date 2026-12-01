@@ -7,5 +7,6 @@
   "doneLabel": "{{name}} done",
   "nameLabel": "Name of {{name}}",
   "save": "Save",
-  "delete": "Delete"
+  "delete": "Delete",
+  "readOnly": "Only signed-in staff can change the items."
 }

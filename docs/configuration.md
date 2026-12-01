@@ -21,6 +21,8 @@ The platform sets environment variables on each app. Locally, `.env` sets the sa
 | `REDIS_URL` | `api`, `migrator` | The stamp's `cache`, when it has one | Not set |
 | `StaffArea__Enabled` | `api` | `apps[].env` of `api`: `true` maps the staff area under `/api/admin`; default `false` ([staff-area.md](staff-area.md)) | `true` |
 | `TenancyOptions__SingleTenant__*` | `api`, `migrator` | `apps[].env`, the same values for both ([section 2a](#2a-tenancy-mode)) | `src/Api/appsettings.json` |
+| `RateLimitingOptions__*` | `api` | `apps[].env` of `api`, only to raise a limit: on by default, per tenant (1000), user (200) and address (300) a minute, and 10 sign-ins a minute per address. Never `Enabled` false | `src/Api/appsettings.json` |
+| `TrustedProxyOptions__*` | `api` | Not set: `appsettings.json` trusts the private networks and three hops (the web app's ingress, nginx, the API's ingress), so the limits and the audit see the visitor's address | `src/Api/appsettings.json` |
 | `PUBLIC_*` | `web` | `apps[].env` of `web` in `stamp.yaml` | `PUBLIC_DEFAULT_LANGUAGE`, `PUBLIC_STAFF_AREA` |
 | `API_UPSTREAM` | `web` | Never in a stamp | `http://api:8080`, in `docker-compose.yml` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `api`, `migrator` | Not set: the stamp collects the logs from the console | Empty, or the Aspire dashboard ([local-ports.md](local-ports.md#4-logs-traces-and-metrics-the-aspire-dashboard)) |

@@ -44,7 +44,7 @@ A module the framework does not have yet is built in `tl-framework`, never here.
 
 ## 4. The staff area
 
-The optional `/admin` area is a feature of the starter, not a module: it uses Identity, which is always kept, and `init-product --features staff-area` keeps it (without the option, it is removed). The invoice pages (`web/src/features/invoice-documents/`) belong to both: they go when either the staff area or the module goes. The staff page doesn't import them: `web/src/staffSections.ts` lists what modules add to the staff area, `App.tsx` passes the list to it, and `init-product` removes a module's line from that file, or the whole file with the staff area. The documents' API keeps its own permissions, which the Admin role holds; a member of the `Staff` role alone sees a message instead. How it works and how to switch it on: [staff-area.md](staff-area.md).
+The optional `/admin` area is a feature of the starter, not a module: it uses Identity, which is always kept, and `init-product --features staff-area` keeps it (without the option, it is removed). The invoice pages (`web/src/features/invoice-documents/`) belong to both: they go when either the staff area or the module goes. The staff page doesn't import them: `web/src/staffSections.ts` lists what modules add to the staff area, `App.tsx` passes the list to it, and `init-product` removes a module's line from that file, or the whole file with the staff area. The documents' API keeps its own permissions, which the Admin role holds; the `Staff` role holds those the section uses (view, create, issue, mark paid, and view customers and items), on lines that `init-product` removes with the module. How it works and how to switch it on: [staff-area.md](staff-area.md).
 
 ## 5. Test data
 

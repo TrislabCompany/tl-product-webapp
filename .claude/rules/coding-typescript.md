@@ -38,7 +38,7 @@ How the front end meets the server (D-45 and D-46 of tl-product-ideas); a module
 
 - Call the relative `/api` only, through the feature's `api.ts` and the generated types. Never put the API's address in code or in `/config.json`.
 - Gate by the user's permissions, which the server returns (`/identity/me` and `/identity/permissions`, used from step 38b) and the query cache holds. Hiding a button is a convenience: the server checks again. Never decide from a role name or a token claim.
-- **Tokens.** The target is a BFF that holds the session in an httpOnly cookie, so the browser holds no token (step 38b). Until then the staff area keeps the access token in `sessionStorage` (`web/src/features/admin/session.ts`), with no refresh. Don't add another place that stores a token, and never log one.
+- **Tokens.** The target is a BFF that holds the session in an httpOnly cookie, so the browser holds no token (step 38b). Until then the staff area keeps the access token in `sessionStorage` (`web/src/lib/session.ts`, which the staff area writes and the items page reads), with no refresh. Don't add another place that stores a token, and never log one.
 - A module's client package exports only its index (pages, sections, an API client, its i18n namespace, routes as values). Import another package only through its public index, never a deep path.
 - Runtime settings are `PUBLIC_*` only (`lib/config.ts`); a secret never gets that name.
 

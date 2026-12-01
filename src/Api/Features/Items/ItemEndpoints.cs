@@ -1,12 +1,14 @@
 using Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Trislab.Framework.Shared.Identity.Authorization;
 
 namespace Api.Features.Items;
 
 /// <summary>
 /// The sample feature: list, add, change and delete items, under /api/items. The framework requires a signed-in
-/// user for every endpoint unless it opts out, so a public part of the product says so, as the sample does.
+/// user for every endpoint unless it opts out. The list is public, and says so; every write needs
+/// <see cref="ItemPermissions.Manage"/>, which the Admin and Staff roles have.
 /// </summary>
 public static class ItemEndpoints
 {
@@ -14,12 +16,16 @@ public static class ItemEndpoints
 
     public static void MapItems(this IEndpointRouteBuilder api)
     {
-        var items = api.MapGroup("/items").WithTags("Items").AllowAnonymous();
+        var items = api.MapGroup("/items").WithTags("Items");
 
+        // Public on purpose: the sample's front page shows the list to everyone (ApiTests checks it).
         items.MapGet("/", async (AppDbContext db, CancellationToken ct) =>
-            await db.Items.AsNoTracking().OrderBy(i => i.Id).ToListAsync(ct));
+            await db.Items.AsNoTracking().OrderBy(i => i.Id).ToListAsync(ct))
+            .AllowAnonymous();
 
-        items.MapPost("/", async Task<Results<Created<Item>, ValidationProblem>> (ItemRequest request, AppDbContext db, CancellationToken ct) =>
+        var writes = items.MapGroup("").RequirePermission(ItemPermissions.Manage);
+
+        writes.MapPost("/", async Task<Results<Created<Item>, ValidationProblem>> (ItemRequest request, AppDbContext db, CancellationToken ct) =>
         {
             if (Validate(request) is { } problem)
             {
@@ -32,7 +38,7 @@ public static class ItemEndpoints
             return TypedResults.Created($"/api/items/{item.Id}", item);
         });
 
-        items.MapPut("/{id:int}", async Task<Results<Ok<Item>, NotFound, ValidationProblem>> (int id, ItemRequest request, AppDbContext db, CancellationToken ct) =>
+        writes.MapPut("/{id:int}", async Task<Results<Ok<Item>, NotFound, ValidationProblem>> (int id, ItemRequest request, AppDbContext db, CancellationToken ct) =>
         {
             if (Validate(request) is { } problem)
             {
@@ -51,7 +57,7 @@ public static class ItemEndpoints
             return TypedResults.Ok(item);
         });
 
-        items.MapDelete("/{id:int}", async Task<Results<NoContent, NotFound>> (int id, AppDbContext db, CancellationToken ct) =>
+        writes.MapDelete("/{id:int}", async Task<Results<NoContent, NotFound>> (int id, AppDbContext db, CancellationToken ct) =>
             await db.Items.Where(i => i.Id == id).ExecuteDeleteAsync(ct) == 0
                 ? TypedResults.NotFound()
                 : TypedResults.NoContent());

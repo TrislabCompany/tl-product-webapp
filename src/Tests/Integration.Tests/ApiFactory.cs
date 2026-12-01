@@ -38,6 +38,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["SEED_ADMIN_PASSWORD"] = AdminPassword,
             ["SEED_TEST_DATA"] = "true",
             ["StaffArea__Enabled"] = "true",
+            // Rate limiting stays on, as appsettings.json ships it. The test server has no client address, so every
+            // sign-in of the suite shares one partition of the sign-in limit, and every request the one tenant's:
+            // only those two limits are raised.
+            ["RateLimitingOptions__Auth__PermitLimit"] = "10000",
+            ["RateLimitingOptions__Tenant__PermitLimit"] = "100000",
         };
         foreach (var (name, value) in settings)
         {
