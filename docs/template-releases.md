@@ -30,7 +30,7 @@ The rules of `template-only` and `sample` come first in `template-manifest.yaml`
 
 `node scripts/init-product.mjs` (input: the options, and `scripts/init/choices.json`) turns a new copy of the template into a product: [modules.md](modules.md#2-choose-the-modules-of-a-product) says what it does. A change to the template must keep it working:
 
-- A line that belongs to a framework module ends with `module:<name>` (a `using`, a `typeof` in the mediator's assemblies, the assembly in `moduleAssemblies`, a package reference, a package version), in `src/Api/Program.cs`, `src/Migrator/Program.cs`, `src/Api/Api.csproj` or `src/Directory.Packages.props`. A line of an optional feature ends with `feature:<name>`, also in `web/src/App.tsx`. Keep each tagged construct on one line.
+- A line that belongs to a framework module ends with `module:<name>` (a `using`, a `typeof` in the mediator's assemblies, the assembly in `moduleAssemblies`, a package reference, a package version), in `src/Api/Program.cs`, `src/Migrator/Program.cs`, `src/Api/Api.csproj` or `src/Directory.Packages.props`. A line of an optional feature ends with `feature:<name>`, also in `web/src/App.tsx`. Keep each tagged construct on one line. `init-product` edits only the files in `MARKED_FILES` (`scripts/init-product.mjs`); its test fails when a file with a marker is missing from the list.
 - A new module, or a module's own file, is added to `scripts/init/choices.json`.
 - A new path that only makes sense in the template gets the class `template-only` before the broad rules.
 

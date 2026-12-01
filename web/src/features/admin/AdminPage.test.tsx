@@ -67,6 +67,28 @@ test("picks the app's one tenant when the server asks for a tenant choice", asyn
   expect(fetch).toHaveBeenNthCalledWith(3, "/api/admin/summary", { headers: { Authorization: "Bearer token-3" } });
 });
 
+test("shows the modules' sections below the summary, with the staff member's token", async () => {
+  sessionStorage.setItem("tl-product-webapp.staff-token", "token-4");
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ items: 3, doneItems: 1 })));
+  const Section = ({ token }: { token: string }) => <p>section with {token}</p>;
+
+  render(<AdminPage sections={[Section]} />);
+
+  expect(await screen.findByText("section with token-4")).toBeTruthy();
+  expect(screen.getByText("Items done")).toBeTruthy();
+});
+
+test("shows no section before the summary has loaded", async () => {
+  sessionStorage.setItem("tl-product-webapp.staff-token", "token-5");
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ title: "Forbidden" }, 403)));
+  const Section = () => <p>a section</p>;
+
+  render(<AdminPage sections={[Section]} />);
+
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  expect(screen.queryByText("a section")).toBeNull();
+});
+
 test("says so when the e-mail or the password is wrong", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ title: "Unauthorized" }, 401)));
 
