@@ -68,6 +68,7 @@ How an agent runs tests (they cost time and tokens):
 
 - Never run the whole suite locally (`--all`, or every test project): CI runs it on `main`.
 - After a failure, re-run only the failed test project or file, then the affected-tests command once more before the push.
+- A passing run is final. Never run the same tests again without an edit in between (not to confirm, not in the background), and never a wider run after the affected tests passed: push, and let CI run the rest. The test-cost report of step 38a counted about 300 such re-runs, five to six hours of waiting.
 - Never run two test commands at the same time: they share ports, containers and build output, and interfere.
 - Report a summary (counts and the failures), never the output.
 
@@ -120,6 +121,7 @@ The rules for writing code are in `.claude/rules/`. Each has `paths:` front matt
 - The build runs with `TreatWarningsAsErrors`: a warning fails it. Fix it; a suppression needs a `Justification`.
 - Tools are pinned: the SDK in `global.json`, pnpm in `web/package.json` (`packageManager`), the framework in `src/Directory.Packages.props` (`TrislabFrameworkVersion`: in the starter Renovate raises it to each published version, in a webapp only a template update does ([docs/upgrading/README.md](docs/upgrading/README.md#the-framework-version)); take every MINOR in order).
 - `README.md` says what the app is and how to run it; `docs/` how it works on the platform; `.claude/rules/` how code is written here. Change the rule when you change the convention.
+- **Read narrowly: output costs tokens.** Every line a command prints stays in the context and is read again on every later turn; in the test-cost report of step 38a, whole-file reads and full git output were over 70% of that cost, tests under 3%. Find first, then read only the lines you need: `grep -n` (or the Grep tool), then `sed -n 'a,bp'` (or Read with an offset and a limit). Never print a whole file longer than about 150 lines, nor a generated one (lock files, migration snapshots, OpenAPI documents, build output). Git: `git diff --stat` before a diff, then one file's diff; `git log --oneline -n 20`; `git show <ref>:<path> | sed -n 'a,bp'`. GitHub: `gh … --json <fields>`; a failed CI job with `gh run view <id> --log-failed | tail -n 80`, never the whole log. Cut long command output with `tail`, `head` or `grep`.
 
 ## Rules
 
