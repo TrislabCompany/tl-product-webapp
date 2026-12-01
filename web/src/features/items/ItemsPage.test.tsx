@@ -8,18 +8,34 @@ const json = (body: unknown, status = 200) =>
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  sessionStorage.clear();
 });
 
-test("lists the items from /api/items", async () => {
+const signInStaff = () => sessionStorage.setItem("tl-product-webapp.staff-token", "staff-token");
+
+test("shows the items read-only to a visitor who isn't signed in", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json([{ id: 1, name: "First item", done: false }])));
+
+  render(<ItemsPage />);
+
+  expect(await screen.findByText("First item")).toBeTruthy();
+  expect(screen.getByText("Only signed-in staff can change the items.")).toBeTruthy();
+  expect(screen.queryByLabelText("New item")).toBeNull();
+  expect(screen.queryByLabelText("Name of First item")).toBeNull();
+  expect(fetch).toHaveBeenCalledWith("/api/items", expect.anything());
+});
+
+test("lets a signed-in staff member change the items", async () => {
+  signInStaff();
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json([{ id: 1, name: "First item", done: false }])));
 
   render(<ItemsPage />);
 
   expect(await screen.findByLabelText("Name of First item")).toHaveProperty("value", "First item");
-  expect(fetch).toHaveBeenCalledWith("/api/items", expect.anything());
 });
 
-test("adds an item through the form", async () => {
+test("adds an item through the form with the staff member's token", async () => {
+  signInStaff();
   const fetch = vi
     .fn()
     .mockResolvedValueOnce(json([]))
@@ -32,7 +48,13 @@ test("adds an item through the form", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
   expect(await screen.findByLabelText("Name of Second item")).toBeTruthy();
-  expect(fetch).toHaveBeenLastCalledWith("/api/items", expect.objectContaining({ method: "POST" }));
+  expect(fetch).toHaveBeenLastCalledWith(
+    "/api/items",
+    expect.objectContaining({
+      method: "POST",
+      headers: expect.objectContaining({ Authorization: "Bearer staff-token" }),
+    }),
+  );
 });
 
 test("shows an error when the API fails", async () => {

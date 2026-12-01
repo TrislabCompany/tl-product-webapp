@@ -1,5 +1,6 @@
 using System.Reflection;
 using Api.Data;
+using Api.Features.Items;
 using Api.Features.Staff; // feature:staff-area
 using Api.Platform;
 using Finbuckle.MultiTenant.Abstractions;
@@ -87,6 +88,7 @@ var moduleAssemblies = new Assembly[]
 };
 
 StaffPermissions.Register(); // feature:staff-area
+ItemPermissions.Register();
 builder.AddTrislabTenancy(t => t.UseSingleTenant());
 moduleAssemblies = ModuleLoader.SelectSupported(TenancyOptions.ReadMode(builder.Configuration), moduleAssemblies);
 

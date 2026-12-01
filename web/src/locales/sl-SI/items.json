@@ -7,5 +7,6 @@
   "doneLabel": "{{name}} je opravljeno",
   "nameLabel": "Ime postavke {{name}}",
   "save": "Shrani",
-  "delete": "Izbriši"
+  "delete": "Izbriši",
+  "readOnly": "Postavke lahko spreminja le prijavljeno osebje."
 }

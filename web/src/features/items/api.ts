@@ -3,6 +3,7 @@
 // the page and the API share one origin and need no CORS settings.
 
 import type { components } from "../../api/generated/schema";
+import { readToken } from "../../lib/session";
 
 /**
  * The API's item, from its OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs). The entity
@@ -10,10 +11,18 @@ import type { components } from "../../api/generated/schema";
  */
 export type Item = Required<components["schemas"]["Item"]>;
 
+/** Whether a staff member is signed in: only they may change items (`Permissions.Items.Manage`). */
+export const canChangeItems = () => readToken() !== undefined;
+
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = readToken();
   const response = await fetch(`/api/items${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...init?.headers,
+    },
   });
   if (!response.ok) {
     throw new Error(`${init?.method ?? "GET"} /api/items${path}: ${response.status}`);

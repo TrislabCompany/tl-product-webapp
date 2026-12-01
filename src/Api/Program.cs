@@ -83,8 +83,10 @@ var moduleAssemblies = new Assembly[]
     typeof(InvoiceDocumentsModule).Assembly, // module:invoice-documents
 };
 
-// The permission of the optional staff area, registered before the modules (docs/staff-area.md).
+// The app's own permissions, registered before the modules: the optional staff area's (docs/staff-area.md) and
+// the sample's.
 StaffPermissions.Register(); // feature:staff-area
+ItemPermissions.Register();
 
 // Tenancy first: one fixed tenant, set in TenancyOptions:SingleTenant (docs/configuration.md). There is no
 // tenant catalog, sign-up, plan or quota. SelectSupported drops any module the mode does not support.

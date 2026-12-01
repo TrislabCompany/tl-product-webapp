@@ -90,10 +90,11 @@ Each hit must be meant to be public (the items sample, `/api/health/info` and th
 are). Staff and admin endpoints sit in
 the group of `src/Api/Features/Staff/StaffEndpoints.cs` and require a permission; `StaffAreaTests` checks it.
 Every other endpoint says `.RequirePermission(...)` or `.AllowAnonymous()` with a reason, and has a test for it. The
-Items sample's anonymous writes are a known gap of step 38b: don't copy them into a new feature.
+Items sample shows the pattern: a public list (`.AllowAnonymous()` with a reason) and writes that require
+`Permissions.Items.Manage`.
 
 ```bash
-grep -rnE "localStorage|sessionStorage" web/src --include="*.ts" --include="*.tsx" | grep -v "\.test\."   # only features/admin/session.ts until step 38b
+grep -rnE "localStorage|sessionStorage" web/src --include="*.ts" --include="*.tsx" | grep -v "\.test\."   # only lib/session.ts until the BFF of step 38b
 ```
 
 Any other place that keeps a token in browser storage → **FAIL**.
