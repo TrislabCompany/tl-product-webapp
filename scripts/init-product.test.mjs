@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { localCompose, localEnv, localLaunch, parseArgs, plan, portBlock, removeMarkedLines, removeStarterLines } from './init-product.mjs';
+import {
+  localCompose,
+  localEnv,
+  localLaunch,
+  MARKED_FILES,
+  parseArgs,
+  plan,
+  portBlock,
+  removeMarkedLines,
+  removeStarterLines,
+} from './init-product.mjs';
 
 const registry = {
   modules: { identity: { required: true }, files: {}, notifications: {}, webhooks: { needs: ['identity'] } },
@@ -21,6 +33,15 @@ test('removes the lines of a module that is not kept, in C#, XML and TSX', () =>
     removeMarkedLines(text, ['files', 'staff-area']),
     ['typeof(IdentityModule).Assembly, // module:identity', 'the word module:files in prose stays', ''].join('\n'),
   );
+});
+
+test('edits every file that has a module or feature marker', () => {
+  // A marked line in a file init-product doesn't read stays behind, and the product no longer builds.
+  const marker = /(?:\/\/|<!--|\{\/\*)\s*(?:module|feature):[a-z-]+\s*(?:-->|\*\/\})?\s*$/m;
+  const root = new URL('..', import.meta.url);
+  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src', 'web/src'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const marked = files.filter((f) => marker.test(readFileSync(new URL(f, root), 'utf8')));
+  assert.deepEqual(marked.filter((f) => !MARKED_FILES.includes(f)), []);
 });
 
 test('does not mistake a longer name for a shorter one', () => {
