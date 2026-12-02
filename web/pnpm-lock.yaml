@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@trislabcompany/framework-ui':
-        specifier: 0.11.0
-        version: 0.11.0(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react@19.3.1)
+        specifier: 0.12.0
+        version: 0.12.0(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react@19.3.1)
       i18next:
         specifier: 26.7.1
         version: 26.7.1(typescript@5.9.3)
@@ -445,8 +445,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@trislabcompany/framework-ui@0.11.0':
-    resolution: {integrity: sha512-fYp68H90+jEBofLspv2LqK6el083nAQHawlFCVmdzt8sKSpptG/10dppPXzZ2MJn5zWdXYLORsDw01yaA6qJyQ==, tarball: https://npm.pkg.github.com/download/@trislabcompany/framework-ui/0.11.0/bbf60756b5537a37fec6ed66ebbb7f60d0355924}
+  '@trislabcompany/framework-ui@0.12.0':
+    resolution: {integrity: sha512-HTXVt/EGjGXohJcqF0XR23bHedIQ+GI6U9Cb+GYgk6g2Gx7uDGf1s8N037hFuh0M7Ut2g8kzWZF5ZwdrsZFK6A==, tarball: https://npm.pkg.github.com/download/@trislabcompany/framework-ui/0.12.0/abcf5d3a6f4d54962efcbc44017891796b742797}
     hasBin: true
     peerDependencies:
       i18next: ^26.7.1
@@ -1783,7 +1783,7 @@ snapshots:
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
 
-  '@trislabcompany/framework-ui@0.11.0(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react@19.3.1)':
+  '@trislabcompany/framework-ui@0.12.0(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react@19.3.1)':
     dependencies:
       '@fontsource-variable/inter': 5.3.0
       i18next: 26.7.1(typescript@5.9.3)
