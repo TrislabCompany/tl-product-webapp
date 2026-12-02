@@ -22,7 +22,7 @@ Checked by: `StaffAreaTests` for the staff group and the Staff role, `ApiTests` 
 ## Staff in this app
 
 - **Staff means the permission `Permissions.Staff.Access`.** Every staff endpoint is under `/api/admin`, in the one group of `src/Api/Features/Staff/StaffEndpoints.cs`, which requires it. Never map a staff endpoint outside the group, and never give one `.AllowAnonymous()`: `StaffAreaTests` calls each endpoint with no token, with a user without the permission, and with a staff user.
-- The `Staff` role (`src/Migrator/StaffRoleSeeder.cs`) holds that permission and the permissions of what the staff area shows and does: the sample's `Permissions.Items.Manage` and the invoice section's. A section added to the staff area adds the permissions its page calls with to `StaffRoleSeeder.Permissions`, on its module's line, and its read paths to `StaffAreaTests`.
+- The `Staff` role (`src/Migrator/StaffRoleSeeder.cs`) holds that permission and the permissions of what the staff area shows and does: the sample's `Permissions.Items.Manage` and the invoice section's. A section added to the staff area adds the permissions its page calls with to `StaffRoleSeeder.Permissions`, on its module's line, and its read paths to `StaffAreaTests`. User management (the identity pages under `/admin`) is not the role's: it stays with `Admin`, and each page is shown only with its own permission.
 - "Product admin" is the root tenant's users, formerly "operator". This app has one tenant and no root tenant, so it has no product admin; the term matters when a rule is copied from the SaaS starter. Where code still says `Operator`, write "product admin (`…Operator…` in code)".
 
 ## The token and the browser
@@ -36,7 +36,6 @@ Checked by: `StaffAreaTests` for the staff group and the Staff role, `ApiTests` 
 
 Write new code to the rules above; don't copy these.
 
-- There is no user management in the staff area until `module-identity` (the next pull request of step 38b).
 - The BFF's sessions are in the web app's memory until the stamp has a cache, so `web` runs one replica and a new revision signs everyone out.
 - Role, group and permission changes are not audited by the framework yet.
 

@@ -1,4 +1,5 @@
 import { createFrameworkI18n, namespacesFromGlob, type Catalog } from "@trislabcompany/framework-ui";
+import { identityTranslations } from "@trislabcompany/module-identity"; // feature:staff-area
 import common from "./locales/en-US/common.json";
 import items from "./locales/en-US/items.json";
 
@@ -19,6 +20,8 @@ export const eagerCatalogs = {
 
 const lazyCatalogs = {
   admin: () => import("./locales/en-US/admin.json"), // feature:staff-area
+  // The staff area's user management: its namespaces (identity*), loaded with its pages. // feature:staff-area
+  ...identityTranslations["en-US"], // feature:staff-area
 } satisfies Record<string, () => Promise<{ default: Catalog }>>;
 
 export type LazyNamespace = keyof typeof lazyCatalogs;
@@ -39,7 +42,12 @@ export const frameworkI18n = createFrameworkI18n<LazyNamespace>({
   storageKey: "tl-product-webapp.web",
   eager: eagerCatalogs,
   lazy: lazyCatalogs,
-  languages: { "sl-SI": namespacesFromGlob(import.meta.glob("./locales/sl-SI/*.json")) },
+  languages: {
+    "sl-SI": {
+      ...namespacesFromGlob(import.meta.glob("./locales/sl-SI/*.json")),
+      ...identityTranslations["sl-SI"], // feature:staff-area
+    },
+  },
   // The texts the administrator changed without a release (the framework's Translations module), over each
   // namespace once it has loaded; the browser revalidates them with their ETag. Namespaces are `web.<name>`.
   overrides: { url: "/api/v1/translations/overrides", namespace: (ns) => `web.${ns}` }, // module:translations

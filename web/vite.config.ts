@@ -1,3 +1,4 @@
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
@@ -8,7 +9,8 @@ import { defineConfig } from "vitest/config";
 const web = process.env.WEB_UPSTREAM ?? "http://localhost:5090";
 
 export default defineConfig({
-  plugins: [react()],
+  // Tailwind builds the classes of the framework's pages (the staff area's user management) and its UI kit.
+  plugins: [react(), tailwindcss()],
   server: {
     proxy: {
       "/api": web,

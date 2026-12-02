@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
 import { json, renderWithSession, type FakeSession } from "../../testing/session";
+import { staffPages } from "../../staffPages";
 import AdminPage, { type StaffSection } from "./AdminPage";
 import { STAFF_ACCESS } from "./api";
 
@@ -15,7 +16,9 @@ const summary = { "GET /api/admin/summary": json({ items: 3, doneItems: 1 }) };
 const show = (session: FakeSession, props: { sections?: StaffSection[]; ssoProviders?: string[] } = {}, url = "/admin") =>
   renderWithSession(
     <MemoryRouter initialEntries={[url]}>
-      <AdminPage {...props} />
+      <Routes>
+        <Route path="/admin/*" element={<AdminPage pages={staffPages} {...props} />} />
+      </Routes>
     </MemoryRouter>,
     session,
   );
@@ -172,4 +175,72 @@ test("goes back to the sign-in when the session has ended", async () => {
   });
 
   expect(await screen.findByLabelText("E-mail")).toBeTruthy();
+});
+
+const USERS_VIEW = "Permissions.Users.View";
+
+const menuOf = async () => {
+  const menu = await screen.findByRole("navigation", { name: "Staff menu" });
+  return [...menu.querySelectorAll("a")].map((link) => [link.textContent, link.getAttribute("href")]);
+};
+
+test("lists in the staff menu only the pages the user's permissions open", async () => {
+  show({ permissions: [STAFF_ACCESS, USERS_VIEW], routes: summary });
+
+  expect(await menuOf()).toEqual([
+    ["Summary", "/admin"],
+    ["Users", "/admin/users"],
+    ["My account's security", "/admin/security"],
+  ]);
+});
+
+test("gives an administrator the whole user management", async () => {
+  show({
+    permissions: [
+      STAFF_ACCESS,
+      USERS_VIEW,
+      "Permissions.Roles.Update",
+      "Permissions.Groups.Update",
+      "Permissions.Sessions.ViewAll",
+      "Permissions.AuditTrails.View",
+      "Permissions.SignInPolicy.View",
+    ],
+    routes: summary,
+  });
+
+  expect((await menuOf()).map(([text]) => text)).toEqual([
+    "Summary",
+    "Users",
+    "Roles",
+    "Groups",
+    "Sessions",
+    "Audit log",
+    "Sign-in policy",
+    "My account's security",
+  ]);
+});
+
+test("opens the users page under /admin through the BFF, with no token", async () => {
+  const { fetch } = show({ permissions: [STAFF_ACCESS, USERS_VIEW], routes: { "GET /api/v1/identity/users/search": json({ items: [], totalCount: 0, pageNumber: 1, pageSize: 20 }) } }, {}, "/admin/users");
+
+  expect(await screen.findByRole("heading", { name: "Users" })).toBeTruthy();
+  const call = fetch.mock.calls.find(([url]) => String(url).startsWith("/api/v1/identity/users/search"));
+  expect(call).toBeTruthy();
+  expect(new Headers(call![1]?.headers).get("Authorization")).toBeNull();
+  expect(fetch.mock.calls.some(([url]) => url === "/api/admin/summary")).toBe(false);
+});
+
+test("refuses a page of the user management without its permission, and names no unknown page", async () => {
+  show({ permissions: [STAFF_ACCESS] }, {}, "/admin/roles");
+  expect((await screen.findByRole("alert")).textContent).toContain("You may not open this page");
+  cleanup();
+
+  show({ permissions: [STAFF_ACCESS] }, {}, "/admin/nothing-here");
+  expect((await screen.findByRole("alert")).textContent).toContain("no such page");
+});
+
+test("lets a signed-in user who is not staff reach their own account's security only", async () => {
+  show({ permissions: [] });
+
+  expect(await menuOf()).toEqual([["My account's security", "/admin/security"]]);
 });

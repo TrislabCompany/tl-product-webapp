@@ -48,5 +48,16 @@
   "ssoSignIn": "Sign in with {{provider}}",
   "ssoFailed": "The single sign-on did not work. Sign in with your e-mail and password, or ask an administrator.",
   "ssoProviderEntra": "Microsoft",
-  "ssoProviderGoogle": "Google"
+  "ssoProviderGoogle": "Google",
+  "menu": "Staff menu",
+  "menuSummary": "Summary",
+  "menuUsers": "Users",
+  "menuRoles": "Roles",
+  "menuGroups": "Groups",
+  "menuSessions": "Sessions",
+  "menuAudits": "Audit log",
+  "menuSignInPolicy": "Sign-in policy",
+  "menuSecurity": "My account's security",
+  "pageForbidden": "You may not open this page. An administrator can give you the permission.",
+  "pageNotFound": "The staff area has no such page."
 }

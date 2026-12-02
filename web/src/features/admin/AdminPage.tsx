@@ -8,28 +8,53 @@ import {
 } from "@trislabcompany/framework-ui";
 import { Suspense, useEffect, useState, type ComponentType, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation } from "react-router";
+import { NavLink, Outlet, Route, Routes, useLocation } from "react-router";
 import { getSummary, signIn, STAFF_ACCESS, type StaffSummary } from "./api";
+import { STAFF_PATH, useProviderName } from "./identity";
+import { IdentityPages } from "./IdentityPages";
 
 // The staff area at /admin: a sign-in, then what only staff may see. The sign-in goes through the web app's BFF, which
 // keeps the tokens; the browser holds only its session cookie (docs/staff-area.md). The API refuses every staff
 // request without the staff permission, so this page only shows what the API allows. Replace the summary with the
 // product's own staff pages.
 //
+// Below the sign-in, the staff area has a menu: the summary, and the framework's user management, which comes in as
+// `pages` (web/src/staffPages.ts), each page shown to a user with its permission.
+//
 // What the framework's modules add below the summary comes in as `sections` (web/src/staffSections.ts, passed by
 // App.tsx), so the staff area never imports another feature.
-
-/** The texts of the providers' names; another provider shows its configured name. */
-const PROVIDER_NAMES = { entra: "ssoProviderEntra", google: "ssoProviderGoogle" } as const;
 
 /** A section a module adds to the staff area, shown once the summary has loaded. */
 export type StaffSection = ComponentType;
 
+/** The staff menu's texts of the pages a module adds. */
+export type StaffMenuText =
+  | "menuUsers"
+  | "menuRoles"
+  | "menuGroups"
+  | "menuSessions"
+  | "menuAudits"
+  | "menuSignInPolicy"
+  | "menuSecurity";
+
+/** A page a module adds to the staff area, at /admin/<path>; the menu lists it when it has a text. */
+export interface StaffPage {
+  id: string;
+  path: string;
+  /** None: any signed-in user (the account's own security). */
+  permission?: string;
+  menu?: StaffMenuText;
+  Page: ComponentType;
+}
+
 export default function AdminPage({
   sections = [],
+  pages = [],
   ssoProviders = [],
 }: {
   sections?: readonly StaffSection[];
+  /** The user management's pages (web/src/staffPages.ts). */
+  pages?: readonly StaffPage[];
   /** The single sign-on providers the BFF offers (PUBLIC_SSO_PROVIDERS of /config.json), by name. */
   ssoProviders?: readonly string[];
 }) {
@@ -43,16 +68,63 @@ export default function AdminPage({
       {session.status === "error" && <p role="alert">{t("unavailable")}</p>}
       {session.status === "signedOut" && <SignIn ssoProviders={ssoProviders} onSignedIn={session.refresh} />}
       {session.status === "pending" && <SsoTwoFactor onSignedIn={session.refresh} />}
-      {session.status === "signedIn" && (
-        <>
-          <p>
-            <button type="button" onClick={() => void session.signOut()}>
-              {t("signOut")}
-            </button>
-          </p>
-          {session.can(STAFF_ACCESS) ? <Summary sections={sections} /> : <p role="alert">{t("forbidden")}</p>}
-        </>
-      )}
+      {session.status === "signedIn" && <StaffArea sections={sections} pages={pages} ssoProviders={ssoProviders} />}
+    </>
+  );
+}
+
+/** What a signed-in user sees: the menu of the pages their permissions open, and the page of the address. */
+function StaffArea({
+  sections,
+  pages,
+  ssoProviders,
+}: {
+  sections: readonly StaffSection[];
+  pages: readonly StaffPage[];
+  ssoProviders: readonly string[];
+}) {
+  const { t } = useTranslation("admin");
+  const { can, signOut } = useSession();
+  const staff = can(STAFF_ACCESS);
+
+  return (
+    <>
+      <nav aria-label={t("menu")} className="staff-menu">
+        {staff && (
+          <NavLink to={STAFF_PATH} end>
+            {t("menuSummary")}
+          </NavLink>
+        )}
+        {pages.filter((page) => page.menu && (!page.permission || can(page.permission))).map((page) => (
+          <NavLink key={page.id} to={`${STAFF_PATH}/${page.path}`}>
+            {t(page.menu!)}
+          </NavLink>
+        ))}
+        <button type="button" onClick={() => void signOut()}>
+          {t("signOut")}
+        </button>
+      </nav>
+      <Routes>
+        <Route index element={staff ? <Summary sections={sections} /> : <p role="alert">{t("forbidden")}</p>} />
+        <Route
+          element={
+            <IdentityPages ssoProviders={ssoProviders}>
+              <Suspense fallback={<p>{t("loading")}</p>}>
+                <Outlet />
+              </Suspense>
+            </IdentityPages>
+          }
+        >
+          {pages.map(({ id, path, permission, Page }) => (
+            <Route
+              key={id}
+              path={path}
+              element={permission && !can(permission) ? <p role="alert">{t("pageForbidden")}</p> : <Page />}
+            />
+          ))}
+        </Route>
+        <Route path="*" element={<p role="alert">{t("pageNotFound")}</p>} />
+      </Routes>
     </>
   );
 }
@@ -60,6 +132,7 @@ export default function AdminPage({
 function SignIn({ ssoProviders, onSignedIn }: { ssoProviders: readonly string[]; onSignedIn: () => Promise<void> }) {
   const { t } = useTranslation("admin");
   const location = useLocation();
+  const providerName = useProviderName();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState<string>();
@@ -102,9 +175,7 @@ function SignIn({ ssoProviders, onSignedIn }: { ssoProviders: readonly string[];
       <button type="submit">{t("signInButton")}</button>
       {ssoProviders.map((provider) => (
         <p key={provider}>
-          <a href={ssoLoginUrl(provider, { returnUrl: "/admin" })}>
-            {t("ssoSignIn", { provider: provider in PROVIDER_NAMES ? t(PROVIDER_NAMES[provider as keyof typeof PROVIDER_NAMES]) : provider })}
-          </a>
+          <a href={ssoLoginUrl(provider, { returnUrl: location.pathname })}>{t("ssoSignIn", { provider: providerName(provider) })}</a>
         </p>
       ))}
     </form>
