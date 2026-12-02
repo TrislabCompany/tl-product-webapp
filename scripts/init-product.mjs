@@ -30,6 +30,7 @@ export const MARKED_FILES = [
   'web/src/App.tsx',
   'web/src/i18n.ts',
   'web/src/staffSections.ts',
+  'web/src/staffPages.ts',
 ];
 
 /**

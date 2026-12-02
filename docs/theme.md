@@ -6,7 +6,7 @@ The app starts in the Trislab theme of `@trislabcompany/framework-ui`: dark slat
 
 | File | What it holds | Ownership |
 | --- | --- | --- |
-| `web/src/styles.css` | The layout. It imports the framework's `theme.css` and `fonts.css` first and the product's `theme.css` last, and uses only `var(--…)` | `shared`: a template update merges its changes |
+| `web/src/styles.css` | The layout. It imports Tailwind (for the framework's pages, such as the staff area's user management), the framework's `theme.css`, `fonts.css` and Tailwind mapping first and the product's `theme.css` last, and uses only `var(--…)`. The app's own rules stop at an element with the class `kit`, which holds the framework's pages | `shared`: a template update merges its changes |
 | `web/src/theme.css` | The product's look: the variables it overrides, under `:root` (light) and `.dark` (dark). The only file with colours | `product`: a template update never changes it |
 | `web/src/main.tsx` | `applyColorScheme("system")` puts the class `dark` on `<html>` when the operating system is dark | `product` |
 
@@ -28,4 +28,4 @@ Change `web/src/theme.css`, and nothing else:
 `pnpm --dir web test` runs both:
 
 - `framework-ui-check-colors src` fails on a colour written into code: a hex value, a colour function (`rgb(`, `oklch(`, …) or Tailwind's palette, in CSS or a script. A `theme.css` isn't checked. A colour that must stay fixed, such as a logo's, gets the comment `raw-color-allowed: <why>` on its line.
-- `src/theme.test.ts` fails when `styles.css` doesn't load the framework's theme first and `./theme.css` last, or sets a variable itself.
+- `src/theme.test.ts` fails when `styles.css` doesn't load Tailwind and the framework's theme first and `./theme.css` last, or sets a variable itself. The framework's pages take the same variables through framework-ui's `tailwind.css`, so `theme.css` restyles them too.

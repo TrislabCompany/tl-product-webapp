@@ -43,7 +43,8 @@
         "web/src/locales/*/admin.json",
         "docs/staff-area.md",
         "web/src/features/invoice-documents/**",
-        "web/src/staffSections.ts"
+        "web/src/staffSections.ts",
+        "web/src/staffPages.ts"
       ]
     }
   }

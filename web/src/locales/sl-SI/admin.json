@@ -48,5 +48,16 @@
   "ssoSignIn": "Prijava z računom {{provider}}",
   "ssoFailed": "Enotna prijava ni uspela. Prijavite se z e-naslovom in geslom ali se obrnite na skrbnika.",
   "ssoProviderEntra": "Microsoft",
-  "ssoProviderGoogle": "Google"
+  "ssoProviderGoogle": "Google",
+  "menu": "Meni za osebje",
+  "menuSummary": "Povzetek",
+  "menuUsers": "Uporabniki",
+  "menuRoles": "Vloge",
+  "menuGroups": "Skupine",
+  "menuSessions": "Seje",
+  "menuAudits": "Revizijska sled",
+  "menuSignInPolicy": "Pravila prijave",
+  "menuSecurity": "Varnost mojega računa",
+  "pageForbidden": "Te strani ne smete odpreti. Dovoljenje vam lahko da skrbnik.",
+  "pageNotFound": "Te strani v območju za osebje ni."
 }
