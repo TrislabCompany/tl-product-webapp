@@ -48,6 +48,69 @@ public class PlatformConfigurationTests
     }
 
     [Fact]
+    public void Takes_the_links_origin_from_the_web_apps_public_address()
+    {
+        var configuration = Configure(new()
+        {
+            ["DATABASE_URL"] = "postgres://app:app@postgres/app",
+            ["PLATFORM_PUBLIC_URLS"] = "{\"web\":[\"https://app.example.com\",\"https://dev-x.trislab.com\"]}",
+        });
+
+        Assert.Equal("https://app.example.com", configuration["FrontendOptions:DefaultOrigin"]);
+    }
+
+    [Theory]
+    [InlineData("https://app.example.com/", "https://app.example.com")]
+    [InlineData("https://app.example.com:8443", "https://app.example.com:8443")]
+    public void Takes_the_origin_of_a_public_address(string address, string origin)
+    {
+        Assert.Equal(origin, PlatformConfiguration.PrimaryOrigin($"{{\"web\":[\"{address}\"]}}", PlatformConfiguration.FrontEndApp));
+    }
+
+    [Fact]
+    public void Fills_the_empty_links_origin_of_appsettings()
+    {
+        var configuration = Configure(new()
+        {
+            ["DATABASE_URL"] = "postgres://app:app@postgres/app",
+            ["FrontendOptions:DefaultOrigin"] = "",
+            ["PLATFORM_PUBLIC_URLS"] = "{\"web\":[\"https://app.example.com\"]}",
+        });
+
+        Assert.Equal("https://app.example.com", configuration["FrontendOptions:DefaultOrigin"]);
+    }
+
+    [Fact]
+    public void Keeps_a_links_origin_set_by_hand()
+    {
+        var configuration = Configure(new()
+        {
+            ["DATABASE_URL"] = "postgres://app:app@postgres/app",
+            ["FrontendOptions:DefaultOrigin"] = "https://own.example.com",
+            ["PLATFORM_PUBLIC_URLS"] = "{\"web\":[\"https://app.example.com\"]}",
+        });
+
+        Assert.Equal("https://own.example.com", configuration["FrontendOptions:DefaultOrigin"]);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("not json")]
+    [InlineData("[]")]
+    [InlineData("{}")]
+    [InlineData("{\"api\":[\"https://api.example.com\"]}")]
+    [InlineData("{\"web\":[]}")]
+    [InlineData("{\"web\":\"https://app.example.com\"}")]
+    [InlineData("{\"web\":[\"http://app.example.com\"]}")]
+    [InlineData("{\"web\":[\"https://app.example.com/path\"]}")]
+    [InlineData("{\"web\":[\"https://app.example.com/?q=1\"]}")]
+    [InlineData("{\"web\":[\"https://user:secret@app.example.com\"]}")]
+    public void Takes_no_links_origin_from_a_missing_or_unusable_public_address(string? publicUrls)
+    {
+        Assert.Null(PlatformConfiguration.PrimaryOrigin(publicUrls, PlatformConfiguration.FrontEndApp));
+    }
+
+    [Fact]
     public void Names_the_environment_local_when_PLATFORM_ENVIRONMENT_is_unset()
     {
         var configuration = Configure(new() { ["DATABASE_URL"] = "postgres://app:app@postgres/app" });

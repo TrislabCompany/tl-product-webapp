@@ -10,6 +10,7 @@ The platform sets environment variables on each app. Locally, `.env` sets the sa
 | --- | --- | --- | --- |
 | `PLATFORM_ENVIRONMENT` | `web`, `api`, `migrator` | The stamp: the Environment's name, such as `dev` | `local` |
 | `PLATFORM_STAMP` | `web`, `api`, `migrator` | The stamp: its name, such as `shr-con-dev` | Not set |
+| `PLATFORM_PUBLIC_URLS` | `web`, `api`, `migrator` | The stamp (aca-app v1.3.0 and later): each external app's public addresses as JSON, the primary first, such as `{"web":["https://dev-x.trislab.com"]}` | Not set |
 | `DATABASE_URL` | `api`, `migrator` | The stamp's Postgres, as a URL such as `postgresql://user:password@host:5432/db?sslmode=require`, from the Key Vault | `postgresql://app:app@postgres:5432/trislab_webapp`, or a shared Postgres ([local-ports.md](local-ports.md)) |
 | `JWT_SIGNING_KEY` | `api`, `migrator` | The secret `jwt-signing-key`: signs the sign-in tokens | A local key in `.env` |
 | `SEED_ADMIN_PASSWORD` | `migrator` | The secret `seed-admin-password`: the first administrator's password | A local password in `.env` |
@@ -42,6 +43,7 @@ Secrets arrive as ordinary environment variables too: the platform reads them fr
 | --- | --- | --- |
 | `DATABASE_URL` | `ConnectionStrings:Database`, read by the EF Core context in the API and the migrator | Neither starts: Postgres is required |
 | `PLATFORM_ENVIRONMENT` | `Platform:Environment`, in the logs and in `GET /api/health/info` | `local` |
+| `PLATFORM_PUBLIC_URLS` | `FrontendOptions:DefaultOrigin`: the `web` app's primary address, for the links in the e-mails. A `FrontendOptions__DefaultOrigin` set by hand wins | Password reset, confirmation and invitations answer 500, unless `FrontendOptions__DefaultOrigin` is set |
 | `DATABASE_URL` | Also `DatabaseOptions:ConnectionString`, which the framework's modules read | As above |
 | `JWT_SIGNING_KEY` | `JwtOptions:SigningKey` | The API does not start in `Production` |
 | `HANGFIRE_PASSWORD` | `HangfireOptions:Password` | No jobs dashboard |
@@ -124,4 +126,4 @@ The app sends e-mail through Azure Communication Services (ACS) Email in the EU,
 - `SMTP_USERNAME` and `MAIL_FROM` in `apps[].env` of `api`: the resource's SMTP user name, and an address on the verified sender domain, such as `DoNotReply@<domain>`;
 - `SMTP_PASSWORD` as the secret `smtp-password`.
 
-`appsettings.json` already points at ACS: host `smtp.azurecomm.net`, port 587, STARTTLS. Without `SMTP_PASSWORD`, mail is off and each mail is only logged, which is how Docker Compose runs. To test real sending locally, set the three settings as environment variables of your own run, never in a committed file. Password-reset, confirmation and invitation links (the staff area's `/accept-invitation`) are built from `FrontendOptions:DefaultOrigin` (the app's public address, set as `FrontendOptions__DefaultOrigin`); without it those flows answer 500.
+`appsettings.json` already points at ACS: host `smtp.azurecomm.net`, port 587, STARTTLS. Without `SMTP_PASSWORD`, mail is off and each mail is only logged, which is how Docker Compose runs. To test real sending locally, set the three settings as environment variables of your own run, never in a committed file. Password-reset, confirmation and invitation links (the staff area's `/accept-invitation`) are built from `FrontendOptions:DefaultOrigin`, the app's public address. In a stamp it comes from `PLATFORM_PUBLIC_URLS`; set `FrontendOptions__DefaultOrigin` only to use another address, or on a stamp older than aca-app v1.3.0. Without either, those flows answer 500.
