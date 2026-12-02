@@ -8,6 +8,13 @@
     <PackageReference Include="Trislab.Framework.Caching" />
   </ItemGroup>
 
+  <!-- The settings go into the image but never into the build of a project that references this one: the tests'
+       build holds the API's appsettings.json, which the migrator they start reads. `dotnet run` and the tests read
+       these from the project folder, their content root. -->
+  <ItemGroup>
+    <Content Update="appsettings*.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Api.Tests" />
     <InternalsVisibleTo Include="Integration.Tests" />
