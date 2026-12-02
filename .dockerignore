@@ -1,13 +1,16 @@
-# The api and migrator images build from the repository root. Keeps the build
-# context small and free of secrets: no tests, no front end, no build output,
-# no local files. The web image builds from web/, with web/.dockerignore.
+# Every image builds from the repository root. Keeps the build context small
+# and free of secrets: no tests, no installed packages, no build output, no
+# local files. The web image copies web/ and src/Web/; the others only src/.
 .git
 .github
 .vscode
 .idea
 .vs
 docs
-web
+web/dist
+web/**/*.test.ts
+web/**/*.test.tsx
+web/src/test-setup.ts
 src/Tests
 **/bin
 **/obj

@@ -1,9 +1,8 @@
-// Calls the items endpoints of the API at the relative path /api. nginx in
-// the container, and the Vite dev server locally, pass /api on to the API, so
-// the page and the API share one origin and need no CORS settings.
+// Calls the items endpoints of the API at /api/items through the web app's BFF, on the page's own origin: the BFF adds
+// the signed-in staff member's session, and anyone may read the list.
 
 import type { components } from "../../api/generated/schema";
-import { readToken } from "../../lib/session";
+import { appApi } from "../../lib/api";
 
 /**
  * The API's item, from its OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs). The entity
@@ -11,34 +10,13 @@ import { readToken } from "../../lib/session";
  */
 export type Item = Required<components["schemas"]["Item"]>;
 
-/** Whether a staff member is signed in: only they may change items (`Permissions.Items.Manage`). */
-export const canChangeItems = () => readToken() !== undefined;
+/** Who may add, change and delete items; the page hides its forms without it, and the API checks every call. */
+export const MANAGE_ITEMS = "Permissions.Items.Manage";
 
-async function send<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = readToken();
-  const response = await fetch(`/api/items${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init?.headers,
-    },
-  });
-  if (!response.ok) {
-    throw new Error(`${init?.method ?? "GET"} /api/items${path}: ${response.status}`);
-  }
-  return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
-}
+export const listItems = () => appApi.get<Item[]>("/items");
 
-export const listItems = () => send<Item[]>("");
+export const createItem = (name: string) => appApi.post<Item>("/items", { name });
 
-export const createItem = (name: string) =>
-  send<Item>("", { method: "POST", body: JSON.stringify({ name }) });
+export const updateItem = (item: Item) => appApi.put<Item>(`/items/${item.id}`, { name: item.name, done: item.done });
 
-export const updateItem = (item: Item) =>
-  send<Item>(`/${item.id}`, {
-    method: "PUT",
-    body: JSON.stringify({ name: item.name, done: item.done }),
-  });
-
-export const deleteItem = (id: number) => send<void>(`/${id}`, { method: "DELETE" });
+export const deleteItem = (id: number) => appApi.delete(`/items/${id}`);

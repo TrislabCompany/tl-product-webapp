@@ -1,6 +1,6 @@
 # This repository
 
-> An interactive web app on the Trislab platform, for one organisation: a React front end on `framework-ui`, served by nginx, a .NET 11 API built on the `tl-framework` packages in single-tenant mode, and a migrator, over Postgres. Start with [README.md](README.md); the detail is in [docs/](docs/).
+> An interactive web app on the Trislab platform, for one organisation: a React front end on `framework-ui`, served by the web app, its backend-for-frontend (BFF), a .NET 11 API built on the `tl-framework` packages in single-tenant mode, and a migrator, over Postgres. Start with [README.md](README.md); the detail is in [docs/](docs/).
 
 This file is the guide for every AI coding tool (Claude Code, Cursor, Codex, …). `CLAUDE.md` only imports it: edit the conventions here.
 
@@ -10,7 +10,7 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
 
 - **For:** one webapp for one organisation made from `tl-product-webapp`, or the starter itself, which every webapp is copied from. The starter is deployed in the sandbox at `webapp.trislab.com` and is the second release gate of the framework.
 - **Contains:**
-  - the host and the migrator, on the `tl-framework` packages in single-tenant mode, with every module that supports that mode registered;
+  - the API host and the migrator, on the `tl-framework` packages in single-tenant mode, with every module that supports that mode registered, and the web app, the front end's backend-for-frontend;
   - a React app on `@trislabcompany/framework-ui`, with its texts in English and Slovenian;
   - the optional staff area under `/admin`, guarded by the framework's Identity ([docs/staff-area.md](docs/staff-area.md));
   - the test-data seeder, and in the starter `scripts/init-product.mjs`, which keeps only the modules a product chooses;
@@ -37,7 +37,7 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
 | Path | What |
 | --- | --- |
 | `web/src/` | The front end: `main.tsx` loads `/config.json` and starts i18n, `App.tsx` holds the routes, one folder per feature in `features/`, `i18n.ts` and `locales/<language>/<namespace>.json`, `lib/config.ts` |
-| `web/nginx/`, `web/docker-entrypoint.d/` | The nginx that serves the build and passes `/api` to the API; the script that writes `/config.json` at start |
+| `src/Web/` | The web app: serves the front end's build, `/config.json` and the health paths, and is its BFF (`Trislab.Framework.Bff`): the session cookie, sign-in and single sign-on, `/api` passed to the API with the session's token |
 | `src/Api/` | The API: `Program.cs` (the framework host), `Features/<feature>/`, `Data/` with the app's EF Core context and `Migrations/`, `Platform/PlatformConfiguration.cs`, `appsettings*.json` |
 | `src/Migrator/` | The init container of the API: applies every module's migrations and the app's, seeds the first administrator, and with `SEED_TEST_DATA` the test data (`TestDataSeeder.cs`), then exits |
 | `src/Tests/` | `Api.Tests` (unit) and `Integration.Tests` (the API after the real migrator, against Postgres in Testcontainers, needs Docker) |
@@ -88,7 +88,7 @@ The mode ends when the first product built from this starter goes to production.
 - Every image listens on **8080**, runs as a **non-root** user, and pins its base image by digest.
 - `web` and `api` answer `/healthz` and `/readyz`; the API is ready only while Postgres answers.
 - The API reads the platform's settings (`DATABASE_URL`, `PLATFORM_*`, the secrets) **only** in `src/Api/Platform/PlatformConfiguration.cs`; everything else reads configuration keys ([docs/configuration.md](docs/configuration.md)).
-- The front end calls the API at the relative path `/api`, through its nginx. `/config.json` holds only `PLATFORM_*` and `PUBLIC_*` keys.
+- The front end calls the API at the relative path `/api`, through the web app's BFF, which adds the session's token: the browser holds no token. `/config.json` holds only `PLATFORM_*` and `PUBLIC_*` keys.
 - **Migrations are backward compatible:** the previous API revision keeps serving on the migrated database, and a rollback never reverses one. Add first, drop in a later release; never edit a migration that has run ([docs/deployment.md](docs/deployment.md#3-migrations)). Not yet: in development mode breaking changes are allowed (`AGENTS.md`, "Development mode").
 - **Observability comes from the framework.** The framework's logging writes them; this repository has no formatter or correlation code, and `src/Api/appsettings.Production.json` only configures it ([.claude/rules/logging.md](.claude/rules/logging.md), which also covers meters, trace sources and audit versus log).
 - `platform.yaml` stays within the stamp's caps.

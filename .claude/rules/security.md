@@ -8,11 +8,11 @@ paths:
 
 # Security
 
-Checked by: `StaffAreaTests` for the staff group and the Staff role, `ApiTests` for the sample's public list, its permission and rate limiting; the rest is review only until step 38b adds a test for every rule. This is decision D-46 (tl-product-ideas) as it applies to this app. Where a rule names a step, the target is written first and the sentence says what holds until then. A gap in security or identity is fixed with a test, never deferred as low risk.
+Checked by: `StaffAreaTests` for the staff group and the Staff role, `ApiTests` for the sample's public list, its permission and rate limiting, `WebAppTests` and `WebSettingsTests` for the web app and its BFF; the rest is review. This is decision D-46 (tl-product-ideas) as it applies to this app. Where a rule names a step, the target is written first and the sentence says what holds until then. A gap in security or identity is fixed with a test, never deferred as low risk.
 
 ## Authentication and authorization
 
-- **Authentication** says who you are (e-mail and password with optional two-factor today; SSO with Entra ID from step 38b). **Authorization** says what you may do, and is always a permission.
+- **Authentication** says who you are: e-mail and password with optional two-factor, or single sign-on with Entra ID (through the BFF, once configured). **Authorization** says what you may do, and is always a permission.
 - A permission is declared in a module's `.Contracts` as `Permissions.{Resource}.{Action}` (with its basic or root flag) and registered at start-up, in the API and in the migrator. This app's own is `Permissions.Staff.Access` (`src/Api/Features/Staff/StaffPermissions.cs`).
 - **Every endpoint calls `.RequirePermission(...)` or is explicitly anonymous (`.AllowAnonymous()`), with the reason in a comment and a test.** A sign-in alone is never enough for staff or admin data.
 - **The server checks permissions from the database** (cached per user), never from claims in the token. A front end that hides a button still has the server check.
@@ -27,17 +27,17 @@ Checked by: `StaffAreaTests` for the staff group and the Staff role, `ApiTests` 
 
 ## The token and the browser
 
-- **Target (step 38b):** the access token carries only the user id, the tenant, the session, the security stamp and, while impersonating, the actor. Roles, e-mail, name and phone leave it. Clients read roles and permissions from `/identity/me` and `/identity/permissions`, cached. A backend-for-frontend (BFF) holds the tokens, refreshes them and revokes the session on sign-out, and the browser holds only an httpOnly, Secure, SameSite=Strict cookie. **No token in browser storage.**
-- **Until step 38b:** the token is the framework's large one, and the staff area keeps it in `sessionStorage`, with no refresh and no revoke on sign-out (`web/src/lib/session.ts`; the items page reads it to send its writes). Don't add a second place that stores a token, and never log one.
-- SSO is OpenID Connect (authorization code with PKCE, through the BFF) with Entra ID, next to e-mail and password (step 38b). Machine access is a service account with an API key: shown once, stored hashed, with an expiry, revocable and audited, exchanged for a short token (step 38b).
+- The access token carries only the user id, the tenant, the session, the security stamp and, while impersonating, the actor. Clients read the user and the permissions from `/identity/me` and `/identity/permissions` (framework-ui's `SessionProvider`).
+- **No token in the browser.** The web app (`src/Web`) is the front end's backend-for-frontend (BFF): it signs in through the API, keeps the tokens in its session, refreshes them and revokes the session at sign-out; the browser holds only the cookie `__Host-bff` (httpOnly, Secure, SameSite=Strict). Every call goes through `web/src/lib/api.ts` (framework-ui's client: own origin, `X-CSRF` on unsafe calls); never call `fetch` on `/api` yourself, never store a token in the browser, and never log one. A file the browser opens (a PDF) is an `/api` address the BFF serves with the session.
+- The web app keeps the security headers nginx sent (`StaticSite.cs`: the CSP, HSTS, `X-Frame-Options: DENY`, …). Its CSP's `form-action` lists the SSO providers' origins, because a posted form that leads to a provider is checked on the redirect too.
+- SSO is OpenID Connect (authorization code with PKCE, between the BFF and the provider) with Entra ID, next to e-mail and password ([docs/configuration.md](../../docs/configuration.md#4-single-sign-on)). It never creates an account, and an account's authenticator code is still asked. Machine access is a service account with an API key: shown once, stored hashed, with an expiry, revocable and audited, exchanged for a short token.
 
-## Known gaps (fixed in step 38b)
+## Known gaps
 
 Write new code to the rules above; don't copy these.
 
-- The token is in `sessionStorage`, with no refresh (see above).
-- There is no user management in the staff area until `module-identity` (step 38b).
-- OpenAPI and its reference page are enabled in `appsettings.json` and off in `appsettings.Production.json`. The target is Development only, and a permission wherever it is on.
+- There is no user management in the staff area until `module-identity` (the next pull request of step 38b).
+- The BFF's sessions are in the web app's memory until the stamp has a cache, so `web` runs one replica and a new revision signs everyone out.
 - Role, group and permission changes are not audited by the framework yet.
 
 ## Always

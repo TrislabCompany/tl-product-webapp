@@ -51,6 +51,8 @@ export const RULES = [
   // The API: its projects, their build settings and the SDK.
   // The API's tests change no contract.
   ['src/Tests/**', ['api']],
+  // The web app and its BFF are not in the OpenAPI document.
+  ['src/Web/**', ['api']],
   ['src/**', ['api', 'contract']],
   ['global.json', ['api', 'contract']],
   ['nuget.config', ['api', 'contract']],

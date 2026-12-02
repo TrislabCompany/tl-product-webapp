@@ -28,13 +28,18 @@ export default function App({ config }: { config: AppConfig }) {
       <main>
         <Routes>
           <Route path="/" element={<ItemsPage />} />
-          {config.PUBLIC_STAFF_AREA === "true" && <Route path="/admin" element={<Suspense fallback={null}><AdminPage sections={staffSections} /></Suspense>} />} {/* feature:staff-area */}
+          {config.PUBLIC_STAFF_AREA === "true" && <Route path="/admin" element={<Suspense fallback={null}><AdminPage sections={staffSections} ssoProviders={ssoProviders(config)} /></Suspense>} />} {/* feature:staff-area */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
     </>
   );
 }
+
+/** The single sign-on providers the web app's BFF offers, by name: PUBLIC_SSO_PROVIDERS, which it writes itself. */
+function ssoProviders(config: AppConfig): string[] { // feature:staff-area
+  return (config.PUBLIC_SSO_PROVIDERS ?? "").split(",").filter(Boolean); // feature:staff-area
+} // feature:staff-area
 
 function NotFound() {
   const { t } = useTranslation();

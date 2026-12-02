@@ -1,9 +1,9 @@
-// Calls the framework's InvoiceDocuments module at /api/v1/invoice-documents with the staff member's token. Its
-// permissions are the module's own (the Admin role holds them all); a staff member without them gets 403.
-// Enums travel as their names: the API writes them with a string converter (Program.cs). The types come from the
-// API's OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs).
+// Calls the framework's InvoiceDocuments module at /api/v1/invoice-documents through the web app's BFF, which adds the
+// staff member's session. Its permissions are the module's own (the Staff and Admin roles hold them); a staff member
+// without them gets 403. Enums travel as their names: the API writes them with a string converter (Program.cs). The
+// types come from the API's OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs).
 import type { components } from "../../api/generated/schema";
-import { apiErrorFrom } from "../../lib/apiError";
+import { api } from "../../lib/api";
 
 type Schemas = components["schemas"];
 
@@ -34,60 +34,38 @@ interface Page<T> {
   items: T[];
 }
 
-const BASE = "/api/v1/invoice-documents";
+const BASE = "/invoice-documents";
 
-async function call(token: string, method: string, path: string, body?: unknown): Promise<Response> {
-  const response = await fetch(`${BASE}${path}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-    },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
-  if (!response.ok) {
-    throw await apiErrorFrom(method, `${BASE}${path}`, response);
-  }
-  return response;
+export async function getDocuments(): Promise<DocumentSummary[]> {
+  return (await api.get<Page<DocumentSummary>>(`${BASE}/documents`, { query: { pageSize: 50 } })).items;
 }
 
-export async function getDocuments(token: string): Promise<DocumentSummary[]> {
-  const response = await call(token, "GET", "/documents?pageSize=50");
-  return ((await response.json()) as Page<DocumentSummary>).items;
+export async function getCustomers(): Promise<Customer[]> {
+  return (await api.get<Page<Customer>>(`${BASE}/customers`, { query: { pageSize: 100 } })).items;
 }
 
-export async function getCustomers(token: string): Promise<Customer[]> {
-  const response = await call(token, "GET", "/customers?pageSize=100");
-  return ((await response.json()) as Page<Customer>).items;
-}
-
-export async function getItems(token: string): Promise<Item[]> {
-  const response = await call(token, "GET", "/items?pageSize=100");
-  return ((await response.json()) as Page<Item>).items;
+export async function getItems(): Promise<Item[]> {
+  return (await api.get<Page<Item>>(`${BASE}/items`, { query: { pageSize: 100 } })).items;
 }
 
 /** A draft with one line from an item; the module fills the line's text, price and tax code from the item. */
-export async function createDraft(
-  token: string,
-  draft: { type: DocumentType; customerId: string; itemId: string; quantity: number },
-): Promise<void> {
-  await call(token, "POST", "/documents", {
+export async function createDraft(draft: { type: DocumentType; customerId: string; itemId: string; quantity: number }): Promise<void> {
+  await api.post(`${BASE}/documents`, {
     type: draft.type,
     customerId: draft.customerId,
     lines: [{ itemId: draft.itemId, quantity: draft.quantity }],
   });
 }
 
-export async function issue(token: string, id: string): Promise<void> {
-  await call(token, "POST", `/documents/${id}/issue`);
+export async function issue(id: string): Promise<void> {
+  await api.post(`${BASE}/documents/${encodeURIComponent(id)}/issue`);
 }
 
-export async function markPaid(token: string, id: string): Promise<void> {
-  await call(token, "POST", `/documents/${id}/mark-paid`);
+export async function markPaid(id: string): Promise<void> {
+  await api.post(`${BASE}/documents/${encodeURIComponent(id)}/mark-paid`);
 }
 
-/** The PDF as a blob, opened by the page in a new tab. */
-export async function getPdf(token: string, id: string): Promise<Blob> {
-  const response = await call(token, "GET", `/documents/${id}/pdf`);
-  return response.blob();
+/** The PDF's address: the browser opens it in a new tab, and the BFF adds the session as to every /api call. */
+export function pdfUrl(id: string): string {
+  return `/api/v1${BASE}/documents/${encodeURIComponent(id)}/pdf`;
 }

@@ -127,11 +127,11 @@ var app = builder.Build();
 app.UseTrislabTenancy();
 app.UseTrislabPlatform(p =>
 {
-    // The front end's nginx serves the build and passes /api on; the API serves no files.
+    // The web app serves the build and its BFF passes /api on; the API serves no files.
     p.ServeStaticFiles = false;
 });
 
-// Every route of the app is under /api, the path the front end's nginx passes on unchanged.
+// Every route of the app is under /api, the path the web app's BFF passes on unchanged.
 var api = app.MapGroup("/api");
 api.MapHealthInfo();
 api.MapItems();

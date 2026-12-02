@@ -20,8 +20,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Api\Api.csproj" />
-    <!-- Built next to the tests, which run it against the throw-away Postgres. The alias keeps its Program out of the global namespace. The alias keeps its Program out of the global namespace. -->
+    <!-- Built next to the tests, which run it against the throw-away Postgres. The alias keeps its Program out of the global namespace. -->
     <ProjectReference Include="..\..\Migrator\Migrator.csproj" Aliases="migrator" />
+    <!-- The web app and its BFF, started in memory in front of the API. The alias keeps its Program apart from the API's. -->
+    <ProjectReference Include="..\..\Web\Web.csproj" Aliases="web" />
   </ItemGroup>
 
 </Project>

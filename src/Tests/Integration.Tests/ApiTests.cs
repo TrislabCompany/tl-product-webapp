@@ -92,7 +92,7 @@ public class ApiTests(ApiFactory factory)
     [Fact]
     public void Takes_the_client_address_from_the_private_proxies_in_front_of_it()
     {
-        // In a stamp the API has internal ingress only, behind the web app's ingress, nginx and its own ingress: without
+        // In a stamp the API has internal ingress only, behind the web app's ingress, the web app's BFF and its own ingress: without
         // trusting those hops every visitor would share the proxy's address, and one sign-in limit of 10 a minute.
         var forwarded = factory.Services.GetRequiredService<IOptions<ForwardedHeadersOptions>>().Value;
 

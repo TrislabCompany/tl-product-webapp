@@ -41,5 +41,12 @@
   "invoiceStatusDraft": "Draft",
   "invoiceStatusIssued": "Issued",
   "invoiceStatusPaid": "Paid",
-  "invoiceStatusConverted": "Converted"
+  "invoiceStatusConverted": "Converted",
+  "code": "Authenticator code",
+  "codeInvalid": "The code is wrong. Enter the current code from your authenticator app.",
+  "twoFactorTitle": "Your authenticator code",
+  "ssoSignIn": "Sign in with {{provider}}",
+  "ssoFailed": "The single sign-on did not work. Sign in with your e-mail and password, or ask an administrator.",
+  "ssoProviderEntra": "Microsoft",
+  "ssoProviderGoogle": "Google"
 }

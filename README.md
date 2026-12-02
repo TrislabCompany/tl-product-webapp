@@ -4,7 +4,7 @@ The starter for interactive web apps on the Trislab platform. Read this first; t
 
 ## What it is
 
-A React front end built on the framework's UI package and served by unprivileged nginx, a .NET 11 API built on the `tl-framework` packages in single-tenant mode, and a migrator that builds the Postgres schema before the API starts. The framework brings sign-in, users and roles, the audit trail, files, notifications, webhooks, mail through Azure Communication Services, background jobs and the log contract; this repository brings the host, the migrator, the app and the setup around them. The sample app keeps a list of items: you add an item, rename it, tick it as done or delete it, and the API stores the list in Postgres.
+A React front end built on the framework's UI package and served by the web app, a small .NET host that is also its backend-for-frontend (BFF: the browser holds a session cookie, never a token), a .NET 11 API built on the `tl-framework` packages in single-tenant mode, and a migrator that builds the Postgres schema before the API starts. The framework brings sign-in, users and roles, the audit trail, files, notifications, webhooks, mail through Azure Communication Services, background jobs and the log contract; this repository brings the host, the migrator, the app and the setup around them. The sample app keeps a list of items: you add an item, rename it, tick it as done or delete it, and the API stores the list in Postgres.
 
 The starter is itself deployed in the Trislab sandbox, with demo data only, and is a release gate of the framework: each framework release is deployed here and smoke-tested before any product takes it.
 
@@ -36,10 +36,11 @@ What works on the first deploy, with no change:
 - **Mail** through Azure Communication Services, with the framework's SMTP sender; off until the stamp passes its credentials.
 - **Logs and correlation from the framework,** as JSON lines in every deployed Environment; this repository has no logging code of its own.
 - **Test data** for the sandbox and local runs (`SEED_TEST_DATA`): a demo user and the sample items, seeded by the migrator's own seeder, because the framework's `seed-demo` is for multi-tenant apps.
-- `/api` on the app's own hostname: nginx in `web` passes it to the API, so the API needs no hostname and no CORS settings.
+- `/api` on the app's own hostname: the BFF in `web` passes it to the API with the session's token, so the API needs no hostname and no CORS settings, and the browser no token.
+- Sign-in through the BFF, with e-mail and password and the framework's two-factor sign-in, and single sign-on with Entra ID once its settings are there.
 - The migrator: before each revision of the API starts, it takes a Postgres lock, applies the migrations of every module and of the app, seeds the first administrator, and exits.
 - `/healthz` and `/readyz` on both apps. The API is ready only while Postgres answers.
-- `/config.json`, written when `web` starts from the `PLATFORM_*` and `PUBLIC_*` settings, so one image runs in every Environment.
+- `/config.json`, answered by `web` from the `PLATFORM_*` and `PUBLIC_*` settings, so one image runs in every Environment.
 - Security headers on every answer, including a strict Content-Security-Policy, and long caching of hashed assets.
 - The check `ci / ci` on every PR and every push to `main`: it builds the three images, runs the .NET and front end tests, scans the images with Trivy, and checks `platform.yaml`.
 - Images that run as a non-root user, with every base image pinned by digest.
@@ -58,7 +59,6 @@ Sandbox hostnames are behind the platform's Zero Trust sign-in; production hostn
 | Node.js | 24.22.3 (`node:24.22.3-alpine`, build stage of `web` only) |
 | pnpm | 10.34.9 |
 | ESLint and Vitest | ESLint 10.13.0 with `typescript-eslint` 8.72.1; Vitest 5.0.5 |
-| nginx | 1.30.6 (`nginxinc/nginx-unprivileged:1.30.6-alpine`) |
 | .NET | SDK 11.0.100 (`global.json`), runtime 11.0.0 (`aspnet:11.0.0-resolute-chiseled`) |
 | ASP.NET Core | 11.0.0 |
 | EF Core | 11.0.0, with Npgsql's provider 11.0.0 |
@@ -72,7 +72,8 @@ Every base image is pinned by digest. Renovate will keep the versions current; u
 
 | Path | Holds |
 | --- | --- |
-| `web/` | The front end: `src/` (with `features/`, `i18n.ts`, `locales/` and `lib/config.ts`), its Dockerfile, `nginx/` and `docker-entrypoint.d/` |
+| `web/` | The front end: `src/` (with `features/`, `i18n.ts`, `locales/`, `lib/api.ts` and `lib/config.ts`) |
+| `src/Web/` | The web app: the front end's files, `/config.json`, and its BFF; the `web` image's Dockerfile |
 | `src/Api/` | The API: `Program.cs`, `Features/`, `Data/` with the app's migrations, `Platform/PlatformConfiguration.cs` and `appsettings*.json` |
 | `src/Migrator/` | The migrator, the init container of the API, and the test-data seeder |
 | `src/Tests/` | `Api.Tests` (unit tests) and `Integration.Tests` (API tests after the real migrator, against Postgres) |

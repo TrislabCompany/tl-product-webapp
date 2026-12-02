@@ -7,7 +7,7 @@
   <PropertyGroup>
     <!-- One version for every Trislab.* package: the framework's (tl-framework, docs/packages.md). Raise it only
          to a version that was published; Renovate opens the pull request. -->
-    <TrislabFrameworkVersion>0.12.0</TrislabFrameworkVersion>
+    <TrislabFrameworkVersion>0.13.0</TrislabFrameworkVersion>
   </PropertyGroup>
   <ItemGroup Label="Trislab framework">
     <PackageVersion Include="Trislab.Framework.Web" Version="$(TrislabFrameworkVersion)" />
@@ -15,6 +15,9 @@
     <PackageVersion Include="Trislab.Framework.Eventing" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Framework.Persistence" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Framework.Shared" Version="$(TrislabFrameworkVersion)" />
+    <!-- The web app: the front end's backend-for-frontend, and the cache that holds its sessions (src/Web). -->
+    <PackageVersion Include="Trislab.Framework.Bff" Version="$(TrislabFrameworkVersion)" />
+    <PackageVersion Include="Trislab.Framework.Caching" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Trislab.Modules.Identity" Version="$(TrislabFrameworkVersion)" /> <!-- module:identity -->
     <PackageVersion Include="Trislab.Modules.Identity.Contracts" Version="$(TrislabFrameworkVersion)" /> <!-- module:identity -->
     <PackageVersion Include="Trislab.Modules.Auditing" Version="$(TrislabFrameworkVersion)" /> <!-- module:auditing -->

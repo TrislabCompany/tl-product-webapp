@@ -10,7 +10,7 @@ import items from "./locales/en-US/items.json";
 // - en-US of a page only some users open is its own small chunk, loaded with the page (loadNamespaces).
 // - sl-SI is one small chunk per namespace, loaded when the language is on screen and a page uses it.
 //
-// Vite names each chunk by its content's hash, so nginx lets the browser keep it for a year (web/nginx). A
+// Vite names each chunk by its content's hash, so the web app lets the browser keep it for a year (src/Web/StaticSite.cs). A
 // feature adds its namespace here (eager or lazy) and its file in both language folders.
 export const eagerCatalogs = {
   common,

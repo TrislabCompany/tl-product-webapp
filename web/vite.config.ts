@@ -1,15 +1,19 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-// The build writes dist/, which the image serves with nginx. The dev server
-// sends /api to the local API, as nginx does in the container, so the app
-// calls the API at the same relative path everywhere (docs/configuration.md).
-// API_UPSTREAM overrides the address of the local API.
+// The build writes dist/, which the web app (src/Web) serves in the image. The dev
+// server sends /api, /bff and /config.json to the local web app, whose BFF holds
+// the session and passes /api on to the API, so the app calls the same relative
+// paths everywhere (docs/getting-started.md). WEB_UPSTREAM overrides its address.
+const web = process.env.WEB_UPSTREAM ?? "http://localhost:5090";
+
 export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      "/api": process.env.API_UPSTREAM ?? "http://localhost:5080",
+      "/api": web,
+      "/bff": web,
+      "/config.json": web,
     },
   },
   test: {

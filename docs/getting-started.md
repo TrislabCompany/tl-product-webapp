@@ -42,7 +42,7 @@ The services are named like the apps in `platform.yaml` and the stamp's database
 | `postgres` | Postgres 17, the same image as a dev stamp, with the profile `own-db` | `5433` (`POSTGRES_PORT`) |
 | `migrator` | Applies the migrations, the first administrator and the test data, then exits. `api` starts only once it has finished | None |
 | `api` | The .NET API, at `http://api:8080` inside Compose | None: reach it through `web` |
-| `web` | nginx with the front end, proxying `/api` to `api` | `8080` (`WEB_PORT`) |
+| `web` | The web app: the front end, and its BFF passing `/api` to `api`. Open `http://localhost:8080`: the session cookie is Secure, which browsers allow on `http://localhost` only | `8080` (`WEB_PORT`) |
 | `aspire-dashboard` | Logs, traces and metrics, with the profile `dashboard` | `18888` (`ASPIRE_PORT`) |
 
 To run several products side by side, or on a Postgres that already runs, each product has its own ports, database and compose project: [local-ports.md](local-ports.md).
@@ -65,11 +65,12 @@ To change code and see it at once, run the database in Compose and the rest on y
 ```sh
 docker compose up -d postgres migrator
 dotnet run --project src/Api          # http://localhost:5080
+dotnet run --project src/Web          # http://localhost:5090, the BFF
 pnpm --dir web install
 pnpm --dir web dev                    # http://localhost:5173
 ```
 
-`dotnet run` takes `DATABASE_URL` from `src/Api/Properties/launchSettings.json`, which points at the Compose Postgres, and the signing key, the first administrator's password and the front end's address from `src/Api/appsettings.Development.json`. The Vite dev server reloads the page on every change, and sends `/api` to `http://localhost:5080`, as nginx sends it to `api` in the image; set `API_UPSTREAM` to use another address. In the dev server `/config.json` doesn't exist, so every value in it is unset.
+`dotnet run` takes `DATABASE_URL` from `src/Api/Properties/launchSettings.json`, which points at the Compose Postgres, and the signing key, the first administrator's password and the front end's address from `src/Api/appsettings.Development.json`. The Vite dev server reloads the page on every change, and sends `/api`, `/bff` and `/config.json` to the web app at `http://localhost:5090` (`WEB_UPSTREAM` for another address), whose BFF passes `/api` to the API at `http://localhost:5080` (`API_UPSTREAM` in `src/Web/Properties/launchSettings.json`).
 
 ## 4. Run the tests
 
@@ -105,7 +106,7 @@ Every `tl-framework` pull request that changes a package publishes a prerelease 
 
 ```sh
 docker build -f src/Api/Dockerfile .
-docker build -f web/Dockerfile web
+docker build -f src/Web/Dockerfile .
 ```
 
 ## 5. Vulnerable dependencies

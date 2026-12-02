@@ -22,7 +22,7 @@ Checked by: `pnpm --dir web test`, which runs `tsc --noEmit` (strict), ESLint (`
 
 ## Errors and logging
 
-- `api.ts` throws an `ApiError` (`web/src/lib/apiError.ts`, built by `apiErrorFrom`) with the method, path, status and the ProblemDetails `traceId`; the page shows the message in its error state. Never swallow a rejected promise.
+- `api.ts` calls the API through `web/src/lib/api.ts` (framework-ui's `createApiClient`), which throws framework-ui's `ApiError` with the status, the error's `code` and the ProblemDetails `traceId`; the page shows the message in its error state. Never swallow a rejected promise.
 - No `console.log` in committed code. A `console.warn` or `console.error` only where the user can't be told, with a short `<area>: <what>` message and no personal data.
 - When the API returns ProblemDetails, show its `traceId` with the error, so the user can quote it (`logging.md`).
 
@@ -37,8 +37,8 @@ Checked by: `pnpm --dir web test`, which runs `tsc --noEmit` (strict), ESLint (`
 How the front end meets the server (D-45 and D-46 of tl-product-ideas); a module's client package follows it too.
 
 - Call the relative `/api` only, through the feature's `api.ts` and the generated types. Never put the API's address in code or in `/config.json`.
-- Gate by the user's permissions, which the server returns (`/identity/me` and `/identity/permissions`, used from step 38b) and the query cache holds. Hiding a button is a convenience: the server checks again. Never decide from a role name or a token claim.
-- **Tokens.** The target is a BFF that holds the session in an httpOnly cookie, so the browser holds no token (step 38b). Until then the staff area keeps the access token in `sessionStorage` (`web/src/lib/session.ts`, which the staff area writes and the items page reads), with no refresh. Don't add another place that stores a token, and never log one.
+- Gate by the user's permissions, which the server returns (`/identity/me` and `/identity/permissions`, through framework-ui's `SessionProvider`, `useCan` and `Can`) and the query cache holds. Hiding a button is a convenience: the server checks again. Never decide from a role name or a token claim.
+- **Tokens.** The web app's BFF holds the session; the browser holds only its httpOnly cookie and no token. Never store a token in the browser, never send an `Authorization` header from the front end, and never log one. Tests render a page with `web/src/testing/session.tsx`, which fakes the BFF's session and the API.
 - A module's client package exports only its index (pages, sections, an API client, its i18n namespace, routes as values). Import another package only through its public index, never a deep path.
 - Runtime settings are `PUBLIC_*` only (`lib/config.ts`); a secret never gets that name.
 

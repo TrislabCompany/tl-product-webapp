@@ -1,6 +1,6 @@
 # The whole app locally, from the three Dockerfiles: docker compose up --build.
 # The services are named like the apps in platform.yaml and the stamp's
-# postgres container service, so the front end reaches the API at
+# postgres container service, so the web app's BFF reaches the API at
 # http://api:8080 as it reaches http://ca-<stamp>-api in a stamp. The settings
 # come from .env, a copy of .env.example (docs/getting-started.md). The images
 # build with the packages of tl-framework, which need PACKAGES_TOKEN in your
@@ -63,8 +63,10 @@ services:
     depends_on:
       migrator: { condition: service_completed_successfully }
 
+  # The front end and its BFF: open http://localhost:8080. The session cookie is
+  # Secure, which browsers allow on http://localhost only.
   web:
-    build: { context: web, dockerfile: Dockerfile, secrets: [packages] }
+    build: { context: ., dockerfile: src/Web/Dockerfile, secrets: [packages] }
     environment:
       API_UPSTREAM: http://api:8080
       PLATFORM_ENVIRONMENT: ${PLATFORM_ENVIRONMENT}
