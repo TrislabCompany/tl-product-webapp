@@ -94,7 +94,7 @@ Items sample shows the pattern: a public list (`.AllowAnonymous()` with a reason
 `Permissions.Items.Manage`.
 
 ```bash
-grep -rnE "localStorage|sessionStorage" web/src --include="*.ts" --include="*.tsx" | grep -v "\.test\."   # only lib/session.ts until the BFF of step 38b
+grep -rnE "localStorage|sessionStorage|Authorization" web/src --include="*.ts" --include="*.tsx" | grep -v "\.test\."   # none: the BFF holds the session, the browser no token
 ```
 
 Any other place that keeps a token in browser storage → **FAIL**.

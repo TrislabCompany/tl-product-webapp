@@ -22,9 +22,13 @@ The platform sets environment variables on each app. Locally, `.env` sets the sa
 | `StaffArea__Enabled` | `api` | `apps[].env` of `api`: `true` maps the staff area under `/api/admin`; default `false` ([staff-area.md](staff-area.md)) | `true` |
 | `TenancyOptions__SingleTenant__*` | `api`, `migrator` | `apps[].env`, the same values for both ([section 2a](#2a-tenancy-mode)) | `src/Api/appsettings.json` |
 | `RateLimitingOptions__*` | `api` | `apps[].env` of `api`, only to raise a limit: on by default, per tenant (1000), user (200) and address (300) a minute, and 10 sign-ins a minute per address. Never `Enabled` false | `src/Api/appsettings.json` |
-| `TrustedProxyOptions__*` | `api` | Not set: `appsettings.json` trusts the private networks and three hops (the web app's ingress, nginx, the API's ingress), so the limits and the audit see the visitor's address | `src/Api/appsettings.json` |
+| `TrustedProxyOptions__*` | `api` | Not set: `appsettings.json` trusts the private networks and three hops (the web app's ingress, the web app, the API's ingress), so the limits and the audit see the visitor's address | `src/Api/appsettings.json` |
 | `PUBLIC_*` | `web` | `apps[].env` of `web` in `stamp.yaml` | `PUBLIC_DEFAULT_LANGUAGE`, `PUBLIC_STAFF_AREA` |
 | `API_UPSTREAM` | `web` | Never in a stamp | `http://api:8080`, in `docker-compose.yml` |
+| `REDIS_URL` | `web` | The stamp's `cache`, when it has one: the BFF's sessions and key ring, shared by every replica. Set `CachingOptions__KeyPrefix` of `web` apart from the API's | Not set: in the web app's memory, one replica |
+| `Bff__Sso__entra__Authority`, `Bff__Sso__entra__ClientId` | `web` | `apps[].env` of `web`: the Entra ID tenant's issuer, `https://login.microsoftonline.com/<tenant id>/v2.0`, and the app registration's client id ([section 4](#4-single-sign-on)) | Not set: no single sign-on |
+| `Bff__Sso__entra__ClientSecret` | `web` | The secret `sso-entra-client-secret`: the app registration's client secret | Not set |
+| `SsoOptions__Providers__entra__Authority`, `SsoOptions__Providers__entra__ClientId` | `api` | `apps[].env` of `api`: the same two values, which the API trusts | Not set |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `api`, `migrator` | Not set: the stamp collects the logs from the console | Empty, or the Aspire dashboard ([local-ports.md](local-ports.md#4-logs-traces-and-metrics-the-aspire-dashboard)) |
 | `COMPOSE_PROFILES`, `WEB_PORT`, `POSTGRES_PORT`, `ASPIRE_PORT` | `docker compose` only | Never | The profile `own-db` and port block 0 ([local-ports.md](local-ports.md)) |
 
@@ -63,27 +67,37 @@ The values in the template (`app`, `Sample organisation`, `admin@example.com`) a
 
 ## 3. `/config.json`
 
-The browser can't read environment variables, so when `web` starts, `web/docker-entrypoint.d/40-config.sh` writes `/config.json` from every `PLATFORM_*` setting and every setting whose name starts with `PUBLIC_`, and nothing else:
+The browser can't read environment variables, so the web app answers `/config.json` (`src/Web/StaticSite.cs`) with every `PLATFORM_*` setting and every setting whose name starts with `PUBLIC_`, and nothing else, plus `PUBLIC_SSO_PROVIDERS`, the names of the single sign-on providers its BFF offers:
 
 ```json
-{"PLATFORM_ENVIRONMENT":"dev","PLATFORM_STAMP":"shr-con-dev","PUBLIC_DEFAULT_LANGUAGE":"sl-SI"}
+{"PLATFORM_ENVIRONMENT":"dev","PLATFORM_STAMP":"shr-con-dev","PUBLIC_DEFAULT_LANGUAGE":"sl-SI","PUBLIC_SSO_PROVIDERS":"entra"}
 ```
 
 `web/src/main.tsx` loads it once, before the app renders; `web/src/lib/config.ts` reads it. `PUBLIC_DEFAULT_LANGUAGE` (`en-US` or `sl-SI`, empty for the browser's language) is the language the app opens in until a person chooses one. Anything in it is public: never give a secret a `PUBLIC_` name.
 
 The API's address isn't in `/config.json`. The app always calls the API at the relative path `/api`.
 
-## 4. The `/api` upstream
+## 4. Single sign-on
 
-nginx passes `/api` to the API. `40-config.sh` writes the address into the nginx configuration when the container starts:
+Staff sign in with Trislab's Entra ID (or the product's own) next to e-mail and password once both apps have its settings ([section 1](#1-what-the-platform-sets)). The provider is named `entra`; the staff sign-in shows "Sign in with Microsoft".
+
+1. In the Entra admin center, register an app (single tenant) with the redirect URI `https://<the app's hostname>/bff/sso/entra/callback` (Web platform), and create a client secret. The ID token needs the `email` claim; add the optional claim `xms_edov` so the API knows the address is verified.
+2. Put the client secret into the stamp's Key Vault as `sso-entra-client-secret`, and the authority and client id into `apps[].env` of `web` and `api` (`tl-cloud-infrastructure`).
+3. A user signs in with the provider only when an account with that verified address already exists: single sign-on never creates an account. An account with an authenticator app still gives its code.
+
+Without the settings there is no provider: `/config.json` lists none and the sign-in shows none. Locally, put the same names in a `docker-compose.override.yml` for `web` and `api`; an empty value counts as a provider with no settings and stops the app.
+
+## 4a. The `/api` upstream
+
+The web app's BFF passes `/api` to the API, at this address:
 
 | When | Upstream |
 | --- | --- |
 | `API_UPSTREAM` is set, as `docker-compose.yml` sets it | `API_UPSTREAM`, such as `http://api:8080` |
 | Otherwise, in a stamp | `http://ca-${PLATFORM_STAMP}-api`, the `api` app of the same stamp |
-| Neither is set | The container stops with an error that names both |
+| Neither is set | The web app stops at start: `Bff:ApiBaseAddress` is required |
 
-The path is passed on unchanged, so the API serves its routes under `/api`. nginx resolves the name once, when it starts. In `pnpm dev`, `web/vite.config.ts` proxies `/api` the same way, to `API_UPSTREAM` or `http://localhost:5080`.
+The path is passed on unchanged, so the API serves its routes under `/api` (`src/Web/WebPlatformSettings.cs`). In `pnpm dev`, `web/vite.config.ts` proxies `/api`, `/bff` and `/config.json` to the web app, at `WEB_UPSTREAM` or `http://localhost:5090`.
 
 ## 5. Add a setting or a secret
 

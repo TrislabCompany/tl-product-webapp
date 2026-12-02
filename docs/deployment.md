@@ -36,7 +36,7 @@ This template has `ci.yml`, `deploy.yml`, `release.yml`, `audit.yml`, the daily 
 
 Each workflow is a thin caller of a reusable workflow in `tl-platform`, pinned to a tag `app-workflows/v<x.y.z>`. Don't add steps to them: the platform team changes the reusable workflows, and a PR bumps the tag in your repository.
 
-A deploy starts a new revision of each app. In `api`, the migrator runs first ([architecture.md](architecture.md)). A revision gets traffic only once `/readyz` answers, which for `api` means Postgres answers too, and the previous revision keeps serving until then. A deploy that fails leaves the Environment on the version it had.
+A deploy starts a new revision of each app. In `api`, the migrator runs first ([architecture.md](architecture.md)). A revision gets traffic only once `/readyz` answers, which for `api` means Postgres answers too, and the previous revision keeps serving until then. For `web` it means only that the process answers: the files are in the image, and a missing API shows as a 502 on `/api`, not as an unready web app. A deploy that fails leaves the Environment on the version it had.
 
 ## 3. Migrations
 
@@ -72,7 +72,9 @@ Trivy scans the images in every workflow. It fails on any secret in an image, an
 | `cpu` | `0.25` | `0.5` | vCPU per replica, in steps of 0.25 |
 | `memory` | `0.5Gi` | `1Gi` | Memory per replica. On `Consumption` it must be twice the CPU in Gi |
 | `min_replicas` | `0` | `0` | No replica while nobody uses the app; the first request starts one |
-| `max_replicas` | `2` | `2` | At most two replicas under load |
+| `max_replicas` | `1` | `2` | At most this many replicas under load |
+
+`web` runs one replica: its BFF keeps the sessions and the key ring that encrypts them in memory until the stamp has a cache. Then the stamp sets `REDIS_URL` for `web` (with a `CachingOptions__KeyPrefix` of its own), every replica shares them, and `max_replicas` of `web` can go up. Until then a new revision or a scale to zero ends every session, and staff sign in again.
 
 Each stamp has caps: the most each app may use. A sandbox stamp's default caps are `Consumption` only, 0.5 vCPU, `1Gi` and at most two replicas, and this file stays within them. `ci / ci` checks `platform.yaml` against the caps of every Environment on each PR in a repository created from the template, so a PR above a cap never merges. Each deploy checks again.
 

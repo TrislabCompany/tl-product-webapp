@@ -3,7 +3,7 @@ paths:
   - "src/Api/**"
   - "src/Migrator/**"
   - "web/src/lib/**"
-  - "web/docker-entrypoint.d/**"
+  - "src/Web/**"
   - "docs/configuration.md"
   - ".env.example"
   - "platform.yaml"
@@ -11,7 +11,7 @@ paths:
 
 # Configuration and secrets
 
-Checked by: `Api.Tests` for `PlatformConfiguration`; the rest is review only until step 38c adds the manifest tests. This is decision D-47 (tl-product-ideas). The settings, their keys and what happens when one is unset are in [docs/configuration.md](../../docs/configuration.md); the platform's names are read only in `src/Api/Platform/PlatformConfiguration.cs`.
+Checked by: `Api.Tests` for `PlatformConfiguration`; the rest is review only until step 38c adds the manifest tests. This is decision D-47 (tl-product-ideas). The settings, their keys and what happens when one is unset are in [docs/configuration.md](../../docs/configuration.md); the platform's names are read only in `src/Api/Platform/PlatformConfiguration.cs`, and in the web app in `src/Web/WebPlatformSettings.cs`.
 
 ## Add a setting or a secret
 
@@ -30,4 +30,4 @@ Checked by: `Api.Tests` for `PlatformConfiguration`; the rest is review only unt
 
 - **No secret in a committed file**, except a local value in `appsettings.Development.json` or `.env.example` that is marked as local; step 38c adds a test that refuses such a value outside Development. In Azure a secret is a Key Vault reference through the app's managed identity. A new secret (an SSO client secret, an API-key pepper, a signing key) takes the same path. Never read `.env`.
 - Environments differ only through environment variables set by the stamp. Never branch on the environment's name in code to pick a value.
-- **Front-end runtime configuration is `PUBLIC_*` only**, written to `/config.json` at container start (`web/docker-entrypoint.d/40-config.sh`). A secret never gets that name, and the API's address is never in it.
+- **Front-end runtime configuration is `PUBLIC_*` only**, answered at `/config.json` by the web app (`src/Web/StaticSite.cs`). A secret never gets that name, and the API's address is never in it.

@@ -1,13 +1,14 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { canChangeItems, createItem, deleteItem, listItems, updateItem, type Item } from "./api";
+import { useCan } from "@trislabcompany/framework-ui";
+import { createItem, deleteItem, listItems, MANAGE_ITEMS, updateItem, type Item } from "./api";
 
-// The sample feature: a list of items for everyone and, for a signed-in staff
-// member, a form that adds one and a form per item that renames it. Replace it
+// The sample feature: a list of items for everyone and, for a user who may manage
+// items (a staff member), a form that adds one and a form per item that renames it. Replace it
 // with the product's own features.
 export default function ItemsPage() {
   const { t } = useTranslation("items");
-  const [canChange] = useState(canChangeItems);
+  const canChange = useCan(MANAGE_ITEMS);
   const [items, setItems] = useState<Item[]>();
   const [error, setError] = useState<string>();
   const [name, setName] = useState("");

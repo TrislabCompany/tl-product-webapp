@@ -1,56 +1,33 @@
-// Calls the staff area of the API: the sign-in of the framework's Identity module, and the staff endpoints
-// under /api/admin, at the relative path /api like every call of the app. Single-tenant mode takes no
-// `tenant` header at sign-in.
+// Calls the staff area of the API through the web app's BFF: the sign-in of the framework's Identity module, and the
+// staff endpoints under /api/admin. The BFF keeps the tokens of the sign-in's answer in its session and gives the
+// page the answer without them; single-tenant mode takes no `tenant` header.
 import type { components } from "../../api/generated/schema";
-import { ApiError, apiErrorFrom } from "../../lib/apiError";
+import { api, appApi } from "../../lib/api";
 
 /** From the API's OpenAPI document (src/api/generated/schema.d.ts, scripts/api-contract.mjs). */
 export type StaffSummary = components["schemas"]["StaffSummary"];
 
-/**
- * The answer of the sign-in: the tokens, or, for an account that is a member of several tenants, a selection
- * token and the tenants to choose from. Accounts are global and a membership gives one access to a tenant.
- */
-interface SignInResponse {
-  accessToken?: string | null;
-  tenantSelectionRequired: boolean;
+/** The staff area's permission (src/Api/Features/Staff/StaffPermissions.cs); the API checks it on every staff call. */
+export const STAFF_ACCESS = "Permissions.Staff.Access";
+
+/** The answer of a sign-in after the BFF took its tokens: for an account in several tenants, the choice. */
+interface SignInAnswer {
+  tenantSelectionRequired?: boolean;
   selectionToken?: string | null;
   tenants?: { id: string; name: string; isDefault: boolean }[] | null;
 }
 
-async function post(path: string, body: unknown): Promise<SignInResponse> {
-  const response = await fetch(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!response.ok) {
-    throw await apiErrorFrom("POST", path, response);
+/**
+ * Signs in with e-mail and password, and the authenticator code when the account has one (the API answers
+ * `Identity.TwoFactorRequired` without it). The BFF then holds the session; the page reads who signed in from it.
+ */
+export async function signIn(email: string, password: string, twoFactorCode?: string): Promise<void> {
+  const answer = await api.post<SignInAnswer>("/identity/token/issue", { email, password, twoFactorCode });
+  // Single-tenant mode has one tenant, so the server opens it. If it ever asks for a choice, the only membership the
+  // account can have here is this app's tenant: choose it.
+  if (answer?.tenantSelectionRequired && answer.selectionToken && answer.tenants?.length === 1) {
+    await api.post("/identity/token/select", { selectionToken: answer.selectionToken, tenant: answer.tenants[0].id });
   }
-  return (await response.json()) as SignInResponse;
 }
 
-export async function signIn(email: string, password: string): Promise<string> {
-  let answer = await post("/api/v1/identity/token/issue", { email, password });
-  // Single-tenant mode has one tenant, so the server answers with the tokens. If it ever asks for a choice,
-  // the only membership the account can have here is this app's tenant: choose it.
-  if (!answer.accessToken && answer.tenantSelectionRequired && answer.selectionToken && answer.tenants?.length === 1) {
-    answer = await post("/api/v1/identity/token/select", {
-      selectionToken: answer.selectionToken,
-      tenant: answer.tenants[0].id,
-    });
-  }
-  if (!answer.accessToken) {
-    throw new ApiError(401, undefined, "POST /api/v1/identity/token/issue: no access token");
-  }
-  return answer.accessToken;
-}
-
-export async function getSummary(token: string): Promise<StaffSummary> {
-  const path = "/api/admin/summary";
-  const response = await fetch(path, { headers: { Authorization: `Bearer ${token}` } });
-  if (!response.ok) {
-    throw await apiErrorFrom("GET", path, response);
-  }
-  return (await response.json()) as StaffSummary;
-}
+export const getSummary = () => appApi.get<StaffSummary>("/admin/summary");

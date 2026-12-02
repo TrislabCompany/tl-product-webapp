@@ -30,21 +30,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("lists the documents with the staff member's token", async () => {
+test("lists the documents through the BFF, with no token", async () => {
   const fetch = stubApi();
 
-  render(<InvoiceDocumentsSection token="token-1" />);
+  render(<InvoiceDocumentsSection />);
 
   expect(await screen.findByText("RAC-2026-00002")).toBeTruthy();
   expect(screen.getAllByText("Draft", { selector: "td" })).toHaveLength(2); // no number yet, and the status
   const call = fetch.mock.calls.find(([url]) => String(url).includes("/documents?"))!;
-  expect((call[1] as RequestInit).headers).toMatchObject({ Authorization: "Bearer token-1" });
+  expect(new Headers((call[1] as RequestInit).headers).get("Authorization")).toBeNull();
+  expect((call[1] as RequestInit).credentials).toBe("same-origin");
 });
 
 test("issues a draft, then reloads the list", async () => {
   const fetch = stubApi();
 
-  render(<InvoiceDocumentsSection token="token-1" />);
+  render(<InvoiceDocumentsSection />);
   fireEvent.click(await screen.findByRole("button", { name: "Issue the draft for Example Household" }));
 
   await waitFor(() =>
@@ -56,7 +57,7 @@ test("issues a draft, then reloads the list", async () => {
 test("offers to mark only an issued invoice paid", async () => {
   stubApi();
 
-  render(<InvoiceDocumentsSection token="token-1" />);
+  render(<InvoiceDocumentsSection />);
 
   expect(await screen.findByRole("button", { name: "Mark RAC-2026-00002 paid" })).toBeTruthy();
   expect(screen.getAllByRole("button", { name: /^Mark .* paid$/ })).toHaveLength(1);
@@ -65,7 +66,7 @@ test("offers to mark only an issued invoice paid", async () => {
 test("creates a draft from the chosen customer and item", async () => {
   const fetch = stubApi();
 
-  render(<InvoiceDocumentsSection token="token-1" />);
+  render(<InvoiceDocumentsSection />);
   await screen.findByRole("option", { name: "Consulting" });
   fireEvent.change(screen.getByLabelText("Quantity"), { target: { value: "3" } });
   fireEvent.click(screen.getByRole("button", { name: "Create the draft" }));
@@ -83,7 +84,18 @@ test("creates a draft from the chosen customer and item", async () => {
 test("tells a staff member without the module's permissions", async () => {
   stubApi({ "GET /api/v1/invoice-documents/documents?pageSize=50": json({ traceId: "abc" }, 403) });
 
-  render(<InvoiceDocumentsSection token="token-1" />);
+  render(<InvoiceDocumentsSection />);
 
   expect((await screen.findByRole("alert")).textContent).toContain("may not see the documents");
+});
+
+test("opens the PDF in a new tab at the API's address, which the BFF serves with the session", async () => {
+  stubApi();
+  const open = vi.fn();
+  vi.stubGlobal("open", open);
+
+  render(<InvoiceDocumentsSection />);
+  fireEvent.click(await screen.findByRole("button", { name: "PDF of RAC-2026-00002" }));
+
+  expect(open).toHaveBeenCalledWith("/api/v1/invoice-documents/documents/d2/pdf", "_blank", "noopener");
 });

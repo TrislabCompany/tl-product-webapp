@@ -41,5 +41,12 @@
   "invoiceStatusDraft": "Osnutek",
   "invoiceStatusIssued": "Izdan",
   "invoiceStatusPaid": "Plačan",
-  "invoiceStatusConverted": "Pretvorjen"
+  "invoiceStatusConverted": "Pretvorjen",
+  "code": "Koda iz aplikacije za preverjanje",
+  "codeInvalid": "Koda ni pravilna. Vnesite trenutno kodo iz aplikacije za preverjanje.",
+  "twoFactorTitle": "Vaša koda za preverjanje",
+  "ssoSignIn": "Prijava z računom {{provider}}",
+  "ssoFailed": "Enotna prijava ni uspela. Prijavite se z e-naslovom in geslom ali se obrnite na skrbnika.",
+  "ssoProviderEntra": "Microsoft",
+  "ssoProviderGoogle": "Google"
 }

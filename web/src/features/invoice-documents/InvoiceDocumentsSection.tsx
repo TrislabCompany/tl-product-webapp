@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { type ApiError, asApiError } from "../../lib/apiError";
+import { type ApiError, asApiError } from "@trislabcompany/framework-ui";
 import {
   createDraft,
   DocumentStatus,
@@ -8,9 +8,9 @@ import {
   getCustomers,
   getDocuments,
   getItems,
-  getPdf,
   issue,
   markPaid,
+  pdfUrl,
   type Customer,
   type DocumentSummary,
   type Item,
@@ -34,14 +34,14 @@ const STATUS_KEYS = {
 // The documents the organisation issues to its customers, from the framework's InvoiceDocuments module: the list,
 // a new draft from one item, issuing, marking an invoice paid, and the PDF. The issuer's details, customers and
 // items come from the module's API; this starter shows them, and a product adds the forms it needs.
-export default function InvoiceDocumentsSection({ token }: { token: string }) {
+export default function InvoiceDocumentsSection() {
   const { t, i18n } = useTranslation("admin");
   const [documents, setDocuments] = useState<DocumentSummary[]>();
   const [error, setError] = useState<ApiError>();
 
   const load = useCallback(() => {
-    getDocuments(token).then(setDocuments, (e: unknown) => setError(asApiError(e)));
-  }, [token]);
+    getDocuments().then(setDocuments, (e: unknown) => setError(asApiError(e)));
+  }, []);
 
   useEffect(load, [load]);
 
@@ -55,15 +55,9 @@ export default function InvoiceDocumentsSection({ token }: { token: string }) {
     }
   };
 
-  const openPdf = async (id: string) => {
-    setError(undefined);
-    try {
-      const url = URL.createObjectURL(await getPdf(token, id));
-      window.open(url, "_blank", "noopener");
-    } catch (e) {
-      setError(asApiError(e));
-    }
-  };
+  // The BFF adds the session to the new tab's request as to every /api call: no token leaves it. A refusal (an ended
+  // session, a missing permission) shows as the API's error in that tab.
+  const openPdf = (id: string) => window.open(pdfUrl(id), "_blank", "noopener");
 
   const money = (amount: number, currency: string) =>
     new Intl.NumberFormat(i18n.language, { style: "currency", currency }).format(amount);
@@ -77,7 +71,7 @@ export default function InvoiceDocumentsSection({ token }: { token: string }) {
           {error.traceId && ` ${t("traceId", { id: error.traceId })}`}
         </p>
       )}
-      <NewDraft token={token} onCreated={load} onError={setError} />
+      <NewDraft onCreated={load} onError={setError} />
       {documents === undefined ? (
         !error && <p>{t("loading")}</p>
       ) : documents.length === 0 ? (
@@ -110,13 +104,13 @@ export default function InvoiceDocumentsSection({ token }: { token: string }) {
                   <td className="number">{money(d.totalGross, d.currency)}</td>
                   <td>
                     {d.status === DocumentStatus.Draft && (
-                      <button type="button" onClick={() => act(() => issue(token, d.id))}>
+                      <button type="button" onClick={() => act(() => issue(d.id))}>
                         {t("invoicesIssue", { customer: d.customerName })}
                       </button>
                     )}
                     {d.status === DocumentStatus.Issued &&
                       (d.type === DocumentType.Invoice || d.type === DocumentType.AdvanceInvoice) && (
-                        <button type="button" onClick={() => act(() => markPaid(token, d.id))}>
+                        <button type="button" onClick={() => act(() => markPaid(d.id))}>
                           {t("invoicesMarkPaid", { number: d.number })}
                         </button>
                       )}
@@ -136,7 +130,7 @@ export default function InvoiceDocumentsSection({ token }: { token: string }) {
   );
 }
 
-function NewDraft({ token, onCreated, onError }: { token: string; onCreated: () => void; onError: (e: ApiError) => void }) {
+function NewDraft({ onCreated, onError }: { onCreated: () => void; onError: (e: ApiError) => void }) {
   const { t } = useTranslation("admin");
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [items, setItems] = useState<Item[]>([]);
@@ -146,7 +140,7 @@ function NewDraft({ token, onCreated, onError }: { token: string; onCreated: () 
   const [quantity, setQuantity] = useState("1");
 
   useEffect(() => {
-    Promise.all([getCustomers(token), getItems(token)]).then(
+    Promise.all([getCustomers(), getItems()]).then(
       ([c, i]) => {
         setCustomers(c);
         setItems(i);
@@ -155,12 +149,12 @@ function NewDraft({ token, onCreated, onError }: { token: string; onCreated: () 
       },
       (e: unknown) => onError(asApiError(e)),
     );
-  }, [token, onError]);
+  }, [onError]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     try {
-      await createDraft(token, { type, customerId, itemId, quantity: Number(quantity) });
+      await createDraft({ type, customerId, itemId, quantity: Number(quantity) });
       onCreated();
     } catch (e) {
       onError(asApiError(e));

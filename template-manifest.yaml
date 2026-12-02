@@ -82,6 +82,7 @@ paths:
   - { path: web/src/test-setup.ts, ownership: shared }
   - { path: web/src/styles.css, ownership: shared }
   - { path: web/src/theme.test.ts, ownership: shared }
+  - { path: web/src/testing/**, ownership: shared }
   - { path: web/src/**, ownership: product }
   - { path: web/public/**, ownership: product }
   - { path: web/index.html, ownership: product }

@@ -1,4 +1,4 @@
-# Line endings stay LF in every checkout, also on Windows, so the shell script
-# and the nginx configuration work in the image.
+# Line endings stay LF in every checkout, also on Windows, so the scripts work
+# in the images and the hashes of the files stay the same.
 * text=auto eol=lf
 *.svg text eol=lf
