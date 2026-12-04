@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 
 [assembly: AssemblyFixture(typeof(Integration.Tests.ApiFactory))]
@@ -35,6 +37,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["DATABASE_URL"] = $"postgresql://{b.Username}:{b.Password}@{b.Host}:{b.Port}/trislab_webapp_test",
             ["PLATFORM_ENVIRONMENT"] = "test",
             ["JWT_SIGNING_KEY"] = "integration-test-signing-key-integration-test-signing-key",
+            // The links in e-mails go to the web app, as docker-compose.yml sets it; every environment validates it (D-47).
+            ["FrontendOptions__DefaultOrigin"] = "http://localhost:8080",
             ["SEED_ADMIN_PASSWORD"] = AdminPassword,
             ["SEED_TEST_DATA"] = "true",
             ["StaffArea__Enabled"] = "true",
@@ -64,7 +68,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             {
                 options.ValidateOnBuild = true;
                 options.ValidateScopes = true;
-            });
+            })
+            // The registrations of the host, for the settings manifest's checks (ConfigManifestTests).
+            .ConfigureTestServices(services => Registrations = services);
+
+    /// <summary>What the API's host registered, once it has started.</summary>
+    public IServiceCollection Registrations { get; private set; } = default!;
 
     public override async ValueTask DisposeAsync()
     {

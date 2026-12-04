@@ -12,7 +12,7 @@ Checked by: `dotnet test src/App.slnx` and `pnpm --dir web test`, both in `ci / 
 | Project | What | Docker? |
 |---|---|---|
 | `src/Tests/Api.Tests` | Unit tests: code without the database (`PlatformConfiguration`, validation) | no |
-| `src/Tests/Integration.Tests` | The API through `ApiFactory` (`WebApplicationFactory`) against Postgres in Testcontainers, migrated by the real migrator with the test data, in single-tenant mode | **yes** |
+| `src/Tests/Integration.Tests` | The settings manifests (`ConfigManifestTests`), and the API through `ApiFactory` (`WebApplicationFactory`) against Postgres in Testcontainers, migrated by the real migrator with the test data, in single-tenant mode | **yes** |
 | `web/src/**/*.test.tsx` | Vitest and Testing Library, next to the component, with `fetch` mocked; i18n is started in English by `src/test-setup.ts` | no |
 | `web/src/i18n.test.ts`, `scripts/*.test.mjs` | The English and Slovenian catalogs match; the scripts (`init-product`, the manifest check) | no |
 

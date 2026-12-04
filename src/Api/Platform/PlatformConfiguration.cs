@@ -61,6 +61,13 @@ public static class PlatformConfiguration
             settings["FrontendOptions:DefaultOrigin"] = origin;
         }
 
+        // In a stamp (PLATFORM_STAMP is set) the console is JSON lines for the platform's log collection; a local run
+        // keeps the readable console. There is no appsettings.Production.json for this (D-47).
+        if (Value(configuration, "PLATFORM_STAMP") is not null)
+        {
+            settings["Serilog:WriteTo:0:Args:formatter"] = "Serilog.Formatting.Compact.RenderedCompactJsonFormatter, Serilog.Formatting.Compact";
+        }
+
         configuration.AddInMemoryCollection(settings);
     }
 
@@ -109,8 +116,8 @@ public static class PlatformConfiguration
     /// <summary>
     /// The app's primary public address from PLATFORM_PUBLIC_URLS, which the stamp sets to a JSON object of
     /// each external app's origins, the primary first: {"web":["https://dev-x.trislab.com"]}. Null when the
-    /// setting is unset, isn't that JSON, or has no https origin for the app; the framework then logs that
-    /// FrontendOptions:DefaultOrigin is missing.
+    /// setting is unset, isn't that JSON, or has no https origin for the app;
+    /// the API then stops at start, naming FrontendOptions:DefaultOrigin, unless that is set by hand.
     /// </summary>
     internal static string? PrimaryOrigin(string? publicUrls, string app)
     {

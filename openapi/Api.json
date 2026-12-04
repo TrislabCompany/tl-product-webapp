@@ -3102,6 +3102,101 @@
         ]
       }
     },
+    "/api/v1/identity/impersonation/handoff": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Hand a running impersonation to another app",
+        "description": "Only an impersonation token can ask. Answers a one-time code, valid for a minute and for the named app only, that the other app's BFF redeems (POST /impersonation/handoff/redeem) for its own token of the same impersonation. The code is not a token; it is stored only as a hash.",
+        "operationId": "IssueImpersonationHandoff",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueImpersonationHandoffCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpersonationHandoffResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/impersonation/handoff/redeem": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Redeem an impersonation handoff code",
+        "description": "Called by an app's BFF, never by a browser. The code works once, within a minute, for the app named in X-Trislab-App only. Answers an access token (read-only, no refresh token) of the same impersonation, which ends when the impersonation ends. Any refusal is the same 401.",
+        "operationId": "RedeemImpersonationHandoff",
+        "parameters": [
+          {
+            "name": "X-Trislab-App",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemImpersonationHandoffCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpersonationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/identity/impersonation/grants": {
       "get": {
         "tags": [
@@ -8615,6 +8710,22 @@
           "Expired"
         ]
       },
+      "ImpersonationHandoffResponse": {
+        "required": [
+          "code",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "ImpersonationRequestDto": {
         "required": [
           "id",
@@ -8825,6 +8936,17 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "IssueImpersonationHandoffCommand": {
+        "required": [
+          "app"
+        ],
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string"
           }
         }
       },
@@ -9782,6 +9904,23 @@
           }
         }
       },
+      "RedeemImpersonationHandoffCommand": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "app": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "RefreshTokenCommand": {
         "required": [
           "token",
@@ -10053,7 +10192,9 @@
           "InvitedByProductAdmin",
           "SignInLinked",
           "SignInPolicyChanged",
-          "SignInUnlinked"
+          "SignInUnlinked",
+          "ImpersonationHandoffIssued",
+          "ImpersonationHandoffRedeemed"
         ]
       },
       "SelectTenantCommand": {

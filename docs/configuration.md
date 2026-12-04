@@ -43,9 +43,9 @@ Secrets arrive as ordinary environment variables too: the platform reads them fr
 | --- | --- | --- |
 | `DATABASE_URL` | `ConnectionStrings:Database`, read by the EF Core context in the API and the migrator | Neither starts: Postgres is required |
 | `PLATFORM_ENVIRONMENT` | `Platform:Environment`, in the logs and in `GET /api/health/info` | `local` |
-| `PLATFORM_PUBLIC_URLS` | `FrontendOptions:DefaultOrigin`: the `web` app's primary address, for the links in the e-mails. A `FrontendOptions__DefaultOrigin` set by hand wins | Password reset, confirmation and invitations answer 500, unless `FrontendOptions__DefaultOrigin` is set |
+| `PLATFORM_PUBLIC_URLS` | `FrontendOptions:DefaultOrigin`: the `web` app's primary address, for the links in the e-mails. A `FrontendOptions__DefaultOrigin` set by hand wins | The API does not start: the origin is required, an absolute `https` address (`http` only for `localhost`) with no path |
 | `DATABASE_URL` | Also `DatabaseOptions:ConnectionString`, which the framework's modules read | As above |
-| `JWT_SIGNING_KEY` | `JwtOptions:SigningKey` | The API does not start in `Production` |
+| `JWT_SIGNING_KEY` | `JwtOptions:SigningKey` | The API does not start, in any environment: it is required |
 | `HANGFIRE_PASSWORD` | `HangfireOptions:Password` | No jobs dashboard |
 | `SEED_ADMIN_PASSWORD` | `Seed:DefaultAdminPassword` | The migrator seeds no first administrator |
 | `SEED_TEST_DATA` | `Seed:TestData` | No test data |
@@ -66,6 +66,23 @@ A webapp has one tenant, fixed in configuration. `Program.cs` chooses single-ten
 | `AdminEmail` | An e-mail address | The first administrator, seeded by the migrator with `SEED_ADMIN_PASSWORD` |
 
 The values in the template (`app`, `Sample organisation`, `admin@example.com`) are placeholders: a product sets its own. They are checked when the app starts. In this mode there is no tenant catalog, sign-up, plan or quota, and sign-in takes no `tenant` header.
+
+## 2b. The settings manifest
+
+Every setting of a host is listed in its manifest: `src/Api/config-manifest.json` for the API (the migrator reads the same settings) and `src/Web/config-manifest.json` for the web app. An entry has its `key`, the `env` variable that sets it, its `type`, a `default`, whether it is `required` or a `secret`, who sets it (`setBy`: `platform`, `stamp` or `product`), the `environments` it applies to (`local`, `dev`, `test`, `prod`), and a `description`. A required setting or a secret has no default. A setting read outside an options class, such as a logging level, is `external`. The files allow comments: a line that ends with `// module:<name>` goes when `init-product` removes that module.
+
+`src/Tests/Integration.Tests/ConfigManifestTests.cs` runs the framework's checks (`Trislab.Framework.Testing`):
+
+| Check | What fails |
+| --- | --- |
+| `OptionsMatchManifest` | An option with no entry, or an entry no option has |
+| `OptionsNotValidatedOnStart` | An options class that is not validated when the app starts |
+| `MissingRequiredSettings` | A required setting that a stamp's variables do not give, in `dev`, `test` or `prod` |
+| `DevelopmentValuesStayInDevelopment` | An `appsettings.<Environment>.json` for a deployed environment (only `Development` may exist), and a value in `appsettings.json` for a secret, a required setting, or one that differs from its manifest default |
+
+Every options class is validated when the app starts, in every environment: a missing or wrong required value stops the app and names the key. The API needs `DATABASE_URL`, `JWT_SIGNING_KEY` and the web app's public address (`PLATFORM_PUBLIC_URLS`, or `FrontendOptions__DefaultOrigin`); the web app needs its API's address (`API_UPSTREAM`, or the stamp). The migrator builds no links, so it sets `EnableFrontendOrigins = false` and needs no address.
+
+There is no `appsettings.Production.json`. A default is written once in `appsettings.json`, a local-only value in `appsettings.Development.json`, and every other value comes from the stamp's variables. In a stamp (`PLATFORM_STAMP` is set) the console writes JSON lines; a local run keeps the readable console.
 
 ## 3. `/config.json`
 
@@ -103,6 +120,8 @@ The path is passed on unchanged, so the API serves its routes under `/api` (`src
 
 ## 5. Add a setting or a secret
 
+Every new setting also gets an entry in the host's `config-manifest.json` ([section 2b](#2b-the-settings-manifest)) and, for an options class, validation at start; `ConfigManifestTests` fails without them.
+
 **A setting for the API**, such as `FEATURE_X`:
 
 1. Add it to `apps[].env` of `api` in the stamp's `stamp.yaml`, in `tl-cloud-infrastructure` ([deployment.md](deployment.md)).
@@ -126,4 +145,4 @@ The app sends e-mail through Azure Communication Services (ACS) Email in the EU,
 - `SMTP_USERNAME` and `MAIL_FROM` in `apps[].env` of `api`: the resource's SMTP user name, and an address on the verified sender domain, such as `DoNotReply@<domain>`;
 - `SMTP_PASSWORD` as the secret `smtp-password`.
 
-`appsettings.json` already points at ACS: host `smtp.azurecomm.net`, port 587, STARTTLS. Without `SMTP_PASSWORD`, mail is off and each mail is only logged, which is how Docker Compose runs. To test real sending locally, set the three settings as environment variables of your own run, never in a committed file. Password-reset, confirmation and invitation links (the staff area's `/accept-invitation`) are built from `FrontendOptions:DefaultOrigin`, the app's public address. In a stamp it comes from `PLATFORM_PUBLIC_URLS`; set `FrontendOptions__DefaultOrigin` only to use another address, or on a stamp older than aca-app v1.3.0. Without either, those flows answer 500.
+`appsettings.json` already points at ACS: host `smtp.azurecomm.net`, port 587, STARTTLS. Without `SMTP_PASSWORD`, mail is off and each mail is only logged, which is how Docker Compose runs. To test real sending locally, set the three settings as environment variables of your own run, never in a committed file. Password-reset, confirmation and invitation links (the staff area's `/accept-invitation`) are built from `FrontendOptions:DefaultOrigin`, the app's public address. In a stamp it comes from `PLATFORM_PUBLIC_URLS`; set `FrontendOptions__DefaultOrigin` only to use another address, or on a stamp older than aca-app v1.3.0. Without either, the API does not start and names the key.
