@@ -7,7 +7,7 @@
   <PropertyGroup>
     <!-- One version for every Trislab.* package: the framework's (tl-framework, docs/packages.md). Raise it only
          to a version that was published; Renovate opens the pull request. -->
-    <TrislabFrameworkVersion>0.13.0</TrislabFrameworkVersion>
+    <TrislabFrameworkVersion>0.14.0</TrislabFrameworkVersion>
   </PropertyGroup>
   <ItemGroup Label="Trislab framework">
     <PackageVersion Include="Trislab.Framework.Web" Version="$(TrislabFrameworkVersion)" />
@@ -46,6 +46,7 @@
   <ItemGroup Label="Tests">
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageVersion Include="Trislab.Framework.Testing" Version="$(TrislabFrameworkVersion)" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.16.0" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
     <PackageVersion Include="xunit.v3" Version="4.0.2" />

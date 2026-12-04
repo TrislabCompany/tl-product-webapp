@@ -117,10 +117,10 @@ another feature, or a module's deep path → **FAIL**.
 ### 10. Configuration and observability
 
 ```bash
-git diff origin/main...HEAD -- src/Api/appsettings.json src/Api/appsettings.Production.json docs/configuration.md .env.example
+git diff origin/main...HEAD -- src/Api/appsettings.json src/Api/config-manifest.json src/Web/config-manifest.json docs/configuration.md .env.example
 ```
 
-A new setting has its row in `docs/configuration.md`, validated options, one default in `appsettings.json`, and a name
+A new setting has its entry in the host's `config-manifest.json`, its row in `docs/configuration.md`, validated options, one default in `appsettings.json`, and a name
 in `.env.example`; a deployed environment has no copy of a default. No secret in a committed file, and no front-end
 runtime key that is not `PUBLIC_*`. No log line carries an e-mail, name, phone or token, and a change a person cares
 about is audited, not only logged.

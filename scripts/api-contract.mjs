@@ -49,6 +49,8 @@ function writeDocument(folder, buildArgs) {
     StaffArea__Enabled: 'true',
     DATABASE_URL: 'postgresql://none:none@openapi.invalid:5432/none',
     JWT_SIGNING_KEY: 'openapi-generation-placeholder-not-a-secret-0123456789',
+    // Every environment validates the web app's address at start (D-47); the document needs a placeholder.
+    FrontendOptions__DefaultOrigin: 'https://openapi.invalid',
   };
   // The generation is incremental on this file (the list of documents it last wrote): without it, an unchanged
   // build skips the document, also into another folder.

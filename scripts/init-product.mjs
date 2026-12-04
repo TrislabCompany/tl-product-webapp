@@ -26,6 +26,8 @@ export const MARKED_FILES = [
   'src/Migrator/TestDataSeeder.cs',
   'src/Migrator/StaffRoleSeeder.cs',
   'src/Tests/Integration.Tests/StaffAreaTests.cs',
+  'src/Tests/Integration.Tests/ConfigManifestTests.cs',
+  'src/Api/config-manifest.json',
   'src/Directory.Packages.props',
   'web/src/App.tsx',
   'web/src/i18n.ts',

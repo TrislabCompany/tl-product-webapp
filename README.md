@@ -91,7 +91,7 @@ Every base image is pinned by digest. Renovate will keep the versions current; u
 2. **Open your first PR:** run `init-product` to choose the modules, then change something in `web/src/` or `src/Api/`, push a branch and open a PR. `ci / ci` must pass and a code owner must approve.
 3. **Deploy, release and promote:** a merge to `main` deploys to `dev`, a tag `vX.Y.Z` releases to the `release` tier, and a promotion moves a release to production. `deploy.yml` and `release.yml` do the first two, and the platform adds `promote.yml` before the first production Environment; [deployment.md](docs/deployment.md) explains how they work, and [its section 7](docs/deployment.md#7-steps-for-developers) lists your steps. The `release` skill runs them.
 4. **Add a migration:** change the model in `src/Api/Data/`, then `dotnet ef migrations add <Name>`. Keep it backward compatible once the product is in production; in development mode it may break ([AGENTS.md](AGENTS.md)). A module's migrations come in its package.
-5. **Add a setting or a secret:** add it to the stamp, then map it in `src/Api/Platform/PlatformConfiguration.cs` ([configuration.md](docs/configuration.md#5-add-a-setting-or-a-secret)).
+5. **Add a setting or a secret:** add it to the stamp, then map it in `src/Api/Platform/PlatformConfiguration.cs`, and list it in `src/Api/config-manifest.json` ([configuration.md](docs/configuration.md#5-add-a-setting-or-a-secret)).
 6. **Set the tenant:** the organisation's id, name, country and first administrator, in `TenancyOptions:SingleTenant` ([configuration.md](docs/configuration.md#2a-tenancy-mode)).
 
 ## More

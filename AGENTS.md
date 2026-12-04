@@ -90,7 +90,7 @@ The mode ends when the first product built from this starter goes to production.
 - The API reads the platform's settings (`DATABASE_URL`, `PLATFORM_*`, the secrets) **only** in `src/Api/Platform/PlatformConfiguration.cs`; everything else reads configuration keys ([docs/configuration.md](docs/configuration.md)).
 - The front end calls the API at the relative path `/api`, through the web app's BFF, which adds the session's token: the browser holds no token. `/config.json` holds only `PLATFORM_*` and `PUBLIC_*` keys.
 - **Migrations are backward compatible:** the previous API revision keeps serving on the migrated database, and a rollback never reverses one. Add first, drop in a later release; never edit a migration that has run ([docs/deployment.md](docs/deployment.md#3-migrations)). Not yet: in development mode breaking changes are allowed (`AGENTS.md`, "Development mode").
-- **Observability comes from the framework.** The framework's logging writes them; this repository has no formatter or correlation code, and `src/Api/appsettings.Production.json` only configures it ([.claude/rules/logging.md](.claude/rules/logging.md), which also covers meters, trace sources and audit versus log).
+- **Observability comes from the framework.** The framework's logging writes them; this repository has no formatter or correlation code, and the platform mapping in `src/Api/Platform/PlatformConfiguration.cs` only switches the console to JSON in a stamp ([.claude/rules/logging.md](.claude/rules/logging.md), which also covers meters, trace sources and audit versus log).
 - `platform.yaml` stays within the stamp's caps.
 
 ## Coding rules

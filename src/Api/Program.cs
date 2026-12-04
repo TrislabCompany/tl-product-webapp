@@ -32,19 +32,6 @@ builder.Configuration.AddPlatformSettings();
 // Enums travel as string names, as the framework's own API sends them.
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-if (builder.Environment.IsProduction())
-{
-    // Postgres and the signing key of the sign-in tokens are required; everything else falls back to what
-    // needs no service (an in-memory cache, mail only logged).
-    foreach (var (key, setting) in new[] { ("DatabaseOptions:ConnectionString", "DATABASE_URL"), ("JwtOptions:SigningKey", "JWT_SIGNING_KEY") })
-    {
-        if (string.IsNullOrWhiteSpace(builder.Configuration[key]))
-        {
-            throw new InvalidOperationException($"{setting} is not set. The stamp sets it; locally, .env sets it (docs/configuration.md).");
-        }
-    }
-}
-
 // The modules this product uses: the ones of tl-framework that support single-tenant mode (docs/modules.md).
 // A line that ends with `module:<name>` belongs to that module: `init-product` removes the lines of the modules a
 // product does not choose, here, in the migrator's Program.cs, in Api.csproj and in Directory.Packages.props
