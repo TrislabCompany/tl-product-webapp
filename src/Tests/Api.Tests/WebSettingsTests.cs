@@ -29,13 +29,6 @@ public class WebSettingsTests
     }
 
     [Fact]
-    public void Writes_json_logs_in_a_stamp_and_the_readable_console_locally()
-    {
-        Assert.Equal("json", Build(("PLATFORM_STAMP", "shr-con-dev"))["Logging:Console:FormatterName"]);
-        Assert.Null(Build()["Logging:Console:FormatterName"]);
-    }
-
-    [Fact]
     public void Leaves_the_api_address_unset_without_either_setting()
     {
         var configuration = Build();

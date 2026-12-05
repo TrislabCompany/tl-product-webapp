@@ -1,5 +1,7 @@
 {
   "brand": "tl-product-webapp",
   "notFound": "Page not found",
-  "backToItems": "Back to the items"
+  "backToItems": "Back to the items",
+  "errorTitle": "Something went wrong",
+  "errorBody": "Reload the page. If it happens again, tell support the time it happened."
 }

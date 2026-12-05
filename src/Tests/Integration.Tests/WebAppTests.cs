@@ -41,6 +41,24 @@ public sealed class WebAppTests(ApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Takes_the_front_ends_error_reports_at_the_BFF_and_only_with_the_CSRF_header()
+    {
+        using var browser = Browser();
+        var report = () => new HttpRequestMessage(HttpMethod.Post, new Uri("/bff/client-errors", UriKind.Relative))
+        {
+            Content = JsonContent.Create(new { message = "Render failed", source = "error-boundary", route = "/items" }),
+        };
+
+        using var withoutHeader = await browser.SendAsync(report(), Ct);
+        var request = report();
+        request.Headers.Add(BffDefaults.CsrfHeader, "1");
+        using var withHeader = await browser.SendAsync(request, Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, withoutHeader.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, withHeader.StatusCode);
+    }
+
+    [Fact]
     public async Task Serves_the_app_on_every_route_with_the_security_headers()
     {
         using var browser = Browser();

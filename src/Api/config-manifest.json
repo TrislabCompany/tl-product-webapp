@@ -131,6 +131,6 @@
     {"key": "Logging:LogLevel:Microsoft.AspNetCore", "env": "Logging__LogLevel__Microsoft.AspNetCore", "type": "string", "default": "Warning", "setBy": "product", "environments": ["local", "dev", "test", "prod"], "external": true, "description": "Log level of ASP.NET Core."},
     {"key": "Logging:LogLevel:Hangfire", "env": "Logging__LogLevel__Hangfire", "type": "string", "default": "Warning", "setBy": "product", "environments": ["local", "dev", "test", "prod"], "external": true, "description": "Log level of Hangfire."},
     {"key": "Logging:LogLevel:Microsoft.EntityFrameworkCore", "env": "Logging__LogLevel__Microsoft.EntityFrameworkCore", "type": "string", "default": "Warning", "setBy": "product", "environments": ["local", "dev", "test", "prod"], "external": true, "description": "Log level of EF Core."},
-    {"key": "Serilog", "env": "Serilog", "type": "object", "setBy": "product", "environments": ["local", "dev", "test", "prod"], "external": true, "description": "The framework's Serilog logging: sinks, enrichers, levels. A stamp switches the console to JSON lines (PlatformConfiguration.cs)."},
+    {"key": "Serilog", "env": "Serilog", "type": "object", "setBy": "product", "environments": ["local", "dev", "test", "prod"], "external": true, "description": "The framework's Serilog logging: sinks, enrichers, levels. The console sink is the framework's (JSON lines where PLATFORM_ENVIRONMENT is set, text locally); a Console sink here would write every line twice."},
   ]
 }

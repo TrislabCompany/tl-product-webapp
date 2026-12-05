@@ -61,13 +61,6 @@ public static class PlatformConfiguration
             settings["FrontendOptions:DefaultOrigin"] = origin;
         }
 
-        // In a stamp (PLATFORM_STAMP is set) the console is JSON lines for the platform's log collection; a local run
-        // keeps the readable console. There is no appsettings.Production.json for this (D-47).
-        if (Value(configuration, "PLATFORM_STAMP") is not null)
-        {
-            settings["Serilog:WriteTo:0:Args:formatter"] = "Serilog.Formatting.Compact.RenderedCompactJsonFormatter, Serilog.Formatting.Compact";
-        }
-
         configuration.AddInMemoryCollection(settings);
     }
 

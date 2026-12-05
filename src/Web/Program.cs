@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Trislab.Framework.Bff;
 using Trislab.Framework.Caching;
+using Trislab.Framework.Web.Observability.Logging.Serilog;
 using Web;
 
 // The web app: it serves the front end's build and is its backend-for-frontend (BFF, D-46 of tl-product-ideas). The
@@ -26,6 +27,12 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
         options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
     }
 });
+
+// The framework's logging, as in the API (D-48): JSON lines in a stamp, the trace id on every line, personal data redacted.
+// The BFF writes the front end's errors (POST /bff/client-errors) through it, so a report is one line with the trace id.
+// The request enricher reads the user and the trace from the current request.
+builder.Services.AddHttpContextAccessor();
+builder.AddTrislabLogging();
 
 // The sessions and the key ring that encrypts them: Redis when the stamp has a cache (REDIS_URL), shared by every
 // replica; without it they live in this replica's memory, so platform.yaml runs one replica (docs/deployment.md).

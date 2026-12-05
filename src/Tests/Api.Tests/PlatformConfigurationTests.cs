@@ -48,16 +48,6 @@ public class PlatformConfigurationTests
     }
 
     [Fact]
-    public void Writes_json_logs_in_a_stamp_and_the_readable_console_locally()
-    {
-        var stamp = Configure(new() { ["DATABASE_URL"] = "postgres://app:app@postgres/app", ["PLATFORM_STAMP"] = "shr-con-dev" });
-        var local = Configure(new() { ["DATABASE_URL"] = "postgres://app:app@postgres/app" });
-
-        Assert.Contains("RenderedCompactJsonFormatter", stamp["Serilog:WriteTo:0:Args:formatter"], StringComparison.Ordinal);
-        Assert.Null(local["Serilog:WriteTo:0:Args:formatter"]);
-    }
-
-    [Fact]
     public void Takes_the_links_origin_from_the_web_apps_public_address()
     {
         var configuration = Configure(new()
