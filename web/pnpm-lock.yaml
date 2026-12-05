@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@trislabcompany/framework-ui':
-        specifier: 0.15.0
-        version: 0.15.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 0.16.0
+        version: 0.16.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@trislabcompany/module-identity':
         specifier: 0.15.0
-        version: 0.15.0(@trislabcompany/framework-ui@0.15.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 0.15.0(@trislabcompany/framework-ui@0.16.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       i18next:
         specifier: 26.7.1
         version: 26.7.1(typescript@5.9.3)
@@ -866,8 +866,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@trislabcompany/framework-ui@0.15.0':
-    resolution: {integrity: sha512-y1SfXhVdG5dR85tKfeKFP5/sf6A71+cFcOgx9EudS5ULvhax2jhi2Agjv5RLfXrMtkuP9g7zDqCb98X66wFZ2A==, tarball: https://npm.pkg.github.com/download/@trislabcompany/framework-ui/0.15.0/4efd20d6ad1febf1da13b70daa48a181fa15ef7f}
+  '@trislabcompany/framework-ui@0.16.0':
+    resolution: {integrity: sha512-ktekYepHl4VLYkas3B6bcSXjLDjNMsNx0nIa9v0Hxo8K5xz2WKaxQRE0VWxYGcOxITa40UuuizARVNEs0TQPLQ==, tarball: https://npm.pkg.github.com/download/@trislabcompany/framework-ui/0.16.0/f1e1f62a79fa69f78fa51a0ec66f28088067d049}
     hasBin: true
     peerDependencies:
       i18next: ^26.7.1
@@ -2797,7 +2797,7 @@ snapshots:
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
 
-  '@trislabcompany/framework-ui@0.15.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@trislabcompany/framework-ui@0.16.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@fontsource-variable/inter': 5.3.0
       '@radix-ui/react-dialog': 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2819,10 +2819,10 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
 
-  '@trislabcompany/module-identity@0.15.0(@trislabcompany/framework-ui@0.15.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@trislabcompany/module-identity@0.15.0(@trislabcompany/framework-ui@0.16.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/react-query': 5.108.4(@types/react@19.3.0)(react@19.3.1)
-      '@trislabcompany/framework-ui': 0.15.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@trislabcompany/framework-ui': 0.16.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(i18next-browser-languagedetector@8.3.0)(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.12(i18next@26.7.1(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       i18next: 26.7.1(typescript@5.9.3)
       lucide-react: 1.86.0(@types/react@19.3.0)(react@19.3.1)
       qrcode: 1.5.4
