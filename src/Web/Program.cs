@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Trislab.Framework.Bff;
 using Trislab.Framework.Caching;
 using Trislab.Framework.Web.Observability.Logging.Serilog;
+using Trislab.Framework.Web.Observability.OpenTelemetry;
 using Web;
 
 // The web app: it serves the front end's build and is its backend-for-frontend (BFF, D-46 of tl-product-ideas). The
@@ -33,6 +34,13 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 // The request enricher reads the user and the trace from the current request.
 builder.Services.AddHttpContextAccessor();
 builder.AddTrislabLogging();
+
+// Traces and metrics, as in the API (D-48): the web app's HTTP server and its HttpClient, the BFF's sign-in, refresh and
+// proxy calls to the API, so a request is one trace from the browser's call to the API's work in the Aspire dashboard.
+// The framework keeps /healthz, /readyz, /alive and /api/health out of the traces. The web app has no modules, so no
+// module meters. Span events and exception recording stay off: the framework's redaction does not cover span events
+// (a known gap of D-48).
+builder.AddTrislabOpenTelemetry();
 
 // The sessions and the key ring that encrypts them: Redis when the stamp has a cache (REDIS_URL), shared by every
 // replica; without it they live in this replica's memory, so platform.yaml runs one replica (docs/deployment.md).
