@@ -38,7 +38,8 @@ builder.AddTrislabLogging();
 // Traces and metrics, as in the API (D-48): the web app's HTTP server and its HttpClient, the BFF's sign-in, refresh and
 // proxy calls to the API, so a request is one trace from the browser's call to the API's work in the Aspire dashboard.
 // The framework keeps /healthz, /readyz, /alive and /api/health out of the traces. The web app has no modules, so no
-// module meters.
+// module meters. Span events and exception recording stay off: the framework's redaction does not cover span events
+// (a known gap of D-48).
 builder.AddTrislabOpenTelemetry();
 
 // The sessions and the key ring that encrypts them: Redis when the stamp has a cache (REDIS_URL), shared by every

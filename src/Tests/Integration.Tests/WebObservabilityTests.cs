@@ -13,9 +13,10 @@ using OpenTelemetry.Trace;
 namespace Integration.Tests;
 
 /// <summary>
-/// The web app's telemetry on D-48 of tl-product-ideas (.claude/rules/logging.md): its HTTP server and its HttpClient
-/// (the BFF's calls to the API) produce traces and metrics, as the API's do, so a request is one trace in the Aspire
-/// dashboard, and the probes stay out of the traces.
+/// The web app's telemetry on D-48 of tl-product-ideas (.claude/rules/logging.md): the trace and meter providers are
+/// registered with the shipped settings, and the probes are kept out of the traces. The trace context flowing to the API
+/// is not tested here: the tests reach the API through the BFF's in-memory channel, which bypasses the HttpClient
+/// instrumentation that sends <c>traceparent</c>, so it would prove nothing.
 /// </summary>
 public sealed class WebObservabilityTests
 {
@@ -33,6 +34,7 @@ public sealed class WebObservabilityTests
     [InlineData("/healthz", false)]
     [InlineData("/readyz", false)]
     [InlineData("/alive", false)]
+    [InlineData("/api/health", false)]
     [InlineData("/bff/login", true)]
     [InlineData("/api/v1/identity/token/refresh", true)]
     public void The_probes_are_kept_out_of_the_web_apps_traces(string path, bool traced)
@@ -55,7 +57,6 @@ public sealed class WebObservabilityTests
                 .ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["Bff:ApiBaseAddress"] = "http://localhost/",
-                    ["OpenTelemetryOptions:Enabled"] = "true",
                 }));
     }
 }
