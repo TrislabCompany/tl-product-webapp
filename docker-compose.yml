@@ -72,12 +72,14 @@ services:
       PLATFORM_ENVIRONMENT: ${PLATFORM_ENVIRONMENT}
       PUBLIC_DEFAULT_LANGUAGE: ${PUBLIC_DEFAULT_LANGUAGE}
       PUBLIC_STAFF_AREA: ${PUBLIC_STAFF_AREA}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: web
     ports:
       - "127.0.0.1:${WEB_PORT:-8080}:8080"
     depends_on:
       - api
 
-  # Logs, traces and metrics of api and migrator, on http://localhost:${ASPIRE_PORT}
+  # Logs of web, logs, traces and metrics of api and migrator, on http://localhost:${ASPIRE_PORT}
   # with the profile dashboard; they send them by OTLP when
   # OTEL_EXPORTER_OTLP_ENDPOINT is http://aspire-dashboard:18889 (.env.example).
   aspire-dashboard:

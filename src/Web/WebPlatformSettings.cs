@@ -31,13 +31,6 @@ public static class WebPlatformSettings
             settings["CachingOptions:Redis"] = redis;
         }
 
-        // In a stamp (PLATFORM_STAMP is set) the console is JSON lines for the platform's log collection; a local run
-        // keeps the readable console. There is no appsettings.Production.json for this (D-47).
-        if (Value(configuration, "PLATFORM_STAMP") is not null)
-        {
-            settings["Logging:Console:FormatterName"] = "json";
-        }
-
         configuration.AddInMemoryCollection(settings);
     }
 

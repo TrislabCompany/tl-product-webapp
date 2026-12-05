@@ -45,15 +45,15 @@ The trace id is the correlation id. It comes from the W3C `traceparent` header w
 
 The platform's log contract (JSON lines, `X-Correlation-ID`, ProblemDetails `traceId`; ADR 0062, the Logs section of tl-platform's `stamps/aca-app/README.md`) comes from the tl-framework packages, not from code in this template. Don't write a log formatter or correlation middleware here.
 
-What this repository does: `AddTrislabPlatform` in `Program.cs` starts the framework's Serilog logging, with the request enrichment, the trace id and the `traceId` and `X-Correlation-ID` of the framework's error handler; `src/Api/appsettings.json` configures the sinks and levels, and `PlatformConfiguration.cs` writes the console as JSON lines (Serilog's compact JSON formatter, from the packages) when `PLATFORM_STAMP` is set, that is in every deployed Environment. Local runs in `Development` keep the readable console. Where the framework's output differs from the contract (field names, `stamp`, `tenant`), the fix is a change in `tl-framework`, then a framework upgrade here; do not patch it in this repository.
+What this repository does: `AddTrislabPlatform` in the API's `Program.cs` and `AddTrislabLogging` in the web app's start the framework's Serilog logging, with the request enrichment, the trace id and the `traceId` and `X-Correlation-ID` of the framework's error handler. The framework owns the console: JSON lines when `PLATFORM_ENVIRONMENT` is set (every deployed Environment), readable text otherwise. `src/Api/appsettings.json` has no `Console` sink and no `Serilog.Sinks.Console` in `Using`: one there writes every line twice. Never add a console sink or formatter here. Where the framework's output differs from the contract (field names, `stamp`, `tenant`), the fix is a change in `tl-framework`, then a framework upgrade here; do not patch it in this repository.
 
 ## Log contract in deployed environments
 
-Every line is JSON, with the environment and stamp, the tenant, the user id and the trace id (decision D-48, tl-product-ideas). **Never the e-mail, name or phone**, in a message or in an enricher; a value that could hold personal data goes through a redaction policy. Today the framework's enricher can write the user's e-mail, and `stamp` and `tenant` are missing in places; step 38d fixes that in `tl-framework`. Until then, add nothing that does the same.
+Every line is JSON, with the environment and stamp, the tenant, the user id and the trace id (decision D-48, tl-product-ideas). **Never the e-mail, name or phone**, in a message or in an enricher; a value that could hold personal data goes through a redaction policy. The framework redacts personal data in properties, messages and exception text, but redaction is the last defence: log the id, never the e-mail, name or address. This app has no enricher or log line of its own that writes any.
 
 ## Meters and trace sources
 
-Every module has a meter and a trace source named `Trislab.Modules.<Name>`, with a few standard counters for what it does, registered by the module loader from step 38d. Today the meters are listed by hand in `OpenTelemetryOptions:Metrics:MeterNames` in `src/Api/appsettings.json`; a module you add is listed there until the loader does it. This app has no module of its own.
+Every module has a meter and a trace source named `Trislab.Modules.<Name>`, with a few standard counters for what it does, registered by the module loader, and listened to by the framework's OpenTelemetry setup, so they reach the Aspire dashboard (docs/local-ports.md) with no setting. `OpenTelemetryOptions:Metrics:MeterNames` stays only for a meter this app creates itself; it has none, so it is not set. A module you add needs no entry.
 
 ## Audit versus log
 
@@ -62,4 +62,4 @@ Every module has a meter and a trace source named `Trislab.Modules.<Name>`, with
 
 ## Front-end errors
 
-The front end reports no errors to the server today. The target (step 38d) is an endpoint on the BFF, rate limited and logged there. Until then, follow `coding-typescript.md`.
+The front end reports its errors to the web app's BFF (`POST /bff/client-errors`: the window's errors, unhandled rejections and render errors, once each, at most ten per page load; the BFF rate limits it, redacts it and writes one log line). `web/src/main.tsx` installs framework-ui's reporter (`src/lib/clientErrors.ts`) and wraps the app in its `ClientErrorBoundary`. Don't call the endpoint yourself, and don't add another boundary without `reportRenderError`. Follow `coding-typescript.md` for the rest.

@@ -1,5 +1,7 @@
 {
   "brand": "tl-product-webapp",
   "notFound": "Stran ni bila najdena",
-  "backToItems": "Nazaj na postavke"
+  "backToItems": "Nazaj na postavke",
+  "errorTitle": "Nekaj je šlo narobe",
+  "errorBody": "Ponovno naložite stran. Če se ponovi, sporočite podpori, kdaj se je zgodilo."
 }

@@ -20,7 +20,7 @@
     "test:scripts": "cd .. && node --test \"scripts/*.test.mjs\""
   },
   "dependencies": {
-    "@trislabcompany/framework-ui": "0.14.0",
+    "@trislabcompany/framework-ui": "0.15.0-pr.78.28",
     "@trislabcompany/module-identity": "0.14.0",
     "i18next": "26.7.1",
     "i18next-browser-languagedetector": "8.3.0",

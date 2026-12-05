@@ -34,7 +34,7 @@ What works on the first deploy, with no change:
 - **Every endpoint protected by default:** the framework requires a signed-in user unless the endpoint says `.AllowAnonymous()`. The sample's list of items and the health info are public on purpose; changing an item needs a staff sign-in. Rate limiting is on.
 - **A front end on `@trislabcompany/framework-ui`,** with every text in English and Slovenian, a language switch, and a test that fails when one language lacks a key.
 - **Mail** through Azure Communication Services, with the framework's SMTP sender; off until the stamp passes its credentials.
-- **Logs and correlation from the framework,** as JSON lines in every deployed Environment; this repository has no logging code of its own.
+- **Logs, meters and front-end errors from the framework,** as JSON lines in every deployed Environment, each module's meter in the Aspire dashboard, and the browser's errors reported to the BFF; this repository has no logging code of its own.
 - **Test data** for the sandbox and local runs (`SEED_TEST_DATA`): a demo user and the sample items, seeded by the migrator's own seeder, because the framework's `seed-demo` is for multi-tenant apps.
 - `/api` on the app's own hostname: the BFF in `web` passes it to the API with the session's token, so the API needs no hostname and no CORS settings, and the browser no token.
 - Sign-in through the BFF, with e-mail and password and the framework's two-factor sign-in, and single sign-on with Entra ID once its settings are there.
