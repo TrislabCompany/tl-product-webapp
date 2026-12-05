@@ -81,6 +81,8 @@ Every setting of a host is listed in its manifest: `src/Api/config-manifest.json
 | `OptionsNotValidatedOnStart` | An options class that is not validated when the app starts |
 | `MissingRequiredSettings` | A required setting that a stamp's variables do not give, in `dev`, `test` or `prod` |
 | `DevelopmentValuesStayInDevelopment` | An `appsettings.<Environment>.json` for a deployed environment (only `Development` may exist), and a value in `appsettings.json` for a secret, a required setting, or one that differs from its manifest default |
+| `DocsTableMatchesManifest` | A settings table below that differs from its manifest: edit the manifest, then run with `UPDATE_CONFIG_DOCS=1` |
+| `SettingsHaveDescriptions` | A setting with no description |
 
 Every options class is validated when the app starts, in every environment: a missing or wrong required value stops the app and names the key. The API needs `DATABASE_URL`, `JWT_SIGNING_KEY` and the web app's public address (`PLATFORM_PUBLIC_URLS`, or `FrontendOptions__DefaultOrigin`); the web app needs its API's address (`API_UPSTREAM`, or the stamp). The migrator builds no links, so it sets `EnableFrontendOrigins = false` and needs no address.
 
@@ -163,7 +165,7 @@ Generated from `src/Api/config-manifest.json`; never edit it by hand. Change the
 | `QuotaOptions:ExemptRootTenant` | `QuotaOptions__ExemptRootTenant` | bool | `true` | product | local, dev, test, prod | The root tenant has no quota; unused by a webapp. |
 | `OriginOptions:OriginUrl` | `OriginOptions__OriginUrl` | url | `https://localhost:7030` | product | local, dev, test, prod | The API's own public address, for absolute links it builds. |
 | `SecurityHeadersOptions:Enabled` | `SecurityHeadersOptions__Enabled` | bool | `true` | product | local, dev, test, prod | Add the security headers to responses. |
-| `SecurityHeadersOptions:ExcludedPaths` | `SecurityHeadersOptions__ExcludedPaths` | string[] | - | product | local, dev, test, prod | Paths that get no security headers, such as the API documentation. |
+| `SecurityHeadersOptions:ExcludedPaths` | `SecurityHeadersOptions__ExcludedPaths` | string[] | - | product | local, dev, test, prod | Paths that get no security headers; appsettings.json lists the API documentation, /scalar and /openapi. |
 | `SecurityHeadersOptions:AllowInlineStyles` | `SecurityHeadersOptions__AllowInlineStyles` | bool | `true` | product | local, dev, test, prod | Allow inline styles in the content security policy. |
 | `SecurityHeadersOptions:ScriptSources` | `SecurityHeadersOptions__ScriptSources` | string[] | - | product | local, dev, test, prod | Extra script sources in the content security policy. |
 | `SecurityHeadersOptions:StyleSources` | `SecurityHeadersOptions__StyleSources` | string[] | - | product | local, dev, test, prod | Extra style sources in the content security policy. |
@@ -187,7 +189,7 @@ Generated from `src/Api/config-manifest.json`; never edit it by hand. Change the
 | `PasswordPolicy:PasswordExpiryDays` | `PasswordPolicy__PasswordExpiryDays` | int | `90` | product | local, dev, test, prod | Days a password stays valid. |
 | `PasswordPolicy:PasswordExpiryWarningDays` | `PasswordPolicy__PasswordExpiryWarningDays` | int | `14` | product | local, dev, test, prod | Days before expiry that the user is warned. |
 | `PasswordPolicy:EnforcePasswordExpiry` | `PasswordPolicy__EnforcePasswordExpiry` | bool | `true` | product | local, dev, test, prod | Force a new password after PasswordExpiryDays. |
-| `Billing:GracePeriodDays` | `Billing__GracePeriodDays` | int | `7` | product | local, dev, test, prod | Days of grace after a failed payment; unused by a webapp. |
+| `Billing:GracePeriodDays` | `Billing__GracePeriodDays` | int | `7` | product | local, dev, test, prod | Days after the tenant's valid-until date during which requests and sign-ins still work; unused by a webapp. |
 | `TwoFactorOptions:Issuer` | `TwoFactorOptions__Issuer` | string | `Trislab` | product | local, dev, test, prod | Name an authenticator app shows for the account. |
 | `JwtOptions:Issuer` | `JwtOptions__Issuer` | string | `tl.local` | product | local, dev, test, prod | The `iss` claim of the sign-in tokens. |
 | `JwtOptions:Audience` | `JwtOptions__Audience` | string | `tl.clients` | product | local, dev, test, prod | The `aud` claim of the sign-in tokens. |
@@ -309,7 +311,7 @@ The path is passed on unchanged, so the API serves its routes under `/api` (`src
 
 ## 5. Add a setting or a secret
 
-Every new setting also gets an entry in the host's `config-manifest.json` ([section 2b](#2b-the-settings-manifest)) and, for an options class, validation at start; `ConfigManifestTests` fails without them.
+Every new setting also gets an entry in the host's `config-manifest.json` ([section 2b](#2b-the-settings-manifest)) and, for an options class, validation at start; `ConfigManifestTests` fails without them. Then regenerate the settings tables of section 2b with `UPDATE_CONFIG_DOCS=1` (see there).
 
 **A setting for the API**, such as `FEATURE_X`:
 
