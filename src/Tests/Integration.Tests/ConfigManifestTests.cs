@@ -145,6 +145,37 @@ public sealed class ConfigManifestTests(ApiFactory api)
         Assert.All(Manifest(host).Settings, setting => Assert.All(setting.Environments, e => Assert.Contains(e, Environments)));
     }
 
+    // The generated settings tables of docs/configuration.md: edit the manifest, then run with UPDATE_CONFIG_DOCS=1.
+    private static string ConfigurationDocs()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, "docs", "configuration.md");
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        throw new FileNotFoundException($"docs/configuration.md was not found above {AppContext.BaseDirectory}.");
+    }
+
+    [Theory]
+    [InlineData("Api", "api")]
+    [InlineData("Web", "web")]
+    public void The_settings_table_of_the_docs_matches_the_manifest(string host, string name)
+    {
+        ConfigManifestChecks.Assert(ConfigManifestChecks.DocsTableMatchesManifest(Manifest(host), ConfigurationDocs(), name));
+    }
+
+    [Theory]
+    [InlineData("Api")]
+    [InlineData("Web")]
+    public void Every_setting_has_a_description(string host)
+    {
+        ConfigManifestChecks.Assert(ConfigManifestChecks.SettingsHaveDescriptions(Manifest(host)));
+    }
+
     // The web app in front of nothing: only its registrations are read.
     private sealed class WebFactory : WebApplicationFactory<web::Program>
     {
