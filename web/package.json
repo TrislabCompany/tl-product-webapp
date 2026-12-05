@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@trislabcompany/framework-ui": "0.15.0",
-    "@trislabcompany/module-identity": "0.14.0",
+    "@trislabcompany/module-identity": "0.15.0",
     "i18next": "26.7.1",
     "i18next-browser-languagedetector": "8.3.0",
     "react": "19.3.1",
