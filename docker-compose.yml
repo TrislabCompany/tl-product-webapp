@@ -79,7 +79,7 @@ services:
     depends_on:
       - api
 
-  # Logs of web, logs, traces and metrics of api and migrator, on http://localhost:${ASPIRE_PORT}
+  # Logs, traces and metrics of web, api and migrator, on http://localhost:${ASPIRE_PORT}
   # with the profile dashboard; they send them by OTLP when
   # OTEL_EXPORTER_OTLP_ENDPOINT is http://aspire-dashboard:18889 (.env.example).
   aspire-dashboard:

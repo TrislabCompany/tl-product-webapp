@@ -30,7 +30,7 @@ The platform sets environment variables on each app. Locally, `.env` sets the sa
 | `Bff__Sso__entra__Authority`, `Bff__Sso__entra__ClientId` | `web` | `apps[].env` of `web`: the Entra ID tenant's issuer, `https://login.microsoftonline.com/<tenant id>/v2.0`, and the app registration's client id ([section 4](#4-single-sign-on)) | Not set: no single sign-on |
 | `Bff__Sso__entra__ClientSecret` | `web` | The secret `sso-entra-client-secret`: the app registration's client secret | Not set |
 | `SsoOptions__Providers__entra__Authority`, `SsoOptions__Providers__entra__ClientId` | `api` | `apps[].env` of `api`: the same two values, which the API trusts | Not set |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | `web` (logs), `api`, `migrator` | Not set: the stamp collects the logs from the console | Empty, or the Aspire dashboard ([local-ports.md](local-ports.md#4-logs-traces-and-metrics-the-aspire-dashboard)) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | `web`, `api`, `migrator` | Not set: the stamp collects the logs from the console | Empty, or the Aspire dashboard ([local-ports.md](local-ports.md#4-logs-traces-and-metrics-the-aspire-dashboard)) |
 | `COMPOSE_PROFILES`, `WEB_PORT`, `POSTGRES_PORT`, `ASPIRE_PORT` | `docker compose` only | Never | The profile `own-db` and port block 0 ([local-ports.md](local-ports.md)) |
 
 The front end's errors (`POST /bff/client-errors`) are limited by `Bff__ClientErrors__MaxBodyBytes` (8192), `Bff__ClientErrors__PerClientPerMinute` (10) and `Bff__ClientErrors__TotalPerMinute` (300) of `web`; the defaults are the framework's, and the manifest lists them.
