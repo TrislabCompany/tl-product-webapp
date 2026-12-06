@@ -9,11 +9,12 @@ FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adee
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /app
 # pnpm comes from Corepack, at the version in packageManager of package.json. pnpm trusts a token only in
-# ~/.npmrc, so the same RUN writes it there, installs and deletes it.
+# ~/.npmrc, so the same RUN writes it there, installs and deletes it. The pnpm store is a BuildKit cache mount: it
+# outlives the layers, so a changed lockfile downloads only the packages that changed.
 COPY web/package.json web/pnpm-lock.yaml web/.npmrc ./
-RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN corepack enable \
+RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN --mount=type=cache,id=pnpm-store,target=/pnpm-store corepack enable \
     && echo "//npm.pkg.github.com/:_authToken=${PACKAGES_TOKEN}" > ~/.npmrc \
-    && pnpm install --frozen-lockfile \
+    && pnpm install --frozen-lockfile --store-dir /pnpm-store \
     && rm ~/.npmrc
 COPY web/ ./
 RUN pnpm build
@@ -24,7 +25,10 @@ WORKDIR /repo
 COPY global.json nuget.config ./
 COPY src/Directory.Build.props src/Directory.Packages.props src/
 COPY src/Web/Web.csproj src/Web/
-RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN dotnet restore src/Web/Web.csproj
+# The NuGet download cache is a BuildKit cache mount: it outlives the layers, so a changed project file
+# downloads only the packages that changed. The packages themselves stay in the layer.
+RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN --mount=type=cache,id=nuget-http,target=/nuget-http \
+NUGET_HTTP_CACHE_PATH=/nuget-http dotnet restore src/Web/Web.csproj
 COPY src/Web/ src/Web/
 RUN dotnet publish src/Web/Web.csproj --configuration Release --no-restore --output /app
 
