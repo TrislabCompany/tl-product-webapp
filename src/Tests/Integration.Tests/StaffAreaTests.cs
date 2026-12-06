@@ -16,7 +16,7 @@ namespace Integration.Tests;
 /// </summary>
 public class StaffAreaTests(ApiFactory factory)
 {
-    private const string DemoPassword = "Password123!";
+    private const string DemoPassword = "123qweASD1qasw2#ED";
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -54,7 +54,7 @@ public class StaffAreaTests(ApiFactory factory)
     [Fact]
     public async Task Answers_403_to_a_signed_in_user_without_the_staff_permission()
     {
-        var client = await SignedInAsync("user@example.com", DemoPassword);
+        var client = await SignedInAsync("user@trislab.com", DemoPassword);
 
         foreach (var path in StaffPaths())
         {
@@ -64,7 +64,7 @@ public class StaffAreaTests(ApiFactory factory)
     }
 
     [Theory]
-    [InlineData("staff@example.com", DemoPassword)]
+    [InlineData("staff@trislab.com", DemoPassword)]
     [InlineData(ApiFactory.AdminEmail, ApiFactory.AdminPassword)]
     public async Task Lets_a_staff_user_and_an_administrator_in(string email, string password)
     {
@@ -84,7 +84,7 @@ public class StaffAreaTests(ApiFactory factory)
     [InlineData("/api/v1/invoice-documents/items?pageSize=100")] // module:invoice-documents
     public async Task Lets_the_staff_role_read_what_the_staff_area_shows(string path)
     {
-        var staff = await SignedInAsync("staff@example.com", DemoPassword);
+        var staff = await SignedInAsync("staff@trislab.com", DemoPassword);
 
         var response = await staff.GetAsync(new Uri(path, UriKind.Relative), Ct);
 

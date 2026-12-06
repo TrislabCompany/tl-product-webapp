@@ -16,10 +16,10 @@ namespace Integration.Tests;
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     /// <summary>The first administrator's password, which the migrator seeds from SEED_ADMIN_PASSWORD.</summary>
-    public const string AdminPassword = "Admin-Test-Pa55word";
+    public const string AdminPassword = "123qweASD1qasw2#ED";
 
     /// <summary>The first administrator of appsettings.json's single tenant.</summary>
-    public const string AdminEmail = "admin@example.com";
+    public const string AdminEmail = "admin@trislab.com";
 
     // The Postgres of docker-compose.yml and of a dev stamp.
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder(

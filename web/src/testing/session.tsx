@@ -35,7 +35,7 @@ export function fakeFetch({ permissions = null, bff = {}, routes = {} }: FakeSes
       case "GET /bff/session":
         return json({ isSignedIn: signedIn, tenantSelection: null, twoFactorRequired: bff.twoFactorRequired ?? false });
       case "GET /api/v1/identity/me":
-        return json({ id: "u1", tenantId: "app", email: "staff@example.com", displayName: "Staff Member", roles: ["Staff"] });
+        return json({ id: "u1", tenantId: "app", email: "staff@trislab.com", displayName: "Staff Member", roles: ["Staff"] });
       case "GET /api/v1/identity/permissions":
         return json(permissions ?? []);
       case "POST /bff/logout":

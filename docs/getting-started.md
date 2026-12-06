@@ -33,7 +33,7 @@ docker compose up --build
 
 Open <http://localhost:8080> (`WEB_PORT`). You see the sample: a list of items you can add, rename, tick and delete. Switch the language in the header between English and Slovenian.
 
-`.env.example` turns on the test data, so the app also has two users: the first administrator, `admin@example.com` with the password `SEED_ADMIN_PASSWORD` of your `.env`, and a demo user, `user@example.com` with the public password `Password123!`. Sign in through the API: `POST /api/v1/identity/token/issue` with `{"email": "…", "password": "…"}`.
+`.env.example` turns on the test data, so the app has three users, all with the public password `123qweASD1qasw2#ED`: the first administrator, `admin@trislab.com` (the password is `SEED_ADMIN_PASSWORD` of your `.env`), a demo user, `user@trislab.com`, and with the staff area a staff member, `staff@trislab.com`. Sign in through the API: `POST /api/v1/identity/token/issue` with `{"email": "…", "password": "…"}`.
 
 The services are named like the apps in `platform.yaml` and the stamp's database:
 

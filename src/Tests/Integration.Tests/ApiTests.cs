@@ -73,7 +73,7 @@ public class ApiTests(ApiFactory factory)
     [Fact]
     public async Task Refuses_item_writes_to_a_user_without_the_permission()
     {
-        var user = await SignedInAsync("user@example.com", "Password123!");
+        var user = await SignedInAsync("user@trislab.com", "123qweASD1qasw2#ED");
 
         Assert.Equal(HttpStatusCode.Forbidden, (await user.PostAsJsonAsync("/api/items", new { name = "Not mine" }, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await user.PutAsJsonAsync("/api/items/1", new { name = "Not mine" }, Ct)).StatusCode);
@@ -126,7 +126,7 @@ public class ApiTests(ApiFactory factory)
     public async Task Signs_the_demo_user_in_with_the_test_data()
     {
         var response = await _client.PostAsJsonAsync(
-            "/api/v1/identity/token/issue", new { email = "user@example.com", password = "Password123!" }, Ct);
+            "/api/v1/identity/token/issue", new { email = "user@trislab.com", password = "123qweASD1qasw2#ED" }, Ct);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }

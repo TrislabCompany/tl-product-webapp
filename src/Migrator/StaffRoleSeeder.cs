@@ -38,7 +38,7 @@ internal static class StaffRoleSeeder
         InvoiceDocumentsPermissions.Items.View, // module:invoice-documents
     ];
 
-    public const string DemoStaffEmail = "staff@example.com";
+    public const string DemoStaffEmail = "staff@trislab.com";
 
     public static async Task SeedRoleAsync(IServiceProvider services, AppTenantInfo tenant, CancellationToken cancellationToken)
     {
