@@ -19,9 +19,9 @@ namespace Migrator;
 internal sealed class TestDataSeeder(IServiceProvider services, ILogger<TestDataSeeder> logger)
 {
     /// <summary>The password of every demo user. It is public: never use it where real people sign in.</summary>
-    public const string DemoPassword = "Password123!";
+    public const string DemoPassword = "123qweASD1qasw2#ED";
 
-    public const string DemoUserEmail = "user@example.com";
+    public const string DemoUserEmail = "user@trislab.com";
 
     public async Task RunAsync(AppTenantInfo tenant, CancellationToken cancellationToken)
     {

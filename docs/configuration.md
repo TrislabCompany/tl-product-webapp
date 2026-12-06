@@ -67,7 +67,7 @@ A webapp has one tenant, fixed in configuration. `Program.cs` chooses single-ten
 | `Country` | ISO 3166-1 alpha-2, such as `SI` | Selects the country rule pack |
 | `AdminEmail` | An e-mail address | The first administrator, seeded by the migrator with `SEED_ADMIN_PASSWORD` |
 
-The values in the template (`app`, `Sample organisation`, `admin@example.com`) are placeholders: a product sets its own. They are checked when the app starts. In this mode there is no tenant catalog, sign-up, plan or quota, and sign-in takes no `tenant` header.
+The values in the template (`app`, `Sample organisation`, `admin@trislab.com`) are placeholders: a product sets its own. They are checked when the app starts. In this mode there is no tenant catalog, sign-up, plan or quota, and sign-in takes no `tenant` header.
 
 ## 2b. The settings manifest
 
@@ -99,7 +99,7 @@ Generated from `src/Api/config-manifest.json`; never edit it by hand. Change the
 | `TenancyOptions:SingleTenant:Id` | `TenancyOptions__SingleTenant__Id` | string | `app` | product | local, dev, test, prod | The one tenant's id: 1 to 64 lower-case letters, digits or hyphens, not root. |
 | `TenancyOptions:SingleTenant:Name` | `TenancyOptions__SingleTenant__Name` | string | `Sample organisation` | product | local, dev, test, prod | The organisation's name. |
 | `TenancyOptions:SingleTenant:Country` | `TenancyOptions__SingleTenant__Country` | string | `SI` | product | local, dev, test, prod | ISO 3166-1 alpha-2 country code; selects the country rule pack. |
-| `TenancyOptions:SingleTenant:AdminEmail` | `TenancyOptions__SingleTenant__AdminEmail` | string | `admin@example.com` | product | local, dev, test, prod | E-mail of the first administrator, seeded by the migrator. |
+| `TenancyOptions:SingleTenant:AdminEmail` | `TenancyOptions__SingleTenant__AdminEmail` | string | `admin@trislab.com` | product | local, dev, test, prod | E-mail of the first administrator, seeded by the migrator. |
 | `OpenTelemetryOptions:Enabled` | `OpenTelemetryOptions__Enabled` | bool | `true` | product | local, dev, test, prod | Master switch for traces and metrics of the API. |
 | `OpenTelemetryOptions:Tracing:Enabled` | `OpenTelemetryOptions__Tracing__Enabled` | bool | `true` | product | local, dev, test, prod | Traces of HTTP requests, the database and outgoing calls. |
 | `OpenTelemetryOptions:Metrics:Enabled` | `OpenTelemetryOptions__Metrics__Enabled` | bool | `true` | product | local, dev, test, prod | Metrics of the HTTP server, the runtime and the modules. |

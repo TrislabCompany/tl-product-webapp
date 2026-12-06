@@ -24,7 +24,7 @@ const show = (session: FakeSession, props: { sections?: StaffSection[]; ssoProvi
   );
 
 const fillIn = async () => {
-  fireEvent.change(await screen.findByLabelText("E-mail"), { target: { value: "staff@example.com" } });
+  fireEvent.change(await screen.findByLabelText("E-mail"), { target: { value: "staff@trislab.com" } });
   fireEvent.change(screen.getByLabelText("Password"), { target: { value: "secret" } });
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 };
@@ -64,7 +64,7 @@ test("signs in through the BFF without a token or a tenant header, then shows th
   expect(headers.get("X-CSRF")).toBeTruthy();
   expect(headers.get("tenant")).toBeNull();
   expect(headers.get("Authorization")).toBeNull();
-  expect(bodyOf(fetch, "POST", "/api/v1/identity/token/issue")).toEqual({ email: "staff@example.com", password: "secret" });
+  expect(bodyOf(fetch, "POST", "/api/v1/identity/token/issue")).toEqual({ email: "staff@trislab.com", password: "secret" });
 });
 
 test("picks the app's one tenant when the server asks for a tenant choice", async () => {

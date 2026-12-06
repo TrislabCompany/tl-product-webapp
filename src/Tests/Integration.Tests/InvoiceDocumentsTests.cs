@@ -56,7 +56,7 @@ public class InvoiceDocumentsTests(ApiFactory factory)
     [Fact]
     public async Task A_user_without_the_permissions_gets_403_and_no_one_signed_out_gets_in()
     {
-        var user = await SignedInAsync("user@example.com", "Password123!");
+        var user = await SignedInAsync("user@trislab.com", "123qweASD1qasw2#ED");
         var anonymous = factory.CreateClient();
 
         var forbidden = await user.GetAsync(new Uri(Documents, UriKind.Relative), Ct);
