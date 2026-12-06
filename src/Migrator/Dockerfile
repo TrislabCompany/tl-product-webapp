@@ -8,7 +8,10 @@ COPY global.json nuget.config ./
 COPY src/Directory.Build.props src/Directory.Packages.props src/
 COPY src/Api/Api.csproj src/Api/
 COPY src/Migrator/Migrator.csproj src/Migrator/
-RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN dotnet restore src/Migrator/Migrator.csproj
+# The NuGet download cache is a BuildKit cache mount: it outlives the layers, so a changed project file
+# downloads only the packages that changed. The packages themselves stay in the layer.
+RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN --mount=type=cache,id=nuget-http,target=/nuget-http \
+NUGET_HTTP_CACHE_PATH=/nuget-http dotnet restore src/Migrator/Migrator.csproj
 COPY src/Api/ src/Api/
 COPY src/Migrator/ src/Migrator/
 RUN dotnet publish src/Migrator/Migrator.csproj --configuration Release --no-restore --output /app

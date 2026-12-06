@@ -107,6 +107,7 @@ The rules for writing code are in `.claude/rules/`. Each has `paths:` front matt
 | Adding a setting or a secret, environment values, `PUBLIC_*` | `configuration.md` |
 | Unit, integration and front-end tests | `testing.md` |
 | Routes, errors, JSON, compatibility, migrations | `api-contracts.md` |
+| Docker: building images, the compose project, volumes, cleaning up | `docker.md` |
 
 ## Git and review
 
