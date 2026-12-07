@@ -32,6 +32,25 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
 - **Skills:** `.agents/skills/`, listed under [Skills](#skills).
 - **Scripts:** `node scripts/check-template-manifest.mjs`, `node scripts/update-from-template.mjs` (the routine part of a template update), the commands of the [build and test](#build-and-test) section, and in the starter `node scripts/init-product.mjs` (once, in a new copy). Add a script when the same kind of work comes back; print a summary and the errors, not a dump.
 
+## Working in c:\tl
+
+How agent sessions and subagents work across the Trislab repositories (D-49, `c:\tl\tl-product-ideas\docs\decisions\d-49-agent-work-across-repositories.md`, explained in `c:\tl\tl-product-ideas\docs\v1\agents.md#working-in-ctl`). This repository's own rules below still say how to write its code.
+
+| Topic | Rule |
+| --- | --- |
+| Sessions | One orchestrator session per roadmap step, started in `tl-product-ideas` and ended when the step's pull requests are merged. The next step starts a fresh session; its state is in `tl-product-ideas` `docs/v1/factory-handoff.yaml`, set with `handoff-set`. |
+| Orchestrator | Plans, starts workers, reviews and records. It never builds code itself, so it stays small. It offers one plan per step, with all of its pull requests, after the open questions are answered in the chat. |
+| Workers | One `builder` per pull request, in its own worktree `c:\tl\<repo>-<topic>`. It reads the target repository's `AGENTS.md` and `.claude/rules/` first, uses that repository's scripts and skills, runs the affected tests, pushes and opens the pull request. |
+| Reviews | One `reviewer` per pull request, read-only. It applies the target repository's `.claude/agents/code-reviewer.md` and `architecture-guard.md`. |
+| Models | Sonnet for builders and reviewers, Haiku for searches, Opus only for the orchestrator and hard design questions. Never a `fork` subagent. |
+| Machine budget | At most two heavy runs at once: .NET integration tests, Playwright suites, image builds, `docker compose up --build`. Unit tests, lint and type checks run freely. Never repeat a run without an edit in between. |
+| Docker | [.claude/rules/docker.md](.claude/rules/docker.md). Worktrees share one Docker, so one AppHost runs at a time. Testcontainers in tests; a one-off image is `tl-tmp-<topic>` and is removed at the end. |
+| Worktrees | Named for their step or feature; removed when the pull request is merged or closed. `python c:/tl/tl-product-ideas/scripts/product.py worktrees` lists them and the folders left behind. |
+| Status | `python c:/tl/tl-product-ideas/scripts/product.py prs` before every summary and every "status?" answer: the live state of every open pull request, in one table. |
+| Waiting | Wait for CI with `gh pr checks <n> --watch` in the background or a monitor, never with `sleep`. |
+
+The user-level agents `builder` and `reviewer` live in `~/.claude/agents/` on each developer machine, so they load from any folder. `~/.claude/settings.json` blocks `fork`.
+
 ## Repository map
 
 | Path | What |
@@ -69,7 +88,7 @@ How an agent runs tests (they cost time and tokens):
 - Never run the whole suite locally (`--all`, or every test project): CI runs it on `main`.
 - After a failure, re-run only the failed test project or file, then the affected-tests command once more before the push.
 - A passing run is final. Never run the same tests again without an edit in between (not to confirm, not in the background), and never a wider run after the affected tests passed: push, and let CI run the rest. The test-cost report of step 38a counted about 300 such re-runs, five to six hours of waiting.
-- Never run two test commands at the same time: they share ports, containers and build output, and interfere.
+- Machine budget: at most two heavy runs at once on the machine, across all agents and worktrees: .NET integration tests, Playwright suites, image builds, `docker compose up --build`. Unit tests, lint and type checks run freely. Heavy runs share ports, containers and build output; if yours fail in bulk while other heavy runs are going, wait for them to end and run yours once more, not repeatedly.
 - Report a summary (counts and the failures), never the output.
 
 ## Development mode: breaking changes are allowed

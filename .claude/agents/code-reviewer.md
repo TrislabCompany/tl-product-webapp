@@ -103,7 +103,7 @@ packages.
 - Every behaviour change has a test that fails without it; a bug fix starts with the reproducing test. An endpoint
   has an integration test for its success and for each typed error.
 - The tests were run the cheap way: the affected-tests command once before the push, never the whole suite locally,
-  only the failed project or file re-run, never two test commands at once, and the report is a summary.
+  only the failed project or file re-run, at most two heavy runs at once (unit tests, lint and type checks run freely), and the report is a summary.
 - Test names are sentences; tests don't share data or depend on order; no sleeps or real clock; a signed-in test
   uses the first administrator or the demo user of the test data, never a hand-made token.
 
