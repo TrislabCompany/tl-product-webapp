@@ -133,7 +133,7 @@ node scripts/affected-tests.mjs                            # the parts ci / ci r
 ```
 
 Run the affected-tests command once; never the whole suite (`--all` is CI's job); re-run only a failed project or
-file; never run two test commands at the same time; report counts and failures, not the output.
+file; at most two heavy runs at once (unit tests, lint and type checks run freely); report counts and failures, not the output.
 
 The integration tests need Docker; if it isn't running, say so rather than reporting a failure.
 
