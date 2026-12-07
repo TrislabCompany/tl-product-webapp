@@ -80,7 +80,7 @@ node scripts/affected-tests.mjs --dry-run   # only which parts, and why
 node scripts/affected-tests.mjs --all       # everything
 ```
 
-The script has three parts: `api` runs `dotnet test src/App.slnx`, `web` runs `pnpm --dir web install` and `pnpm --dir web test`, and `contract` runs `node scripts/api-contract.mjs --check`, which fails when the committed OpenAPI document (`openapi/Api.json`) or the front end's generated types (`web/src/api/generated/`) differ from what the API builds today; it builds the API, so it needs `PACKAGES_TOKEN`, and on a fresh checkout it installs `web/node_modules` itself. Each changed path picks its parts by the rules at the top of the script: `src/` the API and the contract, `web/`, `scripts/` and the manifest the front end, `openapi/` and the generated types the contract, documentation nothing. A path no rule knows runs every part, so a new folder is tested until it gets its rule; a product adds its own folders there.
+The script has three parts: `api` runs `dotnet test src/App.slnx`, `web` runs `pnpm --dir web install` and `pnpm --dir web test`, `sample-module` runs `node scripts/sample-module-check.mjs` (the add-module script on a copy of the sources, then its tests; [modules.md](modules.md#the-products-own-modules)), and `contract` runs `node scripts/api-contract.mjs --check`, which fails when the committed OpenAPI document (`openapi/Api.json`) or the front end's generated types (`web/src/api/generated/`) differ from what the API builds today; it builds the API, so it needs `PACKAGES_TOKEN`, and on a fresh checkout it installs `web/node_modules` itself. Each changed path picks its parts by the rules at the top of the script: `src/` the API and the contract, `web/`, `scripts/` and the manifest the front end, `openapi/` and the generated types the contract, documentation nothing. A path no rule knows runs every part, so a new folder is tested until it gets its rule; a product adds its own folders there.
 
 `ci / ci` runs the same script. On a PR it runs the parts the PR affects, and a PR that changes only documentation runs no test, only the Markdown lint and the template manifest check. A push to `main`, the merge, runs everything, and a failure there opens the issue "main is failing: ci / ci".
 
@@ -88,6 +88,7 @@ The tests of each part:
 
 | Tests | Where | What they check |
 | --- | --- | --- |
+| Module boundaries | `src/Tests/Architecture.Tests` | Modules use each other only through their Contracts and own their schemas ([modules.md](modules.md#the-products-own-modules)) |
 | Unit tests | `src/Tests/Api.Tests` | Code without a database, such as the mapping of the platform's settings |
 | Integration tests | `src/Tests/Integration.Tests` | The API's endpoints, after the real migrator, against a real Postgres 17: sign-in in single-tenant mode, the protected and the public endpoints. The tests start a throw-away container themselves, so Docker must run |
 | Front end | `web/src/**/*.test.ts(x)`, with `pnpm --dir web test` | The type check, the linter, the template manifest check, the components and the English and Slovenian texts with Vitest, and the tests of the scripts |

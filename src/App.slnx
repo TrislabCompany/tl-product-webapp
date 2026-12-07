@@ -4,6 +4,7 @@
   <Project Path="Web/Web.csproj" />
   <Folder Name="/Tests/">
     <Project Path="Tests/Api.Tests/Api.Tests.csproj" />
+    <Project Path="Tests/Architecture.Tests/Architecture.Tests.csproj" />
     <Project Path="Tests/Integration.Tests/Integration.Tests.csproj" />
   </Folder>
 </Solution>

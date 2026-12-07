@@ -58,8 +58,9 @@ The user-level agents `builder` and `reviewer` live in `~/.claude/agents/` on ea
 | `web/src/` | The front end: `main.tsx` loads `/config.json` and starts i18n, `App.tsx` holds the routes, one folder per feature in `features/`, `i18n.ts` and `locales/<language>/<namespace>.json`, `lib/config.ts` |
 | `src/Web/` | The web app: serves the front end's build, `/config.json` and the health paths, and is its BFF (`Trislab.Framework.Bff`): the session cookie, sign-in and single sign-on, `/api` passed to the API with the session's token |
 | `src/Api/` | The API: `Program.cs` (the framework host), `Features/<feature>/`, `Data/` with the app's EF Core context and `Migrations/`, `Platform/PlatformConfiguration.cs`, `appsettings*.json` |
+| `src/Modules/` | The product's own modules, one folder each with its runtime and `.Contracts` projects, added by `node scripts/add-module.mjs <Name>` ([docs/modules.md](docs/modules.md#the-products-own-modules)); none in the starter |
 | `src/Migrator/` | The init container of the API: applies every module's migrations and the app's, seeds the first administrator, and with `SEED_TEST_DATA` the test data (`TestDataSeeder.cs`), then exits |
-| `src/Tests/` | `Api.Tests` (unit) and `Integration.Tests` (the API after the real migrator, against Postgres in Testcontainers, needs Docker) |
+| `src/Tests/` | `Api.Tests` (unit), `Architecture.Tests` (the module boundary rules, D-45) and `Integration.Tests` (the API after the real migrator, against Postgres in Testcontainers, needs Docker) |
 | `nuget.config`, `web/.npmrc` | The GitHub Packages feeds of the framework's NuGet and npm packages |
 | `platform.yaml` | The images and each app's sizing, within the stamp's caps ([docs/deployment.md](docs/deployment.md#5-platformyaml-and-the-caps)) |
 | `.github/workflows/` | `ci.yml` (the check `ci / ci`), `deploy.yml`, `release.yml`, `audit.yml`: they call the platform's reusable workflows. `template-update.yml` opens the next template update every day |
@@ -167,6 +168,7 @@ Skills live in `.agents/skills/<name>/SKILL.md`, each with a pointer in `.claude
 <!-- template-skills:start -->
 | Skill | Use when |
 | --- | --- |
+| [`add-module`](.agents/skills/add-module/SKILL.md) | Adding a product module: its own schema, migrations, `Contracts`, and the lines that register it |
 | [`release`](.agents/skills/release/SKILL.md) | Deploying, releasing, promoting or rolling back, or asking which version runs where |
 | [`update-from-template`](.agents/skills/update-from-template/SKILL.md) | Taking the next release of the template into this repository, as one PR |
 <!-- template-skills:end -->

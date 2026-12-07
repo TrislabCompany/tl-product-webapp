@@ -76,7 +76,7 @@ Every base image is pinned by digest. Renovate will keep the versions current; u
 | `src/Web/` | The web app: the front end's files, `/config.json`, and its BFF; the `web` image's Dockerfile |
 | `src/Api/` | The API: `Program.cs`, `Features/`, `Data/` with the app's migrations, `Platform/PlatformConfiguration.cs` and `appsettings*.json` |
 | `src/Migrator/` | The migrator, the init container of the API, and the test-data seeder |
-| `src/Tests/` | `Api.Tests` (unit tests) and `Integration.Tests` (API tests after the real migrator, against Postgres) |
+| `src/Tests/` | `Api.Tests` (unit tests), `Architecture.Tests` (the module boundary rules) and `Integration.Tests` (API tests after the real migrator, against Postgres) |
 | `nuget.config`, `web/.npmrc` | The GitHub Packages feeds of the framework's packages |
 | `docker-compose.yml`, `.env.example` | The whole app locally |
 | `platform.yaml` | The images and the sizing of each app, within the stamp's caps |

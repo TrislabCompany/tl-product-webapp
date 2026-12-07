@@ -56,6 +56,7 @@ builder.Services.AddMediator(o =>
         typeof(WebhooksModule), // module:webhooks
         typeof(Trislab.Modules.InvoiceDocuments.Contracts.v1.Documents.IssueDocumentCommand), // module:invoice-documents
         typeof(InvoiceDocumentsModule), // module:invoice-documents
+        // add-module:mediator (the product's own modules: node scripts/add-module.mjs <Name>)
     ];
 });
 
@@ -68,6 +69,7 @@ var moduleAssemblies = new Assembly[]
     typeof(TranslationsModule).Assembly, // module:translations
     typeof(WebhooksModule).Assembly, // module:webhooks
     typeof(InvoiceDocumentsModule).Assembly, // module:invoice-documents
+    // add-module:assemblies
 };
 
 // The app's own permissions, registered before the modules: the optional staff area's (docs/staff-area.md) and

@@ -21,6 +21,8 @@ export const PARTS = {
   web: ['pnpm --dir web install --frozen-lockfile', 'pnpm --dir web test'],
   // The committed OpenAPI document and the front end's generated types are what the API builds today.
   contract: ['node scripts/api-contract.mjs --check'],
+  // The add-module skill adds a sample module to a copy of the sources, then builds and tests it (docs/modules.md).
+  'sample-module': ['node scripts/sample-module-check.mjs'],
 };
 
 // path pattern -> the parts it needs ([] = none, 'all' = every part). `*` matches within one folder, `**` across folders.
@@ -50,11 +52,12 @@ export const RULES = [
   ['.github/workflows/ci.yml', 'all'],
   // The API: its projects, their build settings and the SDK.
   // The API's tests change no contract.
-  ['src/Tests/**', ['api']],
+  ['src/Tests/**', ['api', 'sample-module']],
   // The web app and its BFF are not in the OpenAPI document.
   ['src/Web/**', ['api']],
-  ['src/**', ['api', 'contract']],
-  ['global.json', ['api', 'contract']],
+  ['src/**', ['api', 'contract', 'sample-module']],
+  ['global.json', ['api', 'contract', 'sample-module']],
+  ['.config/**', ['api', 'sample-module']],
   ['nuget.config', ['api', 'contract']],
   ['.editorconfig', ['api']],
   // The contract: the document, the generated types, the generator's version and the script.
@@ -63,6 +66,9 @@ export const RULES = [
   ['web/package.json', ['contract', 'web']],
   ['web/pnpm-lock.yaml', ['contract', 'web']],
   ['scripts/api-contract.mjs', ['contract', 'web']],
+  // The add-module script and its sample-module check; the web part runs the script's unit tests.
+  ['scripts/add-module.mjs', ['sample-module', 'web']],
+  ['scripts/sample-module-check.mjs', ['sample-module']],
   // The front end, and the scripts and the manifest, which `pnpm --dir web test` checks.
   ['web/**', ['web']],
   ['scripts/**', ['web']],

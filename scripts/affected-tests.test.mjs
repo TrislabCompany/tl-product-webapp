@@ -9,9 +9,9 @@ test('documentation alone runs no test', () => {
   assert.deepEqual(parts('README.md', 'docs/modules.md', 'web/README.md', '.claude/rules/testing.md', 'LICENSE'), []);
 });
 
-test('a change to the API runs only the API tests', () => {
-  assert.deepEqual(parts('src/Api/Program.cs'), ['api', 'contract']);
-  assert.deepEqual(parts('src/Directory.Packages.props', 'global.json'), ['api', 'contract']);
+test('a change to the API runs the API tests, the contract check and the sample module', () => {
+  assert.deepEqual(parts('src/Api/Program.cs'), ['api', 'contract', 'sample-module']);
+  assert.deepEqual(parts('src/Directory.Packages.props', 'global.json'), ['api', 'contract', 'sample-module']);
 });
 
 test('a change to the front end, the scripts or the manifest runs only the front-end tests', () => {
@@ -21,7 +21,7 @@ test('a change to the front end, the scripts or the manifest runs only the front
 });
 
 test('both sides changed runs both, in PARTS order', () => {
-  assert.deepEqual(parts('web/src/App.tsx', 'src/Api/Program.cs'), ['api', 'web', 'contract']);
+  assert.deepEqual(parts('web/src/App.tsx', 'src/Api/Program.cs'), ['api', 'web', 'contract', 'sample-module']);
 });
 
 test('a path no rule knows runs every part', () => {
@@ -42,13 +42,20 @@ test('each part names the first path that needs it', () => {
   assert.deepEqual(selectParts(['README.md', 'src/Api/A.cs', 'src/Api/B.cs']), [
     { part: 'api', because: 'src/Api/A.cs (src/**)' },
     { part: 'contract', because: 'src/Api/A.cs (src/**)' },
+    { part: 'sample-module', because: 'src/Api/A.cs (src/**)' },
   ]);
 });
 
 test('a change to the contract checks it, and runs the front end when its types changed', () => {
   assert.deepEqual(parts('openapi/Api.json'), ['contract']);
-  assert.deepEqual(parts('src/Tests/Api.Tests/A.cs'), ['api']);
+  assert.deepEqual(parts('src/Tests/Api.Tests/A.cs'), ['api', 'sample-module']);
   assert.deepEqual(parts('web/src/api/generated/schema.d.ts'), ['web', 'contract']);
   assert.deepEqual(parts('web/package.json'), ['web', 'contract']);
   assert.deepEqual(parts('scripts/api-contract.mjs'), ['web', 'contract']);
+});
+
+test('the add-module script runs its own check and its unit tests', () => {
+  assert.deepEqual(parts('scripts/add-module.mjs'), ['web', 'sample-module']);
+  assert.deepEqual(parts('scripts/sample-module-check.mjs'), ['sample-module']);
+  assert.deepEqual(parts('.config/dotnet-tools.json'), ['api', 'sample-module']);
 });
