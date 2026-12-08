@@ -13,6 +13,7 @@
 // marked in the files with `module:<name>` or `feature:<name>` at the end of the line, and the files that
 // belong only to it. The template-only files and the sample content are found from template-manifest.yaml.
 import { execFileSync } from 'node:child_process';
+import { removeDocRows, removeLinesContaining, removeLockPackage, removeNpmPackage, removeSettingsSection } from './init/leftovers.mjs';
 import { existsSync, readdirSync, readFileSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
@@ -33,6 +34,8 @@ export const MARKED_FILES = [
   'web/src/i18n.ts',
   'web/src/staffSections.ts',
   'web/src/staffPages.ts',
+  'web/src/styles.css',
+  'web/src/features/admin/AdminPage.tsx',
 ];
 
 /**
@@ -56,7 +59,7 @@ export function removeStarterLines(text) {
 export function removeMarkedLines(text, removed) {
   if (removed.length === 0) return text;
   const names = removed.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-  const marker = new RegExp(`(?://|<!--|\\{/\\*)\\s*(?:module|feature):(?:${names})\\s*(?:-->|\\*/\\})?\\s*$`);
+  const marker = new RegExp(`(?://|<!--|/\\*|\\{/\\*)\\s*(?:module|feature):(?:${names})\\s*(?:-->|\\*/\\}|\\*/)?\\s*$`);
   return text
     .split('\n')
     .filter((line) => !marker.test(line.replace(/\r$/, '')))
@@ -225,6 +228,28 @@ function main() {
     if (after !== before) {
       edited.push(file);
       if (!args.dryRun) writeFileSync(file, after);
+    }
+  }
+
+  const leftovers = (file, change) => {
+    if (!existsSync(file) || deleted.has(file)) return;
+    const before = readFileSync(file, 'utf8');
+    const after = change(before);
+    if (after !== before) {
+      edited.push(file);
+      if (!args.dryRun) writeFileSync(file, after);
+    }
+  };
+  for (const name of p.removedModules) {
+    const m = registry.modules[name];
+    for (const pkg of m.npm ?? []) {
+      leftovers('web/package.json', (t) => removeNpmPackage(t, pkg));
+      leftovers('web/pnpm-lock.yaml', (t) => removeLockPackage(t, pkg));
+    }
+    for (const [file, needle] of m.lines ?? []) leftovers(file, (t) => removeLinesContaining(t, needle));
+    for (const section of m.settings ?? []) {
+      leftovers('src/Api/appsettings.json', (t) => removeSettingsSection(t, section));
+      leftovers('docs/configuration.md', (t) => removeDocRows(t, `${section}:`));
     }
   }
 

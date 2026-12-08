@@ -49,7 +49,7 @@ const identityPages: StaffPage[] = OFFERED.map(route).map((r) => ({
   Page: lazyPage(r),
 }));
 
-/** The Parties module's pages (the list at /admin/parties, a party at /admin/parties/:partyId); the list is in the menu. */
+/** The Parties module's pages (the list at /admin/parties, a party at /admin/parties/:partyId); the list is in the menu. */ // module:parties
 const parties: StaffPage[] = PARTIES_ROUTES.map((r) => ({ // module:parties
   id: `parties-${r.id}`, // module:parties
   path: `parties${r.path && `/${r.path}`}`, // module:parties

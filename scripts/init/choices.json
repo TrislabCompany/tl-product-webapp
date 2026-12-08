@@ -23,6 +23,22 @@
       "paths": []
     },
     "parties": {
+      "npm": [
+        "@trislabcompany/module-parties"
+      ],
+      "settings": [
+        "PartiesOptions"
+      ],
+      "lines": [
+        [
+          "web/src/locales/en-US/admin.json",
+          "\"menuParties\""
+        ],
+        [
+          "web/src/locales/sl-SI/admin.json",
+          "\"menuParties\""
+        ]
+      ],
       "paths": [
         "src/Tests/Integration.Tests/PartiesTests.cs",
         "web/src/features/parties/**"

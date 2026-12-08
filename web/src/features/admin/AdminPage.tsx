@@ -34,7 +34,7 @@ export type StaffMenuText =
   | "menuGroups"
   | "menuSessions"
   | "menuAudits"
-  | "menuParties"
+  | "menuParties" // module:parties
   | "menuSignInPolicy"
   | "menuSecurity";
 

@@ -13,6 +13,7 @@ import {
   removeMarkedLines,
   removeStarterLines,
 } from './init-product.mjs';
+import { removeDocRows, removeLinesContaining, removeLockPackage, removeNpmPackage, removeSettingsSection } from './init/leftovers.mjs';
 
 const registry = {
   modules: { identity: { required: true }, files: {}, notifications: {}, webhooks: { needs: ['identity'] } },
@@ -66,6 +67,57 @@ test('keeps Parties with InvoiceDocuments: the real registry says one needs the 
   assert.deepEqual(plan(real, { modules: ['invoice-documents', 'parties'], features: [] }).errors, []);
   assert.deepEqual(plan(real, { modules: ['parties'], features: [] }).errors, []);
   assert.deepEqual(plan(real, { modules: ['invoice-documents'], features: [] }).errors, ['module invoice-documents needs parties']);
+});
+
+test('removes what a module leaves outside the markers: package, lock entry, settings, docs rows, texts', () => {
+  const pkg = JSON.stringify({ dependencies: { a: '1', '@trislabcompany/module-parties': '0.20.0' } });
+  assert.deepEqual(JSON.parse(removeNpmPackage(pkg, '@trislabcompany/module-parties')).dependencies, { a: '1' });
+
+  const lock = [
+    'importers:',
+    '  .:',
+    '    dependencies:',
+    "      '@trislabcompany/module-identity':",
+    '        specifier: 0.20.0',
+    '        version: 0.20.0(x)',
+    "      '@trislabcompany/module-parties':",
+    '        specifier: 0.20.0',
+    '        version: 0.20.0(x)',
+    '      react:',
+    '        specifier: 1',
+    '',
+    'packages:',
+    '',
+    "  '@trislabcompany/module-identity@0.20.0':",
+    '    resolution: {integrity: sha512-a}',
+    '',
+    "  '@trislabcompany/module-parties@0.20.0':",
+    '    resolution: {integrity: sha512-b}',
+    '',
+    'snapshots:',
+    '',
+    "  '@trislabcompany/module-parties@0.20.0(x)':",
+    '    dependencies:',
+    '      react: 1',
+    '',
+    '  react@1:',
+    '    {}',
+    '',
+  ].join('\n');
+  const cut = removeLockPackage(lock, '@trislabcompany/module-parties');
+  assert.ok(!cut.includes('module-parties'));
+  assert.ok(cut.includes('module-identity@0.20.0') && cut.includes('      react:\n') && cut.includes('  react@1:'));
+
+  const settings = removeSettingsSection('{"A":{"x":1},"PartiesOptions":{"y":2}}', 'PartiesOptions');
+  assert.deepEqual(JSON.parse(settings), { A: { x: 1 } });
+
+  const docs = '| `A:b` | x |\n| `PartiesOptions:AllowPersons` | y |\n| `PartiesOptionsOther` | z |';
+  assert.equal(removeDocRows(docs, 'PartiesOptions:'), '| `A:b` | x |\n| `PartiesOptionsOther` | z |');
+  assert.equal(removeLinesContaining('{\n  "a": 1,\n  "menuParties": "x",\n  "b": 2\n}', '"menuParties"'), '{\n  "a": 1,\n  "b": 2\n}');
+});
+
+test('removes a CSS comment marker', () => {
+  assert.equal(removeMarkedLines('@import "a"; /* module:parties */\n@import "b";', ['parties']), '@import "b";');
 });
 
 test('rejects an unknown choice', () => {
