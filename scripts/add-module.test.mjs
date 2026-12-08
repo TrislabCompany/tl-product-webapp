@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -68,4 +68,24 @@ test('a framework module\'s name, an existing module and a taken order are refus
   writeFileSync(join(root, 'src', 'Modules', 'Timesheets', 'Modules.Timesheets', 'TimesheetsModule.cs'), '[assembly: TrislabModule(typeof(X.TimesheetsModule), 1000)]\n');
   assert.throws(() => addModule(root, 'TimeSheets', { dryRun: true }), /same/);
   assert.throws(() => addModule(root, 'Reports', { order: 1000, dryRun: true }), /order 1000/);
+});
+
+test('the images copy src/Modules before they restore, so a module\'s project reference resolves in them', () => {
+  for (const dockerfile of ['src/Api/Dockerfile', 'src/Migrator/Dockerfile']) {
+    const text = readFileSync(join(repo, dockerfile), 'utf8');
+    const copy = text.indexOf('COPY src/Modules/ src/Modules/');
+    assert.ok(copy > 0, `${dockerfile} does not copy src/Modules`);
+    assert.ok(copy < text.indexOf('dotnet restore'), `${dockerfile} copies src/Modules after the restore`);
+  }
+  assert.ok(existsSync(join(repo, 'src', 'Modules', '.gitkeep')), 'src/Modules must exist with no module, or the COPY fails');
+});
+
+test('a module that exists already, or is registered already, is never overwritten', () => {
+  const root = mkdtempSync(join(tmpdir(), 'add-module-'));
+  mkdirSync(join(root, 'src'), { recursive: true });
+  writeFileSync(join(root, 'src', 'Directory.Packages.props'), '<Project />');
+  const target = join(root, 'src/Modules/Reports/Modules.Reports/Domain');
+  mkdirSync(target, { recursive: true });
+  writeFileSync(join(target, 'ReportsEntry.cs'), 'mine');
+  assert.throws(() => addModule(root, 'Reports', { dryRun: true }), /exist already/);
 });

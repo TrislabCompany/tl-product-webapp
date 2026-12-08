@@ -335,6 +335,9 @@ public sealed class ${name}ModuleTests
 }
 `,
     [`src/Tests/Integration.Tests/${name}ModuleTests.cs`]: `using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -368,6 +371,38 @@ public class ${name}ModuleTests(ApiFactory factory)
         var response = await factory.CreateClient().GetAsync(new Uri(EntriesPath, UriKind.Relative), Ct);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Answers_403_to_a_signed_in_user_without_the_view_permission()
+    {
+        var client = await SignedInAsync("user@trislab.com", "123qweASD1qasw2#ED");
+
+        var response = await client.GetAsync(new Uri(EntriesPath, UriKind.Relative), Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    // Reaches the handler and the module's own table, so it proves the Baseline migration and the model.
+    [Fact]
+    public async Task Lists_no_entries_for_a_user_with_the_view_permission_on_a_fresh_database()
+    {
+        var client = await SignedInAsync(ApiFactory.AdminEmail, ApiFactory.AdminPassword);
+
+        var response = await client.GetAsync(new Uri(EntriesPath, UriKind.Relative), Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(0, (await response.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetArrayLength());
+    }
+
+    private async Task<HttpClient> SignedInAsync(string email, string password)
+    {
+        var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync("/api/v1/identity/token/issue", new { email, password }, Ct);
+        response.EnsureSuccessStatusCode();
+        var token = (await response.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("accessToken").GetString();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client;
     }
 }
 `,
@@ -426,7 +461,7 @@ export function nextOrder(root) {
 export function nameProblems(root, name) {
   const problems = [];
   const props = readFileSync(join(root, 'src', 'Directory.Packages.props'), 'utf8');
-  if (new RegExp(`Include="Trislab\.(Modules|Framework)\.${name}(\.|")`, 'i').test(props) || FRAMEWORK_MODULES.includes(name.toLowerCase())) {
+  if (new RegExp(String.raw`Include="Trislab\.(Modules|Framework)\.${name}(\.|")`, 'i').test(props) || FRAMEWORK_MODULES.includes(name.toLowerCase())) {
     problems.push(`"${name}" is the name of a framework module or building block: choose another`);
   }
   for (const m of existingModules(root)) {
@@ -453,10 +488,14 @@ export function addModule(root, name, { order, dryRun = false, migration = true 
 
   const files = moduleFiles(name, finalOrder);
   const edits = registrations(name);
+  // Nothing is overwritten and nothing is registered twice: every target file and every line must be new.
+  const existing = Object.keys(files).filter((f) => existsSync(join(root, f)));
+  if (existing.length > 0) throw new Error(`these files exist already: ${existing.join(', ')}`);
   // Read and check every edit before writing anything.
   const edited = new Map();
   for (const [file, marker, text] of edits) {
     const current = edited.get(file) ?? readFileSync(join(root, file), 'utf8');
+    if (current.includes(text.split('\n')[0])) throw new Error(`${file} registers ${name} already`);
     edited.set(file, insertBeforeMarker(current, marker, text));
   }
   if (dryRun) return [...Object.keys(files), ...edited.keys()];

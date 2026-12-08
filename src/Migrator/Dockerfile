@@ -7,6 +7,8 @@ WORKDIR /repo
 COPY global.json nuget.config ./
 COPY src/Directory.Build.props src/Directory.Packages.props src/
 COPY src/Api/Api.csproj src/Api/
+# The product's own modules, which the Api references (src/Api/Dockerfile).
+COPY src/Modules/ src/Modules/
 COPY src/Migrator/Migrator.csproj src/Migrator/
 # The NuGet download cache is a BuildKit cache mount: it outlives the layers, so a changed project file
 # downloads only the packages that changed. The packages themselves stay in the layer.

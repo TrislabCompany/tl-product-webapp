@@ -44,6 +44,8 @@ paths:
   - { path: .claude/skills/add-module/**, ownership: shared }
   # The product's own modules (src/Modules/<Name>), added by the skill
   - { path: src/Modules/**, ownership: product }
+  # The tests the add-module script generates for each module are the module's own
+  - { path: src/Tests/*/*ModuleTests.cs, ownership: product }
 
   # The platform's part: the same in every product repository, never edited there.
   # The workflows call the platform's reusable workflows; the platform schema is theirs.

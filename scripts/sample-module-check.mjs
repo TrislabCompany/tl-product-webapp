@@ -34,7 +34,15 @@ function dockerRuns() {
   }
 }
 
+const images = [];
 const cleanup = () => {
+  for (const tag of images) {
+    try {
+      execFileSync('docker', ['rmi', '-f', tag], { stdio: 'ignore' });
+    } catch {
+      // the image was not built
+    }
+  }
   if (keep || !existsSync(work)) return;
   try {
     rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
@@ -51,8 +59,16 @@ try {
   sh(work, 'dotnet', ['test', 'src/Tests/Architecture.Tests', '--no-build']);
   if (dockerRuns()) {
     sh(work, 'dotnet', ['test', 'src/Tests/Integration.Tests', '--no-build', '--filter', 'FullyQualifiedName~SampleModuleTests']);
+    // The images copy src/Modules, so a module's project reference restores in them too (a throw-away image each).
+    for (const [name, dockerfile] of [['api', 'src/Api/Dockerfile'], ['migrator', 'src/Migrator/Dockerfile']]) {
+      const tag = `tl-tmp-sample-module-${name}`;
+      images.push(tag);
+      sh(work, 'docker', ['build', '--secret', 'id=packages,env=PACKAGES_TOKEN', '-f', dockerfile, '-t', tag, '.']);
+    }
+  } else if (process.env.CI) {
+    throw new Error('Docker is not running, and the integration tests and image builds of the sample module need it');
   } else {
-    console.log('Docker is not running: the integration tests of the sample module are skipped.');
+    console.log('Docker is not running: the integration tests and image builds of the sample module are skipped.');
   }
   console.log('The sample module was added by the add-module script and its tests pass.');
 } finally {

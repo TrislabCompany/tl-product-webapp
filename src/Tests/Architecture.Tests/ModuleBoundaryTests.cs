@@ -14,6 +14,31 @@ public sealed class ModuleBoundaryTests
     // that a project reference lost from this project cannot make the tests pass on nothing.
     private static readonly IReadOnlyList<Assembly> Modules = ModuleBoundaryChecks.DiscoverModules(minimumCount: 1);
 
+    // The check above passes on any one module, so this one makes sure none of the product's modules is missed: each
+    // src/Modules/<Name>/Modules.<Name> must be among the discovered ones (its project reference is in this project).
+    [Fact]
+    public void Every_product_module_is_checked()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "App.slnx")))
+        {
+            root = root.Parent;
+        }
+
+        Assert.NotNull(root);
+        var modulesFolder = Path.Combine(root.FullName, "Modules");
+        var expected = Directory.Exists(modulesFolder)
+            ? Directory.GetDirectories(modulesFolder)
+                .SelectMany(Directory.GetDirectories)
+                .Select(Path.GetFileName)
+                .Where(n => n!.StartsWith("Modules.", StringComparison.Ordinal) && !n.EndsWith(".Contracts", StringComparison.Ordinal))
+                .Select(n => "Trislab." + n)
+            : [];
+        var discovered = Modules.Select(m => m.GetName().Name).ToHashSet();
+
+        Assert.All(expected, name => Assert.Contains(name, discovered));
+    }
+
     [Fact]
     public void Modules_Use_Other_Modules_Only_Through_Their_Contracts() =>
         ModuleBoundaryChecks.AssertModulesUseOnlyContracts(Modules);
