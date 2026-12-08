@@ -29,9 +29,9 @@ jobs:
       matrix:
         include:
           - { name: only-identity, modules: none, features: none }
-          - { name: every-module, modules: 'auditing,files,notifications,webhooks,invoice-documents', features: none }
+          - { name: every-module, modules: 'auditing,files,notifications,translations,webhooks,parties,invoice-documents', features: none }
           # The staff area with every module, so its pages (and the invoice pages in it) are built and tested.
-          - { name: staff-area, modules: 'auditing,files,notifications,webhooks,invoice-documents', features: staff-area }
+          - { name: staff-area, modules: 'auditing,files,notifications,translations,webhooks,parties,invoice-documents', features: staff-area }
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
