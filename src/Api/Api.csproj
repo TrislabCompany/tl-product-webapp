@@ -38,6 +38,8 @@
     <PackageReference Include="Trislab.Modules.Translations.Contracts" /> <!-- module:translations -->
     <PackageReference Include="Trislab.Modules.Webhooks" /> <!-- module:webhooks -->
     <PackageReference Include="Trislab.Modules.Webhooks.Contracts" /> <!-- module:webhooks -->
+    <PackageReference Include="Trislab.Modules.Parties" /> <!-- module:parties -->
+    <PackageReference Include="Trislab.Modules.Parties.Contracts" /> <!-- module:parties -->
     <PackageReference Include="Trislab.Modules.InvoiceDocuments" /> <!-- module:invoice-documents -->
     <PackageReference Include="Trislab.Modules.InvoiceDocuments.Contracts" /> <!-- module:invoice-documents -->
     <PackageReference Include="Trislab.Modules.InvoiceDocuments.Si" /> <!-- module:invoice-documents -->

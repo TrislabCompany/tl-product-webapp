@@ -13,6 +13,7 @@ import {
   removeMarkedLines,
   removeStarterLines,
 } from './init-product.mjs';
+import { removeDocRows, removeLinesContaining, removeLockPackage, removeNpmPackage, removeSettingsSection } from './init/leftovers.mjs';
 
 const registry = {
   modules: { identity: { required: true }, files: {}, notifications: {}, webhooks: { needs: ['identity'] } },
@@ -58,6 +59,71 @@ test('always keeps the required modules', () => {
   assert.deepEqual(p.removedModules.sort(), ['notifications', 'webhooks']);
   assert.deepEqual(p.removedFeatures, ['staff-area']);
   assert.deepEqual(p.errors, []);
+});
+
+test('keeps Parties with InvoiceDocuments: the real registry says one needs the other', () => {
+  const real = JSON.parse(readFileSync(new URL('./init/choices.json', import.meta.url), 'utf8'));
+  assert.deepEqual(real.modules['invoice-documents'].needs, ['parties']);
+  assert.deepEqual(plan(real, { modules: ['invoice-documents', 'parties'], features: [] }).errors, []);
+  assert.deepEqual(plan(real, { modules: ['parties'], features: [] }).errors, []);
+  assert.deepEqual(plan(real, { modules: ['invoice-documents'], features: [] }).errors, ['module invoice-documents needs parties']);
+});
+
+test('removes what a module leaves outside the markers: package, lock entry, settings, docs rows, texts', () => {
+  const pkg = '{\n  "dependencies": {\n    "a": "1",\n    "@trislabcompany/module-parties": "0.20.0"\n  }\n}';
+  assert.equal(removeNpmPackage(pkg, '@trislabcompany/module-parties'), '{\n  "dependencies": {\n    "a": "1"\n  }\n}');
+
+  const lock = [
+    'importers:',
+    '  .:',
+    '    dependencies:',
+    "      '@trislabcompany/module-identity':",
+    '        specifier: 0.20.0',
+    '        version: 0.20.0(x)',
+    "      '@trislabcompany/module-parties':",
+    '        specifier: 0.20.0',
+    '        version: 0.20.0(x)',
+    '      react:',
+    '        specifier: 1',
+    '',
+    'packages:',
+    '',
+    "  '@trislabcompany/module-identity@0.20.0':",
+    '    resolution: {integrity: sha512-a}',
+    '',
+    "  '@trislabcompany/module-parties@0.20.0':",
+    '    resolution: {integrity: sha512-b}',
+    '',
+    'snapshots:',
+    '',
+    "  '@trislabcompany/module-parties@0.20.0(x)':",
+    '    dependencies:',
+    '      react: 1',
+    '',
+    '  react@1:',
+    '    {}',
+    '',
+  ].join('\n');
+  const cut = removeLockPackage(lock, '@trislabcompany/module-parties');
+  assert.ok(!cut.includes('module-parties'));
+  assert.ok(cut.includes('module-identity@0.20.0') && cut.includes('      react:\n') && cut.includes('  react@1:'));
+
+  // A section is cut as text: the rest keeps its formatting, and a section that was last leaves no trailing comma.
+  const middle = '{\n  "A": {\n    "x": 1\n  },\n  "PartiesOptions": {\n    "y": 2\n  },\n  "B": [ "k" ]\n}';
+  assert.equal(removeSettingsSection(middle, 'PartiesOptions'), '{\n  "A": {\n    "x": 1\n  },\n  "B": [ "k" ]\n}');
+  const last = '{\n  "A": {\n    "x": 1\n  },\n  "PartiesOptions": {\n    "y": 2\n  }\n}';
+  assert.equal(removeSettingsSection(last, 'PartiesOptions'), '{\n  "A": {\n    "x": 1\n  }\n}');
+  assert.equal(removeNpmPackage('{\n  "d": {\n    "a": "1",\n    "p": "2"\n  }\n}', 'p'), '{\n  "d": {\n    "a": "1"\n  }\n}');
+
+  const docs = '| `A:b` | x |\n| `PartiesOptions:AllowPersons` | y |\n| `PartiesOptionsOther` | z |';
+  assert.equal(removeDocRows(docs, 'PartiesOptions:'), '| `A:b` | x |\n| `PartiesOptionsOther` | z |');
+  assert.equal(removeLinesContaining('{\n  "a": 1,\n  "menuParties": "x",\n  "b": 2\n}', '"menuParties"'), '{\n  "a": 1,\n  "b": 2\n}');
+  // The last key: the comma before it goes too.
+  assert.equal(removeLinesContaining('{\n  "a": 1,\n  "menuParties": "x"\n}', '"menuParties"'), '{\n  "a": 1\n}');
+});
+
+test('removes a CSS comment marker', () => {
+  assert.equal(removeMarkedLines('@import "a"; /* module:parties */\n@import "b";', ['parties']), '@import "b";');
 });
 
 test('rejects an unknown choice', () => {

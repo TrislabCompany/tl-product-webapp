@@ -21,6 +21,7 @@ using Trislab.Modules.InvoiceDocuments.Si; // module:invoice-documents
 using Trislab.Modules.Identity.Contracts.v1.Tokens.TokenGeneration; // module:identity
 using Trislab.Modules.Identity.Features.v1.Tokens.TokenGeneration; // module:identity
 using Trislab.Modules.Notifications; // module:notifications
+using Trislab.Modules.Parties; // module:parties
 using Trislab.Modules.Translations; // module:translations
 using Trislab.Modules.Webhooks; // module:webhooks
 
@@ -54,6 +55,8 @@ builder.Services.AddMediator(o =>
         typeof(TranslationsModule), // module:translations
         typeof(Trislab.Modules.Webhooks.Contracts.v1.CreateWebhookSubscription.CreateWebhookSubscriptionCommand), // module:webhooks
         typeof(WebhooksModule), // module:webhooks
+        typeof(Trislab.Modules.Parties.Contracts.v1.Parties.CreatePartyCommand), // module:parties
+        typeof(PartiesModule), // module:parties
         typeof(Trislab.Modules.InvoiceDocuments.Contracts.v1.Documents.IssueDocumentCommand), // module:invoice-documents
         typeof(InvoiceDocumentsModule), // module:invoice-documents
         // add-module:mediator (the product's own modules: node scripts/add-module.mjs <Name>)
@@ -68,6 +71,7 @@ var moduleAssemblies = new Assembly[]
     typeof(NotificationsModule).Assembly, // module:notifications
     typeof(TranslationsModule).Assembly, // module:translations
     typeof(WebhooksModule).Assembly, // module:webhooks
+    typeof(PartiesModule).Assembly, // module:parties
     typeof(InvoiceDocumentsModule).Assembly, // module:invoice-documents
     // add-module:assemblies
 };

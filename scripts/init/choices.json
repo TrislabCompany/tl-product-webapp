@@ -22,10 +22,36 @@
     "webhooks": {
       "paths": []
     },
+    "parties": {
+      "npm": [
+        "@trislabcompany/module-parties"
+      ],
+      "settings": [
+        "PartiesOptions"
+      ],
+      "lines": [
+        [
+          "web/src/locales/en-US/admin.json",
+          "\"menuParties\""
+        ],
+        [
+          "web/src/locales/sl-SI/admin.json",
+          "\"menuParties\""
+        ]
+      ],
+      "paths": [
+        "src/Tests/Integration.Tests/PartiesTests.cs",
+        "web/src/features/parties/**"
+      ]
+    },
     "invoice-documents": {
+      "needs": [
+        "parties"
+      ],
       "paths": [
         "src/Migrator/InvoiceDocumentsDemoData.cs",
         "src/Tests/Integration.Tests/InvoiceDocumentsTests.cs",
+        "src/Tests/Integration.Tests/DemoDataSeedingTests.cs",
         "web/src/features/invoice-documents/**"
       ]
     }
@@ -43,6 +69,7 @@
         "web/src/locales/*/admin.json",
         "docs/staff-area.md",
         "web/src/features/invoice-documents/**",
+        "web/src/features/parties/**",
         "web/src/staffSections.ts",
         "web/src/staffPages.ts"
       ]

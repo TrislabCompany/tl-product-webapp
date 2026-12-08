@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Trislab.Framework.Shared.Multitenancy;
 using Trislab.Modules.Identity.Data;
 using Trislab.Modules.Identity.Domain;
+using Trislab.Modules.Parties.Data; // module:parties
 
 namespace Migrator;
 
@@ -33,6 +34,7 @@ internal sealed class TestDataSeeder(IServiceProvider services, ILogger<TestData
         await SeedDemoUserAsync(scope.ServiceProvider);
         await StaffRoleSeeder.SeedDemoStaffAsync(scope.ServiceProvider, logger); // feature:staff-area
         await SeedItemsAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), cancellationToken);
+        await PartiesDemoData.SeedAsync(scope.ServiceProvider.GetRequiredService<PartiesDbContext>(), cancellationToken); // module:parties
         await InvoiceDocumentsDemoData.SeedAsync(scope.ServiceProvider.GetRequiredService<Mediator.IMediator>(), logger, cancellationToken); // module:invoice-documents
     }
 

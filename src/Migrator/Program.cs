@@ -22,6 +22,7 @@ using Trislab.Modules.Identity; // module:identity
 using Trislab.Modules.InvoiceDocuments; // module:invoice-documents
 using Trislab.Modules.InvoiceDocuments.Si; // module:invoice-documents
 using Trislab.Modules.Notifications; // module:notifications
+using Trislab.Modules.Parties; // module:parties
 using Trislab.Modules.Translations; // module:translations
 using Trislab.Modules.Webhooks; // module:webhooks
 
@@ -84,6 +85,7 @@ var moduleAssemblies = new Assembly[]
     typeof(NotificationsModule).Assembly, // module:notifications
     typeof(TranslationsModule).Assembly, // module:translations
     typeof(WebhooksModule).Assembly, // module:webhooks
+    typeof(PartiesModule).Assembly, // module:parties
     typeof(InvoiceDocumentsModule).Assembly, // module:invoice-documents
     // add-module:assemblies
 };

@@ -15,7 +15,7 @@ Runs once, in the first pull request of a repository the platform created from t
 
 1. **Check the repository:** `template-manifest.yaml` exists (otherwise the product is already initialised: stop). The branch is clean.
 2. **Choose** with the team, from the product's `docs/brief.md` or its hand-off plan:
-   - the **modules**: `identity` is always kept; `auditing`, `files`, `notifications` and `webhooks` only when the brief needs what they do ([docs/modules.md](../../../docs/modules.md#1-the-modules));
+   - the **modules**: `identity` is always kept; `auditing`, `files`, `notifications`, `webhooks`, `parties` and `invoice-documents` only when the brief needs what they do (`invoice-documents` needs `parties`) ([docs/modules.md](../../../docs/modules.md#1-the-modules));
    - the **features**: the ones `node scripts/init-product.mjs` lists when it runs with no options. `staff-area` (the `/admin` area, [docs/staff-area.md](../../../docs/staff-area.md)) only when the product has a public part and staff pages; it needs Identity, which is always kept.
    - the **slug** (the product's id, such as `timesheets`) and its **port block** (from 2; the hand-off plan names it), for its local ports, database and compose project ([docs/local-ports.md](../../../docs/local-ports.md)).
 3. **Look first:** `node scripts/init-product.mjs --modules <list> --features <list> --slug <id> --port-block <n> --dry-run` prints what would be kept, edited and deleted.

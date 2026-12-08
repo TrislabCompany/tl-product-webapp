@@ -7,7 +7,7 @@
   <PropertyGroup>
     <!-- One version for every Trislab.* package: the framework's (tl-framework, docs/packages.md). Raise it only
          to a version that was published; Renovate opens the pull request. -->
-    <TrislabFrameworkVersion>0.20.0-pr.95.53</TrislabFrameworkVersion>
+    <TrislabFrameworkVersion>0.20.0</TrislabFrameworkVersion>
   </PropertyGroup>
   <ItemGroup Label="Trislab framework">
     <PackageVersion Include="Trislab.Framework.Web" Version="$(TrislabFrameworkVersion)" />
@@ -30,6 +30,8 @@
     <PackageVersion Include="Trislab.Modules.Translations.Contracts" Version="$(TrislabFrameworkVersion)" /> <!-- module:translations -->
     <PackageVersion Include="Trislab.Modules.Webhooks" Version="$(TrislabFrameworkVersion)" /> <!-- module:webhooks -->
     <PackageVersion Include="Trislab.Modules.Webhooks.Contracts" Version="$(TrislabFrameworkVersion)" /> <!-- module:webhooks -->
+    <PackageVersion Include="Trislab.Modules.Parties" Version="$(TrislabFrameworkVersion)" /> <!-- module:parties -->
+    <PackageVersion Include="Trislab.Modules.Parties.Contracts" Version="$(TrislabFrameworkVersion)" /> <!-- module:parties -->
     <PackageVersion Include="Trislab.Modules.InvoiceDocuments" Version="$(TrislabFrameworkVersion)" /> <!-- module:invoice-documents -->
     <PackageVersion Include="Trislab.Modules.InvoiceDocuments.Contracts" Version="$(TrislabFrameworkVersion)" /> <!-- module:invoice-documents -->
     <PackageVersion Include="Trislab.Modules.InvoiceDocuments.Si" Version="$(TrislabFrameworkVersion)" /> <!-- module:invoice-documents -->

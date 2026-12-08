@@ -116,8 +116,9 @@ packages.
   a commit or the PR.
 - A new file has an ownership in `template-manifest.yaml` (`node scripts/check-template-manifest.mjs`). A line or
   file only the starter has carries the `starter-only` marker.
-- Framework pins are a release, never a prerelease (no `-pr.` in `TrislabFrameworkVersion` or
-  `@trislabcompany/framework-ui`).
+- Framework pins are a release, preferably. A `-pr.` prerelease in `TrislabFrameworkVersion` or
+  `@trislabcompany/framework-ui` is accepted only when its framework pull request is already merged
+  (tl-product-ideas D-50, until the first product built on a starter is in production).
 - Docs travel with the change: a setting, endpoint, image or way of running is reflected in `README.md` and
   `docs/`. A changed convention changes its rule file.
 - In development mode the PR body lists every breaking change and what a product has to change.

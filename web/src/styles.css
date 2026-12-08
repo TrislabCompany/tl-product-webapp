@@ -10,6 +10,7 @@
 @import "@trislabcompany/framework-ui/fonts.css";
 @import "@trislabcompany/framework-ui/tailwind.css";
 @import "@trislabcompany/module-identity/tailwind.css";
+@import "@trislabcompany/module-parties/tailwind.css"; /* module:parties */
 @import "./theme.css";
 
 :root {
