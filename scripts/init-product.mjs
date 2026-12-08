@@ -240,9 +240,11 @@ function main() {
       if (!args.dryRun) writeFileSync(file, after);
     }
   };
+  let npmRemoved = false;
   for (const name of p.removedModules) {
     const m = registry.modules[name];
     for (const pkg of m.npm ?? []) {
+      npmRemoved = true;
       leftovers('web/package.json', (t) => removeNpmPackage(t, pkg));
       leftovers('web/pnpm-lock.yaml', (t) => removeLockPackage(t, pkg));
     }
@@ -302,6 +304,14 @@ function main() {
       `kept features ${[...p.keptFeatures].join(', ') || 'none'}; removed ${removedTags.length} choice(s), ` +
       `edited ${edited.length} file(s), deleted ${deleted.size} file(s).`,
   );
+  // A removed module's package leaves its own dependencies behind in the lock file: pnpm prunes them.
+  if (npmRemoved && !args.dryRun) {
+    try {
+      execFileSync('pnpm', ['--dir', 'web', 'install', '--no-frozen-lockfile', '--lockfile-only'], { stdio: 'inherit', shell: process.platform === 'win32' });
+    } catch {
+      console.error('init-product: pnpm could not prune web/pnpm-lock.yaml (is PACKAGES_TOKEN set?). Run `pnpm --dir web install --no-frozen-lockfile` and commit the lock file.');
+    }
+  }
   if (!args.dryRun) {
     console.log('Next: run `dotnet build src/App.slnx`, `node scripts/api-contract.mjs` (the OpenAPI document and the front end\'s types, without the removed modules) and `pnpm --dir web test`, then update README.md and docs/.');
   }

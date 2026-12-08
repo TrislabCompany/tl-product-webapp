@@ -51,6 +51,7 @@
       "paths": [
         "src/Migrator/InvoiceDocumentsDemoData.cs",
         "src/Tests/Integration.Tests/InvoiceDocumentsTests.cs",
+        "src/Tests/Integration.Tests/DemoDataSeedingTests.cs",
         "web/src/features/invoice-documents/**"
       ]
     }

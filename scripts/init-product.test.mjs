@@ -70,8 +70,8 @@ test('keeps Parties with InvoiceDocuments: the real registry says one needs the 
 });
 
 test('removes what a module leaves outside the markers: package, lock entry, settings, docs rows, texts', () => {
-  const pkg = JSON.stringify({ dependencies: { a: '1', '@trislabcompany/module-parties': '0.20.0' } });
-  assert.deepEqual(JSON.parse(removeNpmPackage(pkg, '@trislabcompany/module-parties')).dependencies, { a: '1' });
+  const pkg = '{\n  "dependencies": {\n    "a": "1",\n    "@trislabcompany/module-parties": "0.20.0"\n  }\n}';
+  assert.equal(removeNpmPackage(pkg, '@trislabcompany/module-parties'), '{\n  "dependencies": {\n    "a": "1"\n  }\n}');
 
   const lock = [
     'importers:',
@@ -108,12 +108,18 @@ test('removes what a module leaves outside the markers: package, lock entry, set
   assert.ok(!cut.includes('module-parties'));
   assert.ok(cut.includes('module-identity@0.20.0') && cut.includes('      react:\n') && cut.includes('  react@1:'));
 
-  const settings = removeSettingsSection('{"A":{"x":1},"PartiesOptions":{"y":2}}', 'PartiesOptions');
-  assert.deepEqual(JSON.parse(settings), { A: { x: 1 } });
+  // A section is cut as text: the rest keeps its formatting, and a section that was last leaves no trailing comma.
+  const middle = '{\n  "A": {\n    "x": 1\n  },\n  "PartiesOptions": {\n    "y": 2\n  },\n  "B": [ "k" ]\n}';
+  assert.equal(removeSettingsSection(middle, 'PartiesOptions'), '{\n  "A": {\n    "x": 1\n  },\n  "B": [ "k" ]\n}');
+  const last = '{\n  "A": {\n    "x": 1\n  },\n  "PartiesOptions": {\n    "y": 2\n  }\n}';
+  assert.equal(removeSettingsSection(last, 'PartiesOptions'), '{\n  "A": {\n    "x": 1\n  }\n}');
+  assert.equal(removeNpmPackage('{\n  "d": {\n    "a": "1",\n    "p": "2"\n  }\n}', 'p'), '{\n  "d": {\n    "a": "1"\n  }\n}');
 
   const docs = '| `A:b` | x |\n| `PartiesOptions:AllowPersons` | y |\n| `PartiesOptionsOther` | z |';
   assert.equal(removeDocRows(docs, 'PartiesOptions:'), '| `A:b` | x |\n| `PartiesOptionsOther` | z |');
   assert.equal(removeLinesContaining('{\n  "a": 1,\n  "menuParties": "x",\n  "b": 2\n}', '"menuParties"'), '{\n  "a": 1,\n  "b": 2\n}');
+  // The last key: the comma before it goes too.
+  assert.equal(removeLinesContaining('{\n  "a": 1,\n  "menuParties": "x"\n}', '"menuParties"'), '{\n  "a": 1\n}');
 });
 
 test('removes a CSS comment marker', () => {

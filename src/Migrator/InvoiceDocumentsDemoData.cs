@@ -5,6 +5,7 @@ using Trislab.Modules.InvoiceDocuments.Contracts.v1.Customers;
 using Trislab.Modules.InvoiceDocuments.Contracts.v1.Documents;
 using Trislab.Modules.InvoiceDocuments.Contracts.v1.Items;
 using Trislab.Modules.InvoiceDocuments.Contracts.v1.Settings;
+using Trislab.Modules.Parties.Contracts;
 using Trislab.Modules.Parties.Contracts.v1.Parties;
 
 namespace Migrator;
@@ -38,8 +39,8 @@ internal static class InvoiceDocumentsDemoData
             DefaultCurrency: "EUR",
             DefaultPaymentTermDays: 15), cancellationToken);
 
-        var company = await CustomerOfAsync(mediator, "Example Builders Ltd", "Pays within 15 days", "SI10000011", cancellationToken);
-        var household = await CustomerOfAsync(mediator, "Marko Sample", null, null, cancellationToken);
+        var company = await CustomerOfAsync(mediator, PartyKind.Organization, "Example Builders Ltd", "office@example-builders.test", "SI10000011", "Pays within 15 days", cancellationToken);
+        var household = await CustomerOfAsync(mediator, PartyKind.Person, "Marko Sample", "marko@sample.test", null, null, cancellationToken);
 
         var consulting = await mediator.Send(new CreateItemCommand("Consulting", "One hour of consulting", "h", 60m, "S"), cancellationToken);
         var hosting = await mediator.Send(new CreateItemCommand("Website hosting", "Hosting for one month", "month", 25m, "S"), cancellationToken);
@@ -63,14 +64,26 @@ internal static class InvoiceDocumentsDemoData
         logger.LogInformation("Created the demo invoice documents");
     }
 
-    /// <summary>Gives the demo party of that name a customer profile (and a tax number that passes the checksum, when given) and returns its <c>PartyId</c>, which is the customer's id.</summary>
-    private static async Task<Guid> CustomerOfAsync(IMediator mediator, string partyName, string? note, string? taxNumber, CancellationToken cancellationToken)
+    /// <summary>
+    /// Gives the demo party of that name a customer profile and returns its <c>PartyId</c>, which is the customer's id.
+    /// The party is the one the Parties demo data made; when the tenant already had other parties that data was
+    /// skipped, so the party is created here (made-up data) instead. A tax number that passes the Slovenian checksum
+    /// is set, since the rule pack checks a customer's.
+    /// </summary>
+    private static async Task<Guid> CustomerOfAsync(
+        IMediator mediator, PartyKind kind, string partyName, string email, string? taxNumber, string? note, CancellationToken cancellationToken)
     {
         var parties = await mediator.Send(new GetPartiesQuery(Search: partyName, PageSize: 5), cancellationToken);
-        var party = parties.Items.First(p => p.Name == partyName);
-        if (taxNumber is not null)
+        var party = parties.Items.FirstOrDefault(p => p.Name == partyName);
+        if (party is null)
         {
-            // The Slovenian rule pack checks a customer's tax number; the demo party's is made up and fails the checksum.
+            var created = await mediator.Send(new CreatePartyCommand(
+                kind, partyName, email, null, taxNumber, "Sample road 10", "2000", "Maribor", "SI", "sl-SI", null), cancellationToken);
+            return await mediator.Send(new CreateCustomerCommand(created, note), cancellationToken);
+        }
+
+        if (taxNumber is not null && party.TaxNumber != taxNumber)
+        {
             await mediator.Send(new UpdatePartyCommand(
                 party.Id, party.Name, party.Email, party.Phone, taxNumber, party.AddressLine, party.PostalCode, party.City,
                 party.CountryCode, party.Language, party.OrganizationId), cancellationToken);

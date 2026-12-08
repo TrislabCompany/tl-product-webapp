@@ -31,6 +31,19 @@ public class PartiesTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task The_staff_role_may_not_delete_a_party()
+    {
+        var admin = await SignedInAsync(ApiFactory.AdminEmail, ApiFactory.AdminPassword);
+        var page = await admin.GetFromJsonAsync<JsonElement>($"{Parties}?pageSize=1", Ct);
+        var id = page.GetProperty("items")[0].GetProperty("id").GetGuid();
+        var staff = await SignedInAsync("staff@trislab.com", "123qweASD1qasw2#ED");
+
+        var response = await staff.DeleteAsync(new Uri($"{Parties}/{id}", UriKind.Relative), Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
     public async Task A_user_without_the_permissions_gets_403_and_no_one_signed_out_gets_in()
     {
         var user = await SignedInAsync("user@trislab.com", "123qweASD1qasw2#ED");

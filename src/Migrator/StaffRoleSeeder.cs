@@ -34,7 +34,6 @@ internal static class StaffRoleSeeder
         PartiesPermissions.Parties.View, // module:parties
         PartiesPermissions.Parties.Create, // module:parties
         PartiesPermissions.Parties.Update, // module:parties
-        PartiesPermissions.Parties.Delete, // module:parties
         PartiesPermissions.Parties.Contact, // module:parties
         InvoiceDocumentsPermissions.Documents.View, // module:invoice-documents
         InvoiceDocumentsPermissions.Documents.Create, // module:invoice-documents
