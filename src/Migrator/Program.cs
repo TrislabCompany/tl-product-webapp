@@ -85,6 +85,7 @@ var moduleAssemblies = new Assembly[]
     typeof(TranslationsModule).Assembly, // module:translations
     typeof(WebhooksModule).Assembly, // module:webhooks
     typeof(InvoiceDocumentsModule).Assembly, // module:invoice-documents
+    // add-module:assemblies
 };
 
 StaffPermissions.Register(); // feature:staff-area

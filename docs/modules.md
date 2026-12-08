@@ -40,7 +40,20 @@ A module that supports single-tenant mode, and that the product removed or the f
 3. End each line you add with `module:<name>`, so that a later `update-from-template` and `init-product` know it.
 4. Add the module to `scripts/init/choices.json` in the starter, and run the integration tests: they start the API after the real migrator.
 
-A module the framework does not have yet is built in `tl-framework`, never here.
+A module the framework does not have yet is built in `tl-framework`, never here. The product's own modules are added by the `add-module` skill, below.
+
+### The product's own modules
+
+A distinct domain of the product, with its own data, that other parts use through a public interface, is a product module ([D-45](https://github.com/TrislabCompany/tl-product-ideas), `docs/v1/database-migrations.md`). The [`add-module` skill](../.agents/skills/add-module/SKILL.md) adds one with `node scripts/add-module.mjs <Name>`:
+
+- **Two projects** under `src/Modules/<Name>/`: `Modules.<Name>` (assembly `Trislab.Modules.<Name>`, the code, internal to the module) and `Modules.<Name>.Contracts` (the only thing another module may reference: commands, queries, DTOs, events, permissions).
+- **Its own schema**, the `const string Schema` of its `DbContext`, and its own migrations in `Migrations/` of the module, applied by the migrator through the module's `IDbInitializer`. No module reads or writes another's tables; the framework's data is read by id only.
+- **Load order 1000 and up** (`[assembly: TrislabModule(typeof(<Name>Module), 1000)]`), so a product's module loads after every framework module.
+- **Registered** by the lines the script inserts before the `add-module:` markers: the project reference in `src/Api/Api.csproj` and in the architecture tests, the Contracts marker and the module type in the mediator's assemblies and the module's assembly in `src/Api/Program.cs`, and its assembly in `src/Migrator/Program.cs`. The mediator's source generator reads its assembly list at compile time, so the two types cannot be derived from one line. The `api` and `migrator` Dockerfiles copy `src/Modules/` (kept with `src/Modules/.gitkeep`) before the restore, so a module restores in the images; the sample-module check builds both images where Docker runs.
+- **Checked** by `src/Tests/Architecture.Tests`: `ModuleBoundaryTests` runs the framework's `ModuleBoundaryChecks` (`Trislab.Framework.Testing`) on every module the app carries: a module uses another only through its Contracts, every module with a `DbContext` declares its schema, no two modules own one, and none queries another's. The test project references the package (never a host) and every module's runtime project. A product with another assembly prefix than `Trislab.Modules.` passes it to `DiscoverModules` and `AssertModulesUseOnlyContracts`. A module's own `<Name>ModuleTests` check its order, schema and permissions, and the integration tests its endpoint.
+- **Proved in CI** by `node scripts/sample-module-check.mjs`: it copies the sources, adds a sample module with the script, builds, and runs the architecture tests and, where Docker runs, the sample's integration tests. `affected-tests.mjs` runs it as the part `sample-module` when `src/`, `.config/` or the scripts change.
+
+`init-product` never touches `src/Modules/`: the product's modules are its own.
 
 ## 4. The staff area
 

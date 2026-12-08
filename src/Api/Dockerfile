@@ -12,6 +12,9 @@ WORKDIR /repo
 COPY global.json nuget.config ./
 COPY src/Directory.Build.props src/Directory.Packages.props src/
 COPY src/Api/Api.csproj src/Api/
+# The product's own modules (src/Modules, added by scripts/add-module.mjs): the Api references them, so they are
+# restored with it. The folder always exists (src/Modules/.gitkeep), also with no module.
+COPY src/Modules/ src/Modules/
 # The NuGet download cache is a BuildKit cache mount: it outlives the layers, so a changed project file
 # downloads only the packages that changed. The packages themselves stay in the layer.
 RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN --mount=type=cache,id=nuget-http,target=/nuget-http \

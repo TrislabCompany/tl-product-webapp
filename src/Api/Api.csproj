@@ -43,6 +43,11 @@
     <PackageReference Include="Trislab.Modules.InvoiceDocuments.Si" /> <!-- module:invoice-documents -->
   </ItemGroup>
 
+  <!-- The product's own modules, src/Modules/<Name>: added by `node scripts/add-module.mjs <Name>` (docs/modules.md). -->
+  <ItemGroup Label="product modules">
+    <!-- add-module:references -->
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Api.Tests" />
     <InternalsVisibleTo Include="Integration.Tests" />
