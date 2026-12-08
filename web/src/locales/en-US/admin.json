@@ -56,6 +56,7 @@
   "menuGroups": "Groups",
   "menuSessions": "Sessions",
   "menuAudits": "Audit log",
+  "menuParties": "Clients and contacts",
   "menuSignInPolicy": "Sign-in policy",
   "menuSecurity": "My account's security",
   "pageForbidden": "You may not open this page. An administrator can give you the permission.",

@@ -5,15 +5,16 @@ using Trislab.Modules.InvoiceDocuments.Contracts.v1.Customers;
 using Trislab.Modules.InvoiceDocuments.Contracts.v1.Documents;
 using Trislab.Modules.InvoiceDocuments.Contracts.v1.Items;
 using Trislab.Modules.InvoiceDocuments.Contracts.v1.Settings;
+using Trislab.Modules.Parties.Contracts.v1.Parties;
 
 namespace Migrator;
 
 /// <summary>
 /// The demo data of the InvoiceDocuments module, made through the module's own commands, the way a user makes it:
-/// a made-up Slovenian issuer (the Slovenian rule pack is registered), two customers, three items, and one document
+/// a made-up Slovenian issuer (the Slovenian rule pack is registered), two customers (parties of the Parties demo data, with a customer profile), three items, and one document
 /// of each kind and state: a pro forma, a paid invoice, an open invoice, a credit note to the paid one, and a draft.
 /// Every name, number and account is invented; the tax number only passes the checksum. It runs once: an issuer
-/// profile means the data is there. Delete this file with the module (init-product does).
+/// profile means the data is there. The parties come first (PartiesDemoData), because a customer is a profile on a party. Delete this file with the module (init-product does).
 /// </summary>
 internal static class InvoiceDocumentsDemoData
 {
@@ -37,10 +38,8 @@ internal static class InvoiceDocumentsDemoData
             DefaultCurrency: "EUR",
             DefaultPaymentTermDays: 15), cancellationToken);
 
-        var company = await mediator.Send(new CreateCustomerCommand(
-            "Example Company d.o.o.", "accounts@example.com", "Sample road 10", "2000", "Maribor", "SI", null, null), cancellationToken);
-        var household = await mediator.Send(new CreateCustomerCommand(
-            "Example Household", "household@example.com", "Test lane 5", "6000", "Koper", "SI", null, null), cancellationToken);
+        var company = await CustomerOfAsync(mediator, "Example Builders Ltd", "Pays within 15 days", "SI10000011", cancellationToken);
+        var household = await CustomerOfAsync(mediator, "Marko Sample", null, null, cancellationToken);
 
         var consulting = await mediator.Send(new CreateItemCommand("Consulting", "One hour of consulting", "h", 60m, "S"), cancellationToken);
         var hosting = await mediator.Send(new CreateItemCommand("Website hosting", "Hosting for one month", "month", 25m, "S"), cancellationToken);
@@ -62,6 +61,22 @@ internal static class InvoiceDocumentsDemoData
         await DraftAsync(mediator, DocumentType.Invoice, household, null, cancellationToken, (consulting, 2m));
 
         logger.LogInformation("Created the demo invoice documents");
+    }
+
+    /// <summary>Gives the demo party of that name a customer profile (and a tax number that passes the checksum, when given) and returns its <c>PartyId</c>, which is the customer's id.</summary>
+    private static async Task<Guid> CustomerOfAsync(IMediator mediator, string partyName, string? note, string? taxNumber, CancellationToken cancellationToken)
+    {
+        var parties = await mediator.Send(new GetPartiesQuery(Search: partyName, PageSize: 5), cancellationToken);
+        var party = parties.Items.First(p => p.Name == partyName);
+        if (taxNumber is not null)
+        {
+            // The Slovenian rule pack checks a customer's tax number; the demo party's is made up and fails the checksum.
+            await mediator.Send(new UpdatePartyCommand(
+                party.Id, party.Name, party.Email, party.Phone, taxNumber, party.AddressLine, party.PostalCode, party.City,
+                party.CountryCode, party.Language, party.OrganizationId), cancellationToken);
+        }
+
+        return await mediator.Send(new CreateCustomerCommand(party.Id, note), cancellationToken);
     }
 
     private static ValueTask<Guid> DraftAsync(

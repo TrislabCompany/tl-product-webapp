@@ -1,5 +1,6 @@
 import { createFrameworkI18n, namespacesFromGlob, type Catalog } from "@trislabcompany/framework-ui";
 import { identityTranslations } from "@trislabcompany/module-identity"; // feature:staff-area
+import { partiesTranslations } from "@trislabcompany/module-parties"; // module:parties
 import common from "./locales/en-US/common.json";
 import items from "./locales/en-US/items.json";
 
@@ -22,6 +23,8 @@ const lazyCatalogs = {
   admin: () => import("./locales/en-US/admin.json"), // feature:staff-area
   // The staff area's user management: its namespaces (identity*), loaded with its pages. // feature:staff-area
   ...identityTranslations["en-US"], // feature:staff-area
+  // The Parties pages (staff area): the namespace `parties`. // module:parties
+  ...partiesTranslations["en-US"], // module:parties
 } satisfies Record<string, () => Promise<{ default: Catalog }>>;
 
 export type LazyNamespace = keyof typeof lazyCatalogs;
@@ -46,6 +49,7 @@ export const frameworkI18n = createFrameworkI18n<LazyNamespace>({
     "sl-SI": {
       ...namespacesFromGlob(import.meta.glob("./locales/sl-SI/*.json")),
       ...identityTranslations["sl-SI"], // feature:staff-area
+      ...partiesTranslations["sl-SI"], // module:parties
     },
   },
   // The texts the administrator changed without a release (the framework's Translations module), over each

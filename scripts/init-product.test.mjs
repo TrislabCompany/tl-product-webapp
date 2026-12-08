@@ -60,6 +60,14 @@ test('always keeps the required modules', () => {
   assert.deepEqual(p.errors, []);
 });
 
+test('keeps Parties with InvoiceDocuments: the real registry says one needs the other', () => {
+  const real = JSON.parse(readFileSync(new URL('./init/choices.json', import.meta.url), 'utf8'));
+  assert.deepEqual(real.modules['invoice-documents'].needs, ['parties']);
+  assert.deepEqual(plan(real, { modules: ['invoice-documents', 'parties'], features: [] }).errors, []);
+  assert.deepEqual(plan(real, { modules: ['parties'], features: [] }).errors, []);
+  assert.deepEqual(plan(real, { modules: ['invoice-documents'], features: [] }).errors, ['module invoice-documents needs parties']);
+});
+
 test('rejects an unknown choice', () => {
   const p = plan(registry, { modules: ['mailing'], features: ['blog'] });
   assert.equal(p.errors.length, 2);

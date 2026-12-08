@@ -22,7 +22,16 @@
     "webhooks": {
       "paths": []
     },
+    "parties": {
+      "paths": [
+        "src/Tests/Integration.Tests/PartiesTests.cs",
+        "web/src/features/parties/**"
+      ]
+    },
     "invoice-documents": {
+      "needs": [
+        "parties"
+      ],
       "paths": [
         "src/Migrator/InvoiceDocumentsDemoData.cs",
         "src/Tests/Integration.Tests/InvoiceDocumentsTests.cs",
@@ -43,6 +52,7 @@
         "web/src/locales/*/admin.json",
         "docs/staff-area.md",
         "web/src/features/invoice-documents/**",
+        "web/src/features/parties/**",
         "web/src/staffSections.ts",
         "web/src/staffPages.ts"
       ]

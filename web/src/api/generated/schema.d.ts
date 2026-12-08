@@ -1829,6 +1829,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/parties/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What this product has switched on for its parties */
+        get: operations["GetPartiesSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Parties that already have this e-mail or tax number */
+        get: operations["FindPartyDuplicates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search and list parties */
+        get: operations["GetParties"];
+        put?: never;
+        /** Create a party (409 with the existing ids when the e-mail or tax number exists, unless allowDuplicate) */
+        post: operations["CreateParty"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/{partyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a party */
+        get: operations["GetParty"];
+        /** Update a party */
+        put: operations["UpdateParty"];
+        post?: never;
+        /** Delete a party and tell the modules that hold a profile for it */
+        delete: operations["DeleteParty"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/{partyId}/marketing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set source, legal basis and marketing status */
+        put: operations["SetPartyMarketing"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/{partyId}/do-not-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set or clear do-not-contact */
+        put: operations["SetPartyDoNotContact"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/{partyId}/user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Link a party to a user account, or unlink it */
+        put: operations["SetPartyUser"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invoice-documents/settings/issuer": {
         parameters: {
             query?: never;
@@ -1865,7 +1987,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/invoice-documents/customers/{customerId}": {
+    "/api/v1/invoice-documents/customers/{partyId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1875,6 +1997,22 @@ export interface paths {
         get?: never;
         /** Update a customer */
         put: operations["UpdateInvoiceCustomer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invoice-documents/customers/{customerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         post?: never;
         /** Delete a customer */
         delete: operations["DeleteInvoiceCustomer"];
@@ -2544,13 +2682,8 @@ export interface components {
             expiresInDays: number;
         };
         CreateCustomerCommand: {
-            name: string;
-            email: null | string;
-            addressLine: string;
-            postalCode: string;
-            city: string;
-            countryCode: string;
-            taxNumber: null | string;
+            /** Format: uuid */
+            partyId: string;
             note: null | string;
         };
         CreateDocumentDraftCommand: {
@@ -2578,6 +2711,22 @@ export interface components {
             /** Format: double */
             unitPrice: number;
             taxCode: string;
+        };
+        CreatePartyCommand: {
+            kind: components["schemas"]["PartyKind"];
+            name: string;
+            email: null | string;
+            phone: null | string;
+            taxNumber: null | string;
+            addressLine: null | string;
+            postalCode: null | string;
+            city: null | string;
+            countryCode: null | string;
+            language: null | string;
+            /** Format: uuid */
+            organizationId: null | string;
+            /** @default false */
+            allowDuplicate: boolean;
         };
         CreateServiceAccountCommand: {
             name: string;
@@ -2940,6 +3089,8 @@ export interface components {
             provider: string;
             idToken: string;
         };
+        /** @enum {unknown} */
+        MarketingStatus: "Unknown" | "OptedIn" | "OptedOut";
         MeDto: {
             id: string;
             tenantId: string;
@@ -3049,6 +3200,19 @@ export interface components {
             hasNext: boolean;
             hasPrevious: boolean;
         };
+        PagedResponseOfPartyDto: {
+            items: components["schemas"]["PartyDto"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages: number;
+            hasNext: boolean;
+            hasPrevious: boolean;
+        };
         PagedResponseOfRoleDto: {
             items: components["schemas"]["RoleDto"][];
             /** Format: int32 */
@@ -3114,6 +3278,45 @@ export interface components {
             hasNext: boolean;
             hasPrevious: boolean;
         };
+        PartiesSettingsDto: {
+            marketingFieldsEnabled: boolean;
+            allowPersons: boolean;
+            allowOrganizations: boolean;
+        };
+        PartyDto: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PartyKind"];
+            name: string;
+            email: null | string;
+            phone: null | string;
+            taxNumber: null | string;
+            addressLine: null | string;
+            postalCode: null | string;
+            city: null | string;
+            countryCode: null | string;
+            language: null | string;
+            /** Format: uuid */
+            organizationId: null | string;
+            organizationName: null | string;
+            source: null | string;
+            legalBasisNote: null | string;
+            marketingStatus: components["schemas"]["MarketingStatus"];
+            /** Format: date-time */
+            marketingStatusSetOnUtc: null | string;
+            marketingStatusSetBy: null | string;
+            doNotContact: boolean;
+            /** Format: date-time */
+            doNotContactOnUtc: null | string;
+            doNotContactReason: null | string;
+            userId: null | string;
+            /** Format: date-time */
+            createdAtUtc: string;
+            /** Format: date-time */
+            updatedAtUtc: null | string;
+        };
+        /** @enum {unknown} */
+        PartyKind: "Person" | "Organization";
         PermissionCatalogEntryDto: {
             name: string;
             description: string;
@@ -3234,6 +3437,24 @@ export interface components {
             roles: string[];
             keys: components["schemas"]["ApiKeyDto"][];
         };
+        SetPartyDoNotContactCommand: {
+            /** Format: uuid */
+            partyId: string;
+            doNotContact: boolean;
+            reason: null | string;
+        };
+        SetPartyMarketingCommand: {
+            /** Format: uuid */
+            partyId: string;
+            source: null | string;
+            legalBasisNote: null | string;
+            marketingStatus: components["schemas"]["MarketingStatus"];
+        };
+        SetPartyUserCommand: {
+            /** Format: uuid */
+            partyId: string;
+            userId: null | string;
+        };
         SetProfileImageCommand: {
             imageUrl: null | string;
         };
@@ -3322,14 +3543,7 @@ export interface components {
         };
         UpdateCustomerCommand: {
             /** Format: uuid */
-            customerId: string;
-            name: string;
-            email: null | string;
-            addressLine: string;
-            postalCode: string;
-            city: string;
-            countryCode: string;
-            taxNumber: null | string;
+            partyId: string;
             note: null | string;
         };
         UpdateDocumentDraftCommand: {
@@ -3370,6 +3584,23 @@ export interface components {
             /** Format: double */
             unitPrice: number;
             taxCode: string;
+        };
+        UpdatePartyCommand: {
+            /** Format: uuid */
+            partyId: string;
+            name: string;
+            email: null | string;
+            phone: null | string;
+            taxNumber: null | string;
+            addressLine: null | string;
+            postalCode: null | string;
+            city: null | string;
+            countryCode: null | string;
+            language: null | string;
+            /** Format: uuid */
+            organizationId: null | string;
+            /** @default false */
+            allowDuplicate: boolean;
         };
         UpdatePermissionsCommand: {
             roleId: string;
@@ -7451,6 +7682,248 @@ export interface operations {
             };
         };
     };
+    GetPartiesSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartiesSettingsDto"];
+                };
+            };
+        };
+    };
+    FindPartyDuplicates: {
+        parameters: {
+            query?: {
+                email?: string;
+                taxNumber?: string;
+                excludePartyId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartyDto"][];
+                };
+            };
+        };
+    };
+    GetParties: {
+        parameters: {
+            query?: {
+                search?: string;
+                kind?: components["schemas"]["PartyKind"];
+                organizationId?: string;
+                pageNumber?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResponseOfPartyDto"];
+                };
+            };
+        };
+    };
+    CreateParty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePartyCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    GetParty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartyDto"];
+                };
+            };
+        };
+    };
+    UpdateParty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePartyCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    DeleteParty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    SetPartyMarketing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPartyMarketingCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    SetPartyDoNotContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPartyDoNotContactCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    SetPartyUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPartyUserCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
     GetInvoiceIssuerProfile: {
         parameters: {
             query?: never;
@@ -7548,7 +8021,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                customerId: string;
+                partyId: string;
             };
             cookie?: never;
         };

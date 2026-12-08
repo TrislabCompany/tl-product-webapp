@@ -79,6 +79,7 @@ public class StaffAreaTests(ApiFactory factory)
     // section's reads answer the staff user. A section adds its paths on its module's line.
     [Theory]
     [InlineData("/api/admin/summary")]
+    [InlineData("/api/v1/parties?pageSize=50")] // module:parties
     [InlineData("/api/v1/invoice-documents/documents?pageSize=50")] // module:invoice-documents
     [InlineData("/api/v1/invoice-documents/customers?pageSize=100")] // module:invoice-documents
     [InlineData("/api/v1/invoice-documents/items?pageSize=100")] // module:invoice-documents

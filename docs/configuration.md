@@ -211,6 +211,9 @@ Generated from `src/Api/config-manifest.json`; never edit it by hand. Change the
 | `Seed:TestData` | `SEED_TEST_DATA` | bool | `false` | stamp | local, dev, test, prod | Seed test data; only in a sandbox or demo with no real data. |
 | `StaffArea:Enabled` | `StaffArea__Enabled` | bool | `false` | product | local, dev, test, prod | Map the staff area under /api/admin. |
 | `Storage:Provider` | `Storage__Provider` | string | `local` | product | local, dev, test, prod | Where files are stored: local on disk. |
+| `PartiesOptions:MarketingFieldsEnabled` | `PartiesOptions__MarketingFieldsEnabled` | bool | `false` | product | local, dev, test, prod | Shows and accepts a party's source, legal-basis note and marketing status; the marketing endpoint answers 422 while off. |
+| `PartiesOptions:AllowPersons` | `PartiesOptions__AllowPersons` | bool | `true` | product | local, dev, test, prod | Natural persons can be created as parties. |
+| `PartiesOptions:AllowOrganizations` | `PartiesOptions__AllowOrganizations` | bool | `true` | product | local, dev, test, prod | Legal persons can be created as parties; at least one of the two must be true. |
 | `AllowedHosts` | `AllowedHosts` | string | `*` | product | local, dev, test, prod | ASP.NET Core host filtering. |
 | `CorsOptions:AllowAll` | `CorsOptions__AllowAll` | bool | `false` | product | local, dev, test, prod | Allow every origin; never in a deployed environment. |
 | `CorsOptions:AllowedOrigins` | `CorsOptions__AllowedOrigins` | string[] | - | product | local, dev, test, prod | Origins allowed to call the API from a browser; the web app calls it through its BFF, so none. |

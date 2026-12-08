@@ -9,6 +9,7 @@ using Trislab.Framework.Shared.Multitenancy;
 using Trislab.Modules.Identity.Data;
 using Trislab.Modules.Identity.Domain;
 using Trislab.Modules.InvoiceDocuments.Contracts.Authorization; // module:invoice-documents
+using Trislab.Modules.Parties.Contracts.Authorization; // module:parties
 
 namespace Migrator;
 
@@ -30,6 +31,10 @@ internal static class StaffRoleSeeder
     [
         StaffPermissions.Access,
         ItemPermissions.Manage,
+        PartiesPermissions.Parties.View, // module:parties
+        PartiesPermissions.Parties.Create, // module:parties
+        PartiesPermissions.Parties.Update, // module:parties
+        PartiesPermissions.Parties.Delete, // module:parties
         InvoiceDocumentsPermissions.Documents.View, // module:invoice-documents
         InvoiceDocumentsPermissions.Documents.Create, // module:invoice-documents
         InvoiceDocumentsPermissions.Documents.Issue, // module:invoice-documents

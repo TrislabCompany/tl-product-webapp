@@ -54,6 +54,20 @@ public class InvoiceDocumentsTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task The_demo_customers_of_the_invoices_are_profiles_on_demo_parties()
+    {
+        var client = await SignedInAsync(ApiFactory.AdminEmail, ApiFactory.AdminPassword);
+        var parties = await client.GetFromJsonAsync<JsonElement>($"/api/v1/parties?pageSize=50", Ct);
+        var partyIds = parties.GetProperty("items").EnumerateArray().Select(p => p.GetProperty("id").GetGuid()).ToHashSet();
+
+        var customers = await client.GetFromJsonAsync<JsonElement>("/api/v1/invoice-documents/customers?pageSize=50", Ct);
+        var customerIds = customers.GetProperty("items").EnumerateArray().Select(c => c.GetProperty("id").GetGuid()).ToList();
+
+        Assert.NotEmpty(customerIds);
+        Assert.All(customerIds, id => Assert.Contains(id, partyIds));
+    }
+
+    [Fact]
     public async Task A_user_without_the_permissions_gets_403_and_no_one_signed_out_gets_in()
     {
         var user = await SignedInAsync("user@trislab.com", "123qweASD1qasw2#ED");
