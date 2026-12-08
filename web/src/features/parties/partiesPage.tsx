@@ -9,6 +9,8 @@ export const PARTIES_PATH = "/admin/parties";
 /**
  * One page of the Parties module as a lazy component: its code and its texts load together, when it first opens.
  * The module needs its provider above each page, with the app's client and the path it is mounted at.
+ * Wrapping each page is enough: the module keeps one query cache of its own for every provider, so the list
+ * and a party's page share it when the user moves from one to the other.
  */
 export const partiesPage = (route: PartiesRoute) =>
   lazy(() =>
