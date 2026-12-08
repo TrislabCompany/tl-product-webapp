@@ -18,12 +18,15 @@ const work = mkdtempSync(join(tmpdir(), 'sample-module-'));
 const sh = (cwd, command, args) => execFileSync(command, args, { cwd, stdio: 'inherit' });
 
 // Tracked and not-yet-committed files, never the ignored ones (bin, obj).
-const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'src', '.config', 'nuget.config', 'global.json', '.editorconfig'], { cwd: repo, encoding: 'utf8' })
+const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'src', '.config', 'nuget.config', 'global.json', '.editorconfig', '.dockerignore'], { cwd: repo, encoding: 'utf8' })
   .split('\0').filter(Boolean).filter((f) => existsSync(join(repo, f)));
 for (const file of listed) {
   mkdirSync(dirname(join(work, file)), { recursive: true });
   copyFileSync(join(repo, file), join(work, file));
 }
+
+// Without .dockerignore the images' context would hold the obj folders of the build above and skip their own restore.
+if (!existsSync(join(work, '.dockerignore'))) throw new Error('.dockerignore is missing from the work copy');
 
 function dockerRuns() {
   try {

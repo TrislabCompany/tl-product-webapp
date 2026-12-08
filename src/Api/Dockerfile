@@ -19,7 +19,6 @@ COPY src/Modules/ src/Modules/
 # downloads only the packages that changed. The packages themselves stay in the layer.
 RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN --mount=type=cache,id=nuget-http,target=/nuget-http \
 NUGET_HTTP_CACHE_PATH=/nuget-http dotnet restore src/Api/Api.csproj
-RUN ls /root/.nuget/packages/asp.versioning.abstractions; grep -rl 'Asp.Versioning.Abstractions' src/*/*/obj src/*/obj 2>/dev/null | head; grep -h '"Asp.Versioning.Abstractions' -r src --include=project.assets.json | sort | uniq -c | head
 COPY src/Api/ src/Api/
 RUN dotnet publish src/Api/Api.csproj --configuration Release --no-restore --output /app
 
