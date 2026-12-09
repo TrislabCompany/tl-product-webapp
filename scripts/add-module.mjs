@@ -294,6 +294,24 @@ public sealed class List${name}EntriesQueryHandler(${name}DbContext dbContext)
     }
 }
 `,
+    // The data model (D-51): the sample entity, in business terms; the person replaces it with the agreed one (add-module, step 0).
+    [`src/Modules/${name}/data-model.md`]: `# ${name} data model
+
+## Entities
+
+### ${name}Entry
+
+The sample entity of the scaffold. Replace it with the module's own entities.
+
+| Field | Kind | Meaning | Required |
+| --- | --- | --- | --- |
+| \`Name\` | text | What a person calls the entry; at most 200 characters | yes |
+| \`CreatedOnUtc\` | date and time | When the entry was created, in UTC | yes |
+
+## Demo data
+
+None yet.
+`,
     // The module's own tests: structure (no Docker) and, in Integration.Tests, the endpoint after the real migrator.
     [`src/Tests/Architecture.Tests/${name}ModuleTests.cs`]: `using System.Reflection;
 using Trislab.Framework.Testing;
