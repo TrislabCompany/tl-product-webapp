@@ -15,9 +15,13 @@ A product module is the unit that keeps the product's own code apart: it owns it
 - A **feature** (an endpoint group, a page, a table of the app) stays in `src/Api/Features/<feature>/` and `AppDbContext`. Use a module only for a distinct domain with its own data that other parts of the product use through a public interface, or that may become reusable.
 - Reuse first: the framework's modules (`docs/modules.md`, and `docs/modules.md` in `tl-framework`) already cover identity, files, notifications, invoices and more. A module the framework should have is built in `tl-framework`, not here. A third product that needs yours is a report to the user, never a move.
 
+## Step 0: the data model, before any code (D-51)
+
+Draft `src/Modules/<Name>/data-model.md` in business terms first (the sections are in `docs/modules.md` of `tl-framework`, "The data model file"): `## Entities`, one `###` per entity with a table of its fields (shared name, kind of value, meaning, required or not), and `## Demo data`. Use the shared field names in `docs/field-names.md` of `tl-framework`, and reuse a name that exists. Ask the person only what is unclear, show the draft, and build after a yes. `Architecture.Tests` fails a product module without the file. There is no allow-list in this repository: every module has its file.
+
 ## Steps
 
-1. Pick a PascalCase name (`Timesheets`). Run `node scripts/add-module.mjs Timesheets` (`--dry-run` first lists the files). It needs `PACKAGES_TOKEN` (docs/getting-started.md) and Postgres is not needed.
+1. Pick a PascalCase name (`Timesheets`), after step 0. Run `node scripts/add-module.mjs Timesheets` (`--dry-run` first lists the files). It needs `PACKAGES_TOKEN` (docs/getting-started.md) and Postgres is not needed.
    - Creates `src/Modules/Timesheets/Modules.Timesheets` (assembly `Trislab.Modules.Timesheets`: `DbContext` with `const string Schema = "timesheets"`, entity, permission registration, a list query and endpoint, the migration initializer) and `Modules.Timesheets.Contracts` (the marker, the permissions, the query and its DTO), the first migration `Baseline`, and two test files.
    - Registers the module: its two projects in `src/App.slnx`, a project reference in `src/Api/Api.csproj` and in the architecture tests, the mediator's two types and the module's assembly in `src/Api/Program.cs`, and the assembly in `src/Migrator/Program.cs`. These are the lines before each `add-module:` marker. Keep the markers.
    - The order is 1000, then 10 more for each next module (`--order` to choose). A product module loads after every framework module.
@@ -29,6 +33,7 @@ A product module is the unit that keeps the product's own code apart: it owns it
 ## What the tests check
 
 - `src/Tests/Architecture.Tests/ModuleBoundaryTests.cs` runs `ModuleBoundaryChecks` of `Trislab.Framework.Testing` on every module this app carries, the framework's and the product's: a module uses another only through that module's Contracts, no two modules own one schema, and no module's SQL names another module's schema. It reads the compiled assemblies of its own output folder, so the project references every module's runtime project (the script adds the line). Another prefix than `Trislab.Modules.` is passed to `DiscoverModules` and `AssertModulesUseOnlyContracts`.
+- `ModuleDataModelTests` in `Architecture.Tests` runs `ModuleDataModelChecks.AssertModulesHaveDataModel` on the product's own modules only (the framework's modules are not checked here): each needs its `data-model.md` next to its two projects.
 - `<Name>ModuleTests` in `Architecture.Tests` (order, schema, permissions) and in `Integration.Tests` (the endpoint's permission and the 401 without a sign-in, after the real migrator; needs Docker).
 - `node scripts/sample-module-check.mjs` adds a sample module to a copy of the sources with this script and runs those tests; `ci / ci` runs it when `src/` or the script changes.
 
