@@ -23,15 +23,18 @@ public sealed class ModuleDataModelTests
         var modulesFolder = Path.Combine(root.FullName, "Modules");
         var own = Directory.Exists(modulesFolder)
             ? Directory.GetDirectories(modulesFolder)
-                .SelectMany(Directory.GetDirectories)
+                .SelectMany(d => Directory.GetDirectories(d))
                 .Select(Path.GetFileName)
                 .Where(n => n!.StartsWith("Modules.", StringComparison.Ordinal) && !n.EndsWith(".Contracts", StringComparison.Ordinal))
                 .Select(n => "Trislab." + n)
                 .ToHashSet()
             : [];
-        IReadOnlyList<Assembly> modules = ModuleBoundaryChecks.DiscoverModules(minimumCount: 1)
-            .Where(m => own.Contains(m.GetName().Name!))
-            .ToList();
+        var discovered = ModuleBoundaryChecks.DiscoverModules(minimumCount: 1);
+        var discoveredNames = discovered.Select(m => m.GetName().Name!).ToHashSet();
+        var missing = own.Where(n => !discoveredNames.Contains(n!)).ToList();
+        Assert.True(missing.Count == 0, "Product modules not found among the test's assemblies (add the project reference): " + string.Join(", ", missing));
+
+        IReadOnlyList<Assembly> modules = discovered.Where(m => own.Contains(m.GetName().Name!)).ToList();
 
         ModuleDataModelChecks.AssertModulesHaveDataModel(modules, modulesFolder);
     }
