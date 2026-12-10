@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   localCompose,
-  localEnv,
-  localLaunch,
+  localDatabase,
   MARKED_FILES,
   parseArgs,
   plan,
-  portBlock,
   removeMarkedLines,
   removeStarterLines,
 } from './init-product.mjs';
+import { blockPorts, PORT_FILES, repoint } from './ports.mjs';
 import { removeDocRows, removeLinesContaining, removeLockPackage, removeNpmPackage, removeSettingsSection } from './init/leftovers.mjs';
 
 const registry = {
@@ -164,42 +163,41 @@ test('parses the slug and the port block, and rejects the blocks of the starters
   assert.throws(() => parseArgs(['--slug', 'Time Sheets']));
 });
 
-test('gives each block its own ports', () => {
-  assert.deepEqual(portBlock(0), { WEB_PORT: 8080, POSTGRES_PORT: 5433, ASPIRE_PORT: 18888 });
-  assert.deepEqual(portBlock(3), { WEB_PORT: 8110, POSTGRES_PORT: 5436, ASPIRE_PORT: 18891 });
-});
-
-test('writes the ports and the database of the product into .env.example', () => {
+test('writes the database of the product into .env.example and the launch profile', () => {
   const env = [
-    'WEB_PORT=8080',
-    'POSTGRES_PORT=5433',
-    'ASPIRE_PORT=18888',
     '# postgresql://app:app@host.docker.internal:5432/trislab_webapp: the migrator',
     'POSTGRES_DB=trislab_webapp',
     'DATABASE_URL=postgresql://app:app@postgres:5432/trislab_webapp',
+    '"DATABASE_URL": "postgresql://app:app@localhost:20022/trislab_webapp"',
     '',
   ].join('\n');
   assert.equal(
-    localEnv(env, { slug: 'time-sheets', block: 3 }),
+    localDatabase(env, { slug: 'time-sheets' }),
     [
-      'WEB_PORT=8110',
-      'POSTGRES_PORT=5436',
-      'ASPIRE_PORT=18891',
       '# postgresql://app:app@host.docker.internal:5432/trislab_time_sheets: the migrator',
       'POSTGRES_DB=trislab_time_sheets',
       'DATABASE_URL=postgresql://app:app@postgres:5432/trislab_time_sheets',
+      '"DATABASE_URL": "postgresql://app:app@localhost:20022/trislab_time_sheets"',
       '',
     ].join('\n'),
   );
 });
 
-test('names the compose project after the product', () => {
-  assert.equal(localCompose('# x\nname: tl-product-webapp\nservices:\n', { slug: 'time-sheets' }), '# x\nname: time-sheets\nservices:\n');
+test('moves every file that names a port to the block of the product', () => {
+  const from = JSON.parse(readFileSync(new URL('../ports.json', import.meta.url), 'utf8')).ports;
+  const to = blockPorts(7);
+  for (const file of PORT_FILES) {
+    const url = new URL(`../${file}`, import.meta.url);
+    if (!existsSync(url)) continue;
+    const after = repoint(readFileSync(url, 'utf8'), from, to);
+    for (const port of Object.values(from)) assert.doesNotMatch(after, new RegExp(`localhost:${port}(?!\\d)`), `${file} keeps ${port}`);
+  }
+  const compose = repoint(readFileSync(new URL('../docker-compose.yml', import.meta.url), 'utf8'), from, to);
+  assert.match(compose, /\$\{WEB_PORT:-20700\}/);
+  assert.match(compose, /\$\{POSTGRES_PORT:-20722\}/);
+  assert.match(repoint(readFileSync(new URL('../.env.example', import.meta.url), 'utf8'), from, to), /^ASPIRE_PORT=20715$/m);
 });
 
-test('points the launch profile at the Postgres of the product', () => {
-  assert.equal(
-    localLaunch('"DATABASE_URL": "postgresql://app:app@localhost:5433/trislab_webapp"', { slug: 'time-sheets', block: 3 }),
-    '"DATABASE_URL": "postgresql://app:app@localhost:5436/trislab_time_sheets"',
-  );
+test('names the compose project after the product', () => {
+  assert.equal(localCompose('# x\nname: tl-product-webapp\nservices:\n', { slug: 'time-sheets' }), '# x\nname: time-sheets\nservices:\n');
 });

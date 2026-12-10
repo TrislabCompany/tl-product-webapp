@@ -490,7 +490,9 @@ export function nameProblems(root, name) {
 
 function run(root, command, args) {
   // dotnet ef starts the API host to build the context; the host wants DATABASE_URL, and no connection is made.
-  const env = { ...process.env, DATABASE_URL: process.env.DATABASE_URL ?? 'postgresql://app:app@localhost:5433/app' };
+  // The port is this repository's Postgres (ports.json), also when --root is a copy of the sources.
+  const { ports } = JSON.parse(readFileSync(new URL('../ports.json', import.meta.url), 'utf8'));
+  const env = { ...process.env, DATABASE_URL: process.env.DATABASE_URL ?? `postgresql://app:app@localhost:${ports.postgres}/app` };
   execFileSync(command, args, { cwd: root, env, stdio: ['ignore', 'inherit', 'inherit'] });
 }
 

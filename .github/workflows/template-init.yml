@@ -69,8 +69,10 @@ jobs:
           git init -q && git add -A
           node scripts/init-product.mjs --modules '${{ matrix.modules }}' --features '${{ matrix.features }}' --name "Init test" --slug init-test --port-block 2
           # Port block 2 and the database trislab_init_test (docs/local-ports.md).
-          grep -qx 'WEB_PORT=8100' .env.example
-          grep -qx 'POSTGRES_PORT=5435' .env.example
+          grep -qx 'WEB_PORT=20200' .env.example
+          grep -qx 'POSTGRES_PORT=20222' .env.example
+          grep -q '"app_dev": 20206' ports.json
+          node --test scripts/ports.test.mjs
           grep -qx 'POSTGRES_DB=trislab_init_test' .env.example
           grep -qx 'name: init-test' docker-compose.yml
 

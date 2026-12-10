@@ -4,10 +4,10 @@
     "Api": {
       "commandName": "Project",
       "launchBrowser": false,
-      "applicationUrl": "http://localhost:5080",
+      "applicationUrl": "http://localhost:20002",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "DATABASE_URL": "postgresql://app:app@localhost:5433/trislab_webapp"
+        "DATABASE_URL": "postgresql://app:app@localhost:20022/trislab_webapp"
       }
     }
   }
