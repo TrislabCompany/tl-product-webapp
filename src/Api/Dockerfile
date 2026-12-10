@@ -5,7 +5,7 @@
 # The Trislab packages come from GitHub Packages, which asks for a token: the build gets it as the BuildKit
 # secret `packages` (docker build --secret id=packages,env=PACKAGES_TOKEN), and no layer keeps it.
 
-FROM mcr.microsoft.com/dotnet/sdk:11.0.100-resolute@sha256:2794448a07118a6eaf00f29ab5d2bf44928517ce5ff86505a63a69230374f599 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
 WORKDIR /repo
 # Restores first, from the project files only, so the layer is reused while
 # the dependencies stay the same.
@@ -22,7 +22,7 @@ NUGET_HTTP_CACHE_PATH=/nuget-http dotnet restore src/Api/Api.csproj
 COPY src/Api/ src/Api/
 RUN dotnet publish src/Api/Api.csproj --configuration Release --no-restore --output /app
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute-chiseled@sha256:045ba65412b8edcc2f70a779163bf4353d450f72535a0dddf6188d6d945bfaef
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1-resolute-chiseled@sha256:c0ae9f8e4c8d69cee1d66dbed6b0fcc9fbbe460ac20315ea4abd1fc11fc8adf6
 WORKDIR /app
 COPY --from=build /app .
 USER $APP_UID
