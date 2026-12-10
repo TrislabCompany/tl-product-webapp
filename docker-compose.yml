@@ -24,7 +24,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-20022}:5432"
     volumes:
       - postgres:/var/lib/postgresql/data
     healthcheck:
@@ -55,7 +55,7 @@ services:
       DATABASE_URL: ${DATABASE_URL}
       PLATFORM_ENVIRONMENT: ${PLATFORM_ENVIRONMENT}
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY}
-      FrontendOptions__DefaultOrigin: http://localhost:${WEB_PORT:-8080}
+      FrontendOptions__DefaultOrigin: http://localhost:${WEB_PORT:-20000}
       StaffArea__Enabled: ${StaffArea__Enabled}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_SERVICE_NAME: api
@@ -63,7 +63,7 @@ services:
     depends_on:
       migrator: { condition: service_completed_successfully }
 
-  # The front end and its BFF: open http://localhost:8080. The session cookie is
+  # The front end and its BFF: open http://localhost:20000. The session cookie is
   # Secure, which browsers allow on http://localhost only.
   web:
     build: { context: ., dockerfile: src/Web/Dockerfile, secrets: [packages] }
@@ -75,7 +75,7 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_SERVICE_NAME: web
     ports:
-      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+      - "127.0.0.1:${WEB_PORT:-20000}:8080"
     depends_on:
       - api
 
@@ -89,7 +89,7 @@ services:
       # Local only, bound to 127.0.0.1: no sign-in to the dashboard.
       ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
     ports:
-      - "127.0.0.1:${ASPIRE_PORT:-18888}:18888"
+      - "127.0.0.1:${ASPIRE_PORT:-20015}:18888"
 
 secrets:
   packages:

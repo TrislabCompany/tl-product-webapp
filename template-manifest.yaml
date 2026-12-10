@@ -74,6 +74,8 @@ paths:
   - { path: .audit-accepted, ownership: product }
   - { path: platform.yaml, ownership: product }
   - { path: docs/brief.md, ownership: product }
+  # The product's port block, written by init-product
+  - { path: ports.json, ownership: product }
   - { path: web/pnpm-lock.yaml, ownership: product }
   # Generated from the product's own API: after an update that changes the API, run node scripts/api-contract.mjs
   # and commit what it writes (ci / ci fails until then). Never merged from the template.

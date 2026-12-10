@@ -51,6 +51,10 @@ export const RULES = [
   ['scripts/affected-tests.mjs', 'all'],
   ['.github/workflows/ci.yml', 'all'],
   // The API: its projects, their build settings and the SDK.
+  // Settings that repeat a local port: the front-end part runs scripts/ports.test.mjs.
+  ['src/*/Properties/launchSettings.json', ['api', 'web']],
+  ['src/*/appsettings*.json', ['api', 'web', 'contract', 'sample-module']],
+  ['src/Api/config-manifest.json', ['api', 'web', 'contract', 'sample-module']],
   // The API's tests change no contract.
   ['src/Tests/**', ['api', 'sample-module']],
   // The web app and its BFF are not in the OpenAPI document.

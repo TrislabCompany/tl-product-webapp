@@ -73,6 +73,7 @@ The user-level agents `builder` and `reviewer` live in `~/.claude/agents/` on ea
 | `src/Migrator/` | The init container of the API: applies every module's migrations and the app's, seeds the first administrator, and with `SEED_TEST_DATA` the test data (`TestDataSeeder.cs`), then exits |
 | `src/Tests/` | `Api.Tests` (unit), `Architecture.Tests` (the module boundary rules, D-45) and `Integration.Tests` (the API after the real migrator, against Postgres in Testcontainers, needs Docker) |
 | `nuget.config`, `web/.npmrc` | The GitHub Packages feeds of the framework's NuGet and npm packages |
+| `ports.json` | The local ports, one block per product ([docs/local-ports.md](docs/local-ports.md)) |
 | `platform.yaml` | The images and each app's sizing, within the stamp's caps ([docs/deployment.md](docs/deployment.md#5-platformyaml-and-the-caps)) |
 | `.github/workflows/` | `ci.yml` (the check `ci / ci`), `deploy.yml`, `release.yml`, `audit.yml`: they call the platform's reusable workflows. `template-update.yml` opens the next template update every day |
 | `template-manifest.yaml` | The ownership of every path, for `update-from-template` ([docs/template-releases.md](docs/template-releases.md)); starter only <!-- starter-only --> |
@@ -86,7 +87,7 @@ The user-level agents `builder` and `reviewer` live in `~/.claude/agents/` on ea
 
 ```bash
 export PACKAGES_TOKEN=<a personal token with read:packages>   # docs/getting-started.md
-cp .env.example .env && docker compose up --build    # the whole app on http://localhost:8080
+cp .env.example .env && docker compose up --build    # the whole app on http://localhost:20000
 node scripts/affected-tests.mjs                      # the tests this branch affects (--all for everything)
 dotnet test src/App.slnx                             # API tests; the integration tests need Docker
 pnpm --dir web install && pnpm --dir web test        # tsc, ESLint, Vitest and the template checks
@@ -167,6 +168,7 @@ The rules for writing code are in `.claude/rules/`. Each has `paths:` front matt
 - **Colours only in `web/src/theme.css`.** Everything else uses the theme's variables; `pnpm --dir web test` fails on a raw colour ([docs/theme.md](docs/theme.md)).
 - **Every text on screen is in both languages.** A text goes in `web/src/locales/en-US/<namespace>.json` and `sl-SI/`, and is read with `t()`; the test `i18n.test.ts` fails on a key one language lacks.
 - **No secrets** in the repository, the images or `appsettings.json`. They reach the app as environment variables from the stamp's Key Vault. Never read `.env`; `.env.example` lists the names. A token for GitHub Packages is `PACKAGES_TOKEN`, never in a file.
+- **Local ports come from the port block** ([docs/local-ports.md](docs/local-ports.md)). A pull request which adds or changes a port or a service updates `ports.json` (and its position in `scripts/ports.mjs`), the configuration and `docs/local-ports.md`; `scripts/ports.test.mjs` fails on any other fixed port.
 - **Docs travel with the change.** A change to a setting, an endpoint, an image or the way the app runs isn't done until `README.md` and `docs/` match it.
 - **The repository is public.** No personal data, client contracts, prices or internal addresses in code, docs, PRs or commits.
 - **No AI attribution.** No `Co-Authored-By:` trailer and no "generated with" line in a commit, PR or comment. Commit with your Trislab account.

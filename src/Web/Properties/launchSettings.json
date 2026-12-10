@@ -4,10 +4,10 @@
     "Web": {
       "commandName": "Project",
       "launchBrowser": false,
-      "applicationUrl": "http://localhost:5090",
+      "applicationUrl": "http://localhost:20004",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "API_UPSTREAM": "http://localhost:5080"
+        "API_UPSTREAM": "http://localhost:20002"
       }
     }
   }

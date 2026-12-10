@@ -59,3 +59,9 @@ test('the add-module script runs its own check and its unit tests', () => {
   assert.deepEqual(parts('scripts/sample-module-check.mjs'), ['sample-module']);
   assert.deepEqual(parts('.config/dotnet-tools.json'), ['api', 'sample-module']);
 });
+
+test('a setting that repeats a local port also runs the front-end part, which checks the ports', () => {
+  assert.deepEqual(parts('src/Web/Properties/launchSettings.json'), ['api', 'web']);
+  assert.deepEqual(parts('src/Api/appsettings.json'), ['api', 'web', 'contract', 'sample-module']);
+  assert.deepEqual(parts('ports.json'), Object.keys(PARTS));
+});

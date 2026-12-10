@@ -7,12 +7,14 @@
 //     [--name "Product name"] [--dry-run]
 //
 // --slug and --port-block write the product's local settings, so that many products run side by side
-// (docs/local-ports.md): the compose project name, the database trislab_<slug> and the ports of block n.
+// (docs/local-ports.md): the compose project name, the database trislab_<slug>, and ports.json and every file that
+// repeats a port of it, with the ports of block n.
 //
 // What "keep" means is in scripts/init/choices.json: each module and feature has the lines that belong to it,
 // marked in the files with `module:<name>` or `feature:<name>` at the end of the line, and the files that
 // belong only to it. The template-only files and the sample content are found from template-manifest.yaml.
 import { execFileSync } from 'node:child_process';
+import { blockPorts, PORT_FILES, portsJson, repoint } from './ports.mjs';
 import { removeDocRows, removeLinesContaining, removeLockPackage, removeNpmPackage, removeSettingsSection } from './init/leftovers.mjs';
 import { existsSync, readdirSync, readFileSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -120,31 +122,15 @@ export function parseArgs(argv) {
   return out;
 }
 
-/** The ports of block n (docs/local-ports.md). Block 0 is the webapp starter's, block 1 the SaaS starter's. */
-export function portBlock(n) {
-  return { WEB_PORT: 8080 + 10 * n, POSTGRES_PORT: 5433 + n, ASPIRE_PORT: 18888 + n };
-}
-
 /** The database of a product: trislab_ and its slug, with _ for -. */
 export function databaseName(slug) {
   return `trislab_${slug.replaceAll('-', '_')}`;
 }
 
-/** .env.example with the product's ports and database. Only the lines that set a name change. */
-export function localEnv(text, { slug, block }) {
+/** .env.example or a launch profile with the product's database, at the end of every Postgres URL, comments included. */
+export function localDatabase(text, { slug }) {
   const db = databaseName(slug);
-  const values = { ...portBlock(block), POSTGRES_DB: db };
-  let out = text;
-  for (const [name, value] of Object.entries(values)) {
-    out = out.replace(new RegExp(`^${name}=.*$`, 'm'), `${name}=${value}`);
-  }
-  // The database at the end of every Postgres URL, in DATABASE_URL and in the comments.
-  return out.replace(/(postgresql:\/\/[^\s/]+\/)trislab_[a-z0-9_]+/g, `$1${db}`);
-}
-
-/** The API's launch profile with the product's own Postgres port and database, for `dotnet run`. */
-export function localLaunch(text, { slug, block }) {
-  return text.replace(/(postgresql:\/\/[^\s/"]+@localhost:)\d+\/trislab_[a-z0-9_]+/g, `$1${portBlock(block).POSTGRES_PORT}/${databaseName(slug)}`);
+  return text.replace(/^POSTGRES_DB=.*$/m, `POSTGRES_DB=${db}`).replace(/(postgresql:\/\/[^\s/"]+\/)trislab_[a-z0-9_]+/g, `$1${db}`);
 }
 
 /** docker-compose.yml with the product's project name, so its volumes are its own. */
@@ -277,18 +263,18 @@ function main() {
     }
   }
 
-  // 5. The local ports, database and compose project of the product.
-  for (const [file, change] of [
-    ['.env.example', localEnv],
-    ['docker-compose.yml', localCompose],
-    ['src/Api/Properties/launchSettings.json', localLaunch],
-  ]) {
-    const before = readFileSync(file, 'utf8');
-    const after = change(before, { slug: args.slug, block: args.portBlock });
-    if (after !== before) {
-      edited.push(file);
-      if (!args.dryRun) writeFileSync(file, after);
-    }
+  // 5. The local ports, database and compose project of the product: ports.json, and every file that repeats a port.
+  const from = JSON.parse(readFileSync('ports.json', 'utf8')).ports;
+  const to = blockPorts(args.portBlock);
+  const database = ['.env.example', 'src/Api/Properties/launchSettings.json'];
+  leftovers('ports.json', () => portsJson(args.portBlock));
+  for (const file of PORT_FILES) {
+    leftovers(file, (text) => {
+      let out = repoint(text, from, to);
+      if (database.includes(file)) out = localDatabase(out, args);
+      if (file === 'docker-compose.yml') out = localCompose(out, args);
+      return out;
+    });
   }
 
   if (!args.dryRun) {
@@ -302,7 +288,7 @@ function main() {
   console.log(
     `init-product${args.dryRun ? ' (dry run)' : ''}: kept modules ${[...p.keptModules].join(', ')}; ` +
       `kept features ${[...p.keptFeatures].join(', ') || 'none'}; removed ${removedTags.length} choice(s), ` +
-      `edited ${edited.length} file(s), deleted ${deleted.size} file(s).`,
+      `edited ${new Set(edited).size} file(s), deleted ${deleted.size} file(s).`,
   );
   // A removed module's package leaves its own dependencies behind in the lock file: pnpm prunes them.
   if (npmRemoved && !args.dryRun) {

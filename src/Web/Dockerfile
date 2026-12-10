@@ -16,6 +16,8 @@ RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN --mount=type=cache,id=pnp
     && echo "//npm.pkg.github.com/:_authToken=${PACKAGES_TOKEN}" > ~/.npmrc \
     && pnpm install --frozen-lockfile --store-dir /pnpm-store \
     && rm ~/.npmrc
+# vite.config.ts reads the ports from ../ports.json.
+COPY ports.json /ports.json
 COPY web/ ./
 RUN pnpm build
 

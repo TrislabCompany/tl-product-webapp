@@ -1,0 +1,12 @@
+{
+  "block": 0,
+  "ports": {
+    "app": 20000,
+    "aspire": 20015,
+    "postgres": 20022,
+    "api": 20002,
+    "app_bff": 20004,
+    "app_dev": 20006,
+    "app_preview": 20008
+  }
+}

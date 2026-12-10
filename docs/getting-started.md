@@ -31,7 +31,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open <http://localhost:8080> (`WEB_PORT`). You see the sample: a list of items you can add, rename, tick and delete. Switch the language in the header between English and Slovenian.
+Open <http://localhost:20000> (`WEB_PORT`). You see the sample: a list of items you can add, rename, tick and delete. Switch the language in the header between English and Slovenian.
 
 `.env.example` turns on the test data, so the app has three users, all with the public password `123qweASD1qasw2#ED`: the first administrator, `admin@trislab.com` (the password is `SEED_ADMIN_PASSWORD` of your `.env`), a demo user, `user@trislab.com`, and with the staff area a staff member, `staff@trislab.com`. Sign in through the API: `POST /api/v1/identity/token/issue` with `{"email": "…", "password": "…"}`.
 
@@ -39,22 +39,22 @@ The services are named like the apps in `platform.yaml` and the stamp's database
 
 | Service | What it is | Port on your machine |
 | --- | --- | --- |
-| `postgres` | Postgres 17, the same image as a dev stamp, with the profile `own-db` | `5433` (`POSTGRES_PORT`) |
+| `postgres` | Postgres 17, the same image as a dev stamp, with the profile `own-db` | `20022` (`POSTGRES_PORT`) |
 | `migrator` | Applies the migrations, the first administrator and the test data, then exits. `api` starts only once it has finished | None |
 | `api` | The .NET API, at `http://api:8080` inside Compose | None: reach it through `web` |
-| `web` | The web app: the front end, and its BFF passing `/api` to `api`. Open `http://localhost:8080`: the session cookie is Secure, which browsers allow on `http://localhost` only | `8080` (`WEB_PORT`) |
-| `aspire-dashboard` | Logs, traces and metrics, with the profile `dashboard` | `18888` (`ASPIRE_PORT`) |
+| `web` | The web app: the front end, and its BFF passing `/api` to `api`. Open `http://localhost:20000`: the session cookie is Secure, which browsers allow on `http://localhost` only | `20000` (`WEB_PORT`) |
+| `aspire-dashboard` | Logs, traces and metrics, with the profile `dashboard` | `20015` (`ASPIRE_PORT`) |
 
-To run several products side by side, or on a Postgres that already runs, each product has its own ports, database and compose project: [local-ports.md](local-ports.md).
+To run several products side by side, or on a Postgres that already runs, each product has its own port block, database and compose project: [local-ports.md](local-ports.md).
 
 The API answers `GET /api/health/info` without sign-in. Call it through `web`, to see that the `/api` proxy reaches the API:
 
 ```sh
-curl http://localhost:8080/api/health/info
+curl http://localhost:20000/api/health/info
 # {"name":"api","version":"1.0.0","environment":"local"}
 ```
 
-The API's OpenAPI document is at <http://localhost:8080/api/openapi/v1.json>.
+The API's OpenAPI document is at <http://localhost:20000/api/openapi/v1.json>.
 
 Stop the app with `docker compose down`. Add `-v` to delete the database too; the migrator creates it again on the next start. With a shared Postgres, `-v` deletes nothing there: drop the database `trislab_webapp` yourself.
 
@@ -64,13 +64,13 @@ To change code and see it at once, run the database in Compose and the rest on y
 
 ```sh
 docker compose up -d postgres migrator
-dotnet run --project src/Api          # http://localhost:5080
-dotnet run --project src/Web          # http://localhost:5090, the BFF
+dotnet run --project src/Api          # http://localhost:20002
+dotnet run --project src/Web          # http://localhost:20004, the BFF
 pnpm --dir web install
-pnpm --dir web dev                    # http://localhost:5173
+pnpm --dir web dev                    # http://localhost:20006
 ```
 
-`dotnet run` takes `DATABASE_URL` from `src/Api/Properties/launchSettings.json`, which points at the Compose Postgres, and the signing key, the first administrator's password and the front end's address from `src/Api/appsettings.Development.json`. The Vite dev server reloads the page on every change, and sends `/api`, `/bff` and `/config.json` to the web app at `http://localhost:5090` (`WEB_UPSTREAM` for another address), whose BFF passes `/api` to the API at `http://localhost:5080` (`API_UPSTREAM` in `src/Web/Properties/launchSettings.json`).
+`dotnet run` takes `DATABASE_URL` from `src/Api/Properties/launchSettings.json`, which points at the Compose Postgres, and the signing key, the first administrator's password and the front end's address from `src/Api/appsettings.Development.json`. The Vite dev server reloads the page on every change, and sends `/api`, `/bff` and `/config.json` to the web app at `http://localhost:20004` (`WEB_UPSTREAM` for another address), whose BFF passes `/api` to the API at `http://localhost:20002` (`API_UPSTREAM` in `src/Web/Properties/launchSettings.json`).
 
 ## 4. Run the tests
 

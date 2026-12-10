@@ -31,7 +31,7 @@ The platform sets environment variables on each app. Locally, `.env` sets the sa
 | `Bff__Sso__entra__ClientSecret` | `web` | The secret `sso-entra-client-secret`: the app registration's client secret | Not set |
 | `SsoOptions__Providers__entra__Authority`, `SsoOptions__Providers__entra__ClientId` | `api` | `apps[].env` of `api`: the same two values, which the API trusts | Not set |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `web`, `api`, `migrator` | Not set: traces and metrics are not exported (the stamp still collects the logs from the console) | Empty, or the Aspire dashboard ([local-ports.md](local-ports.md#4-logs-traces-and-metrics-the-aspire-dashboard)) |
-| `COMPOSE_PROFILES`, `WEB_PORT`, `POSTGRES_PORT`, `ASPIRE_PORT` | `docker compose` only | Never | The profile `own-db` and port block 0 ([local-ports.md](local-ports.md)) |
+| `COMPOSE_PROFILES`, `WEB_PORT`, `POSTGRES_PORT`, `ASPIRE_PORT` | `docker compose` only | Never | The profile `own-db` and the product's port block ([local-ports.md](local-ports.md)) |
 
 The front end's errors (`POST /bff/client-errors`) are limited by `Bff__ClientErrors__MaxBodyBytes` (8192), `Bff__ClientErrors__PerClientPerMinute` (10) and `Bff__ClientErrors__TotalPerMinute` (300) of `web`; the defaults are the framework's, and the manifest lists them.
 
@@ -163,7 +163,7 @@ Generated from `src/Api/config-manifest.json`; never edit it by hand. Change the
 | `QuotaOptions:DefaultPlan` | `QuotaOptions__DefaultPlan` | string | `free` | product | local, dev, test, prod | Plan of a tenant with none; unused by a webapp. |
 | `QuotaOptions:Plans` | `QuotaOptions__Plans` | object | - | product | local, dev, test, prod | Quota limits per plan; a webapp has no plans. |
 | `QuotaOptions:ExemptRootTenant` | `QuotaOptions__ExemptRootTenant` | bool | `true` | product | local, dev, test, prod | The root tenant has no quota; unused by a webapp. |
-| `OriginOptions:OriginUrl` | `OriginOptions__OriginUrl` | url | `https://localhost:7030` | product | local, dev, test, prod | The API's own public address, for absolute links it builds. |
+| `OriginOptions:OriginUrl` | `OriginOptions__OriginUrl` | url | `http://localhost:20002` | product | local, dev, test, prod | The API's own public address, for absolute links it builds. |
 | `SecurityHeadersOptions:Enabled` | `SecurityHeadersOptions__Enabled` | bool | `true` | product | local, dev, test, prod | Add the security headers to responses. |
 | `SecurityHeadersOptions:ExcludedPaths` | `SecurityHeadersOptions__ExcludedPaths` | string[] | - | product | local, dev, test, prod | Paths that get no security headers; appsettings.json lists the API documentation, /scalar and /openapi. |
 | `SecurityHeadersOptions:AllowInlineStyles` | `SecurityHeadersOptions__AllowInlineStyles` | bool | `true` | product | local, dev, test, prod | Allow inline styles in the content security policy. |
@@ -310,7 +310,7 @@ The web app's BFF passes `/api` to the API, at this address:
 | Otherwise, in a stamp | `http://ca-${PLATFORM_STAMP}-api`, the `api` app of the same stamp |
 | Neither is set | The web app stops at start: `Bff:ApiBaseAddress` is required |
 
-The path is passed on unchanged, so the API serves its routes under `/api` (`src/Web/WebPlatformSettings.cs`). In `pnpm dev`, `web/vite.config.ts` proxies `/api`, `/bff` and `/config.json` to the web app, at `WEB_UPSTREAM` or `http://localhost:5090`.
+The path is passed on unchanged, so the API serves its routes under `/api` (`src/Web/WebPlatformSettings.cs`). In `pnpm dev`, `web/vite.config.ts` proxies `/api`, `/bff` and `/config.json` to the web app, at `WEB_UPSTREAM` or `http://localhost:20004`.
 
 ## 5. Add a setting or a secret
 
