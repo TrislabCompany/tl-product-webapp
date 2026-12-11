@@ -8,7 +8,7 @@ paths:
 
 # Security
 
-Checked by: `StaffAreaTests` for the staff group and the Staff role, `ApiTests` for the sample's public list, its permission and rate limiting, `WebAppTests` and `WebSettingsTests` for the web app and its BFF; the rest is review. This is decision D-46 (tl-product-ideas) as it applies to this app. Where a rule names a step, the target is written first and the sentence says what holds until then. A gap in security or identity is fixed with a test, never deferred as low risk.
+Checked by: `StaffAreaTests` for the staff group and the Staff role, `ApiTests` for the sample's public list, its permission and rate limiting, `WebAppTests` and `WebSettingsTests` for the web app and its BFF; the rest is review. This is the platform's security decision (D-46) as it applies to this app. Where a rule names a step, the target is written first and the sentence says what holds until then. A gap in security or identity is fixed with a test, never deferred as low risk.
 
 ## Authentication and authorization
 

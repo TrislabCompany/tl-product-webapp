@@ -8,7 +8,7 @@ metadata:
 
 # add-module
 
-A product module is the unit that keeps the product's own code apart: it owns its data (a schema), it shows other modules only its `Contracts` project, and it loads after the framework's modules ([D-45 in tl-product-ideas](https://github.com/TrislabCompany/tl-product-ideas), `docs/v1/database-migrations.md`). The script does the mechanics; this skill says when to use it and what to do by hand afterwards.
+A product module is the unit that keeps the product's own code apart: it owns its data (a schema), it shows other modules only its `Contracts` project, and it loads after the framework's modules. The script does the mechanics; this skill says when to use it and what to do by hand afterwards.
 
 ## Is it a module?
 

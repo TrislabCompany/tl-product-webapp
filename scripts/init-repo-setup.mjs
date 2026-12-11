@@ -452,6 +452,12 @@ function main() {
   if (!args.dryRun) {
     console.log('Next: run `dotnet build src/App.slnx`, `node scripts/api-contract.mjs` (the OpenAPI document and the front end\'s types, without the removed modules) and `pnpm --dir web test`, then read README.md and docs/ once for what is specific to the product.');
   }
+  if (!args.dryRun && !existsSync('.template-version')) {
+    console.error(
+      'init-repo-setup: warning: there is no .template-version, so update-from-template would take this repository for the template itself. ' +
+        'Pass --template-version vX.Y.Z --template-commit <hash> (the release it was copied from) unless the platform\'s onboarding writes the file.',
+    );
+  }
   if (problems.length) process.exit(1);
 }
 

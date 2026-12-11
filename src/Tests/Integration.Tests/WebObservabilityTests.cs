@@ -13,7 +13,7 @@ using OpenTelemetry.Trace;
 namespace Integration.Tests;
 
 /// <summary>
-/// The web app's telemetry on D-48 of tl-product-ideas (.claude/rules/logging.md): the trace and meter providers are
+/// The web app's telemetry on the platform's log contract (.claude/rules/logging.md): the trace and meter providers are
 /// registered with the shipped settings, and the probes are kept out of the traces. The trace context flowing to the API
 /// is not tested here: the tests reach the API through the BFF's in-memory channel, which bypasses the HttpClient
 /// instrumentation that sends <c>traceparent</c>, so it would prove nothing.

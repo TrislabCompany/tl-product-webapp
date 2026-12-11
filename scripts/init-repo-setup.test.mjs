@@ -278,7 +278,7 @@ test('turns a copy into a repository with its own identity, and nothing of the t
     }
     git('init', '-q');
     git('add', '-A');
-    const run = (script) => execFileSync('node', [script, '--name', 'Timesheets', '--description', 'Hours and absences of our staff.', '--slug', 'time-sheets', '--port-block', '3', '--modules', 'files,notifications', '--features', 'none', '--skip-pnpm'], { cwd: dir, encoding: 'utf8' });
+    const run = (script) => execFileSync('node', [script, '--name', 'Timesheets', '--description', 'Hours and absences of our staff.', '--slug', 'time-sheets', '--port-block', '3', '--modules', 'files,notifications', '--features', 'none', '--skip-pnpm', '--template-version', 'v0.1.0', '--template-commit', 'abc1234'], { cwd: dir, encoding: 'utf8' });
     assert.match(run('scripts/init-repo-setup.mjs'), /kept modules files, notifications, identity|kept modules identity|kept modules files/);
 
     const read = (f) => readFileSync(join(dir, f), 'utf8');
@@ -288,6 +288,7 @@ test('turns a copy into a repository with its own identity, and nothing of the t
     assert.match(read('AGENTS.md'), /\*\*Released as:\*\* a tag `vX\.Y\.Z`, made by the `release` skill\./);
     assert.match(read('AGENTS.md'), /\n## Working on a change\r?\n/);
     assert.doesNotMatch(read('AGENTS.md'), /c:\\tl|c:\/tl/i);
+    assert.match(read('.template-version'), /^# made from the template\r?\ntemplate: template-webapp\r?\nversion: v0\.1\.0\r?\ncommit: abc1234\r?\n$/);
     assert.equal(JSON.parse(read('web/package.json')).name, 'time-sheets-web');
     assert.match(read('web/src/i18n.ts'), /storageKey: "time-sheets\.web"/);
     assert.match(read('web/index.html'), /<title>Timesheets<\/title>/);
@@ -306,6 +307,8 @@ test('turns a copy into a repository with its own identity, and nothing of the t
     // Nothing names the template outside the update files, and no Markdown link is dead.
     const left = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], { cwd: dir, encoding: 'utf8' }).split('\0').filter((f) => f && existsSync(join(dir, f)));
     assert.deepEqual(leftoverProblems(left, read, (f) => existsSync(join(dir, f))), []);
+    // A developer without access to the private records can follow every Markdown file.
+    for (const f of left.filter((f) => f.endsWith('.md'))) assert.doesNotMatch(read(f), /tl-product-ideas/, `${f} names a private repository`);
     for (const f of left.filter((f) => /\.(md|json|yml|yaml|ts|tsx|cs|csproj|html|example)$/.test(f) && !f.includes('pnpm-lock') && !f.startsWith('web/src/api/generated'))) {
       assert.doesNotMatch(read(f), /trislab_webapp/, `${f} keeps the template's database`);
     }

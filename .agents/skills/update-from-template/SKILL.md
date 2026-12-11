@@ -68,7 +68,7 @@ A repository created before `.template-version` existed has no base. Its first u
 
 ## Rules
 
-- One template minor per PR, the canary repository first (for the webapp template, the first `active` repository of `tl-product-webapp` in `catalog/products.yaml` of `tl-cloud-infrastructure`).
+- One template minor per PR. The daily workflow waits until the template's first repository (its canary) has taken a release; a manual run without `--wait-for-canary` does not wait.
 - Never `git merge` the template, and never fetch its tags into `refs/tags`.
 - Never touch `product` paths or project skills. Never merge or approve the PR.
 - When the target replaces this skill, finish the update with the version you started with, and say so in the PR.

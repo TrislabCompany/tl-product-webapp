@@ -6,7 +6,7 @@ using Trislab.Framework.Web.Modules;
 namespace Integration.Tests;
 
 /// <summary>
-/// The API's telemetry on D-48 of tl-product-ideas (.claude/rules/logging.md): the module loader gives every module of
+/// The API's telemetry on the platform's log contract (.claude/rules/logging.md): the module loader gives every module of
 /// the host its meter <c>Trislab.Modules.&lt;Name&gt;</c>, the framework's OpenTelemetry setup listens to exactly those
 /// names (so they reach the Aspire dashboard), and the app lists none of them by hand.
 /// </summary>

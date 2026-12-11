@@ -49,7 +49,7 @@ A module the framework does not have yet is built in `tl-framework`, never here.
 
 ### The product's own modules
 
-A distinct domain of the product, with its own data, that other parts use through a public interface, is a product module ([D-45](https://github.com/TrislabCompany/tl-product-ideas), `docs/v1/database-migrations.md`). The [`add-module` skill](../.agents/skills/add-module/SKILL.md) adds one with `node scripts/add-module.mjs <Name>`:
+A distinct domain of the product, with its own data, that other parts use through a public interface, is a product module. The [`add-module` skill](../.agents/skills/add-module/SKILL.md) adds one with `node scripts/add-module.mjs <Name>`:
 
 - **Two projects** under `src/Modules/<Name>/`: `Modules.<Name>` (assembly `Trislab.Modules.<Name>`, the code, internal to the module) and `Modules.<Name>.Contracts` (the only thing another module may reference: commands, queries, DTOs, events, permissions).
 - **A data model** in `src/Modules/<Name>/data-model.md`, agreed before the build (D-51; step 0 of the skill; the sections are in `docs/modules.md` of `tl-framework`). The script writes a first one for the sample entity; `ModuleDataModelTests` in `Architecture.Tests` fails a product module without it. There is no allow-list here.

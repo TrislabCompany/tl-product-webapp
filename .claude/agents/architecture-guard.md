@@ -19,7 +19,7 @@ grep -rln "^namespace Trislab\." src --include="*.cs"     # must be empty
 ```
 
 The framework comes only as packages (`TrislabFrameworkVersion` in `src/Directory.Packages.props`,
-`@trislabcompany/framework-ui` in `web/package.json`), each pinned to a release (tl-product-ideas D-50: until the first product built on a template is in production, a `-pr.` prerelease of an already merged framework pull request is accepted; never one of an unmerged pull request). Copied
+`@trislabcompany/framework-ui` in `web/package.json`), each pinned to a release (until the first product built on a template is in production, a `-pr.` prerelease of an already merged framework pull request is accepted; never one of an unmerged pull request). Copied
 framework code, a log formatter, correlation middleware or tenancy code here → **FAIL**: the change belongs in
 `tl-framework`.
 
