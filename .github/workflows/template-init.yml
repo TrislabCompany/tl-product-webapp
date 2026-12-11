@@ -67,7 +67,7 @@ jobs:
           cp -r web/node_modules /tmp/init-repo-setup/web/node_modules
           cd /tmp/init-repo-setup
           git init -q && git add -A
-          node scripts/init-repo-setup.mjs --modules '${{ matrix.modules }}' --features '${{ matrix.features }}' --name "Init test" --description "A test copy of the starter." --slug init-test --port-block 2
+          node scripts/init-repo-setup.mjs --modules '${{ matrix.modules }}' --features '${{ matrix.features }}' --name "Init test" --description "A product made by the init test." --slug init-test --port-block 2
           # Port block 2 and the database trislab_init_test (docs/local-ports.md).
           grep -qx 'WEB_PORT=20200' .env.example
           grep -qx 'POSTGRES_PORT=20222' .env.example
@@ -75,6 +75,13 @@ jobs:
           node --test scripts/ports.test.mjs
           grep -qx 'POSTGRES_DB=trislab_init_test' .env.example
           grep -qx 'name: init-test' docker-compose.yml
+          # The product's own identity: README and AGENTS.md titles, and the init script, its test and the templates gone.
+          head -n 1 README.md | grep -qx '# Init test'
+          head -n 1 AGENTS.md | grep -qx '# Init test'
+          test ! -e scripts/init-repo-setup.mjs
+          test ! -e scripts/init-repo-setup.test.mjs
+          test ! -e scripts/init
+          if grep -rIl --exclude-dir=upgrading 'tl-product-webapp' README.md AGENTS.md docs; then exit 1; fi
 
       - name: Build and test the product
         working-directory: /tmp/init-repo-setup
