@@ -1,6 +1,6 @@
 # template-webapp v0.1.0
 
-The first release of the starter as `tl-product-webapp`: a single-tenant webapp on the `tl-framework` packages, with the framework's host and modules, the log contract from the framework, a React front end on `@trislabcompany/framework-ui` in English and Slovenian, mail through Azure Communication Services, test data for the sandbox, and `init-product`, which keeps only the modules a product chooses. Before this release the repository was `tl-template-webapp`, a plain API and front end with no framework and no sign-in; a repository made from it has no `.template-version` and takes this release as an untracked update ([upgrading/README.md](README.md)).
+The first release of the starter as `tl-product-webapp`: a single-tenant webapp on the `tl-framework` packages, with the framework's host and modules, the log contract from the framework, a React front end on `@trislabcompany/framework-ui` in English and Slovenian, mail through Azure Communication Services, test data for the sandbox, and `init-repo-setup`, which keeps only the modules a product chooses. Before this release the repository was `tl-template-webapp`, a plain API and front end with no framework and no sign-in; a repository made from it has no `.template-version` and takes this release as an untracked update ([upgrading/README.md](README.md)).
 
 How it works: [modules.md](../modules.md), [architecture.md](../architecture.md) and [configuration.md](../configuration.md).
 
@@ -34,7 +34,7 @@ Yes: the first release. The API is rebuilt on the framework (`Program.cs`, the m
 - **`src/Api/Dockerfile`, `Migrator/Dockerfile`, `web/Dockerfile`, `docker-compose.yml`, `.env.example`**: the BuildKit secret `packages`, and the new local settings.
 - **`web/`**: `@trislabcompany/framework-ui`, `i18n.ts`, the language switch, the English and Slovenian parity test, the Vitest setup.
 - **`AGENTS.md`**: the Role block, the template skills block, the framework rules; `CLAUDE.md` only imports it.
-- **The staff area** (`src/Api/Features/Staff/`, `src/Migrator/StaffRoleSeeder.cs`, `web/src/features/admin/`, `docs/staff-area.md`, the `StaffAreaTests`): the optional `/admin` area guarded by Identity, off until `StaffArea__Enabled` and `PUBLIC_STAFF_AREA` are `true`. `init-product --features staff-area` keeps it.
+- **The staff area** (`src/Api/Features/Staff/`, `src/Migrator/StaffRoleSeeder.cs`, `web/src/features/admin/`, `docs/staff-area.md`, the `StaffAreaTests`): the optional `/admin` area guarded by Identity, off until `StaffArea__Enabled` and `PUBLIC_STAFF_AREA` are `true`. `init-repo-setup --features staff-area` keeps it.
 - **`.claude/rules/`, `docs/`**: the framework, the modules, tenancy, packages access, texts in both languages.
 
 ### product
@@ -45,11 +45,11 @@ Shown as a suggestion only.
 
 ### template-only
 
-- **`template-manifest.yaml`**, **`scripts/init-product.mjs`**, its tests and `scripts/init/`, the skills `release-template` and `init-product`, **`docs/template-releases.md`**, the workflows `template-release.yml` and `template-init.yml`, and these notes.
+- **`template-manifest.yaml`**, **`scripts/init-repo-setup.mjs`**, its tests and `scripts/init/`, the skills `release-template` and `init-repo-setup`, **`docs/template-releases.md`**, the workflows `template-release.yml` and `template-init.yml`, and these notes.
 
 ## Upgrade steps
 
 1. Make sure the repository can read the framework's packages and that the secrets above exist in every Environment's stamp.
 2. Take the `platform` and `shared` changes. This is a rebuild of the API's host: for a repository made from the old plain template, replace `src/Api/Program.cs`, `Platform/`, the migrator and the Dockerfiles with the starter's, keep `Features/` and `Data/`, and add `.AllowAnonymous()` to the endpoints that must stay public.
-3. Put the repository's own values in `TenancyOptions:SingleTenant`. `init-product` is for new repositories only: a repository that already exists removes a module it does not need by hand, with the steps of [modules.md](../modules.md#3-add-a-module) in reverse.
+3. Put the repository's own values in `TenancyOptions:SingleTenant`. `init-repo-setup` is for new repositories only: a repository that already exists removes a module it does not need by hand, with the steps of [modules.md](../modules.md#3-add-a-module) in reverse.
 4. Run `dotnet test src/App.slnx` and `pnpm --dir web test`. Write `.template-version` with `version: v0.1.0` and the tag's commit.

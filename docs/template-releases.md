@@ -23,19 +23,19 @@ When you add a file, give it a rule first. Choose by who changes it after the re
 - `shared`: a starting point the product team may adapt;
 - `product`: the product's own from the first day;
 - `template-only`: about maintaining the template, or only needed to make a repository from it (the init script and its input);
-- `sample`: the template's sample content, which `init-product` deletes from every new product and an update never copies. None today: the sample feature, items, is the product's starting point and stays `product`.
+- `sample`: the template's sample content, which `init-repo-setup` deletes from every new product and an update never copies. None today: the sample feature, items, is the product's starting point and stays `product`.
 
-The rules of `template-only` and `sample` come first in `template-manifest.yaml`, before the broad rules such as `scripts/**` and `src/**`, because the first matching rule wins. `init-product` finds what to delete by these classes and has no list of its own.
+The rules of `template-only` and `sample` come first in `template-manifest.yaml`, before the broad rules such as `scripts/**` and `src/**`, because the first matching rule wins. `init-repo-setup` finds what to delete by these classes and has no list of its own.
 
 ## The init script
 
-`node scripts/init-product.mjs` (input: the options, and `scripts/init/choices.json`) turns a new copy of the template into a product: [modules.md](modules.md#2-choose-the-modules-of-a-product) says what it does. A change to the template must keep it working:
+`node scripts/init-repo-setup.mjs` (input: the options, and `scripts/init/choices.json`) turns a new copy of the template into a product: [modules.md](modules.md#2-choose-the-modules-of-a-product) says what it does. A change to the template must keep it working:
 
-- A line that belongs to a framework module ends with `module:<name>` (a `using`, a `typeof` in the mediator's assemblies, the assembly in `moduleAssemblies`, a package reference, a package version), in `src/Api/Program.cs`, `src/Migrator/Program.cs`, `src/Api/Api.csproj` or `src/Directory.Packages.props`. A line of an optional feature ends with `feature:<name>`, also in `web/src/App.tsx`. Keep each tagged construct on one line. `init-product` edits only the files in `MARKED_FILES` (`scripts/init-product.mjs`); its test fails when a file with a marker is missing from the list.
+- A line that belongs to a framework module ends with `module:<name>` (a `using`, a `typeof` in the mediator's assemblies, the assembly in `moduleAssemblies`, a package reference, a package version), in `src/Api/Program.cs`, `src/Migrator/Program.cs`, `src/Api/Api.csproj` or `src/Directory.Packages.props`. A line of an optional feature ends with `feature:<name>`, also in `web/src/App.tsx`. Keep each tagged construct on one line. `init-repo-setup` edits only the files in `MARKED_FILES` (`scripts/init-repo-setup.mjs`); its test fails when a file with a marker is missing from the list.
 - A new module, or a module's own file, is added to `scripts/init/choices.json`.
 - A new path that only makes sense in the template gets the class `template-only` before the broad rules.
 
-The workflow `template-init.yml` copies the repository on every PR and push to `main`, runs the script with each choice (only Identity; every module), then builds the result and runs its unit tests and the front end's checks. `scripts/init-product.test.mjs` tests the script itself.
+The workflow `template-init.yml` copies the repository on every PR and push to `main`, runs the script with each choice (only Identity; every module), then builds the result and runs its unit tests and the front end's checks. `scripts/init-repo-setup.test.mjs` tests the script itself.
 
 ## Changing the template
 
@@ -49,7 +49,7 @@ A framework upgrade in the template is a pull request that raises `TrislabFramew
 
 The `release-template` skill does these steps:
 
-1. Choose the version from the changes since the last tag. **Breaking** means removing or renaming a path that products use, changing a `docs/` heading a skill links to, renaming a skill or a command, adding a skill name, a new required variable or secret, a change of the platform contract (a port, the non-root user, `/healthz` or `/readyz`, the names in `platform.yaml`, how settings reach the apps), raising the framework to a MINOR, or changing what `init-product` accepts. Breaking is a major version (a minor under `0.x`); a feature is a minor; a fix is a patch.
+1. Choose the version from the changes since the last tag. **Breaking** means removing or renaming a path that products use, changing a `docs/` heading a skill links to, renaming a skill or a command, adding a skill name, a new required variable or secret, a change of the platform contract (a port, the non-root user, `/healthz` or `/readyz`, the names in `platform.yaml`, how settings reach the apps), raising the framework to a MINOR, or changing what `init-repo-setup` accepts. Breaking is a major version (a minor under `0.x`); a feature is a minor; a fix is a patch.
 2. Write the notes `docs/upgrading/template-vX.Y.Z.md` (Breaking, Requires, Changes by ownership, Upgrade steps) and add a row to the table below.
 3. Open the release PR `template-webapp vX.Y.Z`.
 4. After the merge, when `ci` passes on the merge commit, the `template-release` workflow ([.github/workflows/template-release.yml](../.github/workflows/template-release.yml)) tags it `template-webapp/vX.Y.Z` (annotated, pushed alone) and publishes the GitHub Release with the notes. Nobody tags by hand. Never a `v*` tag. A tag is never moved or deleted. If it did not run, `release-template tag` starts it with the version. When `ci` failed on the merge commit, merge the fix as a normal PR, then start it: it tags the first later commit where `ci` passed, never past the next release's notes, so the release also contains the PRs merged until then. It pushes with a token of the org's GitHub App (org variable `RELEASE_APP_ID`, org secret `RELEASE_APP_PRIVATE_KEY`), the only bypass actor of the tag ruleset `release-tag-creation`.

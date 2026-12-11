@@ -101,7 +101,7 @@ test('every port Compose publishes is bound to 127.0.0.1 and set from the block'
   for (const entry of published) assert.match(entry, /^"127\.0\.0\.1:\$\{\w+_PORT:-\d+\}:\d+"$/);
 });
 
-test('every file that names a port of the block is one init-product rewrites', () => {
+test('every file that names a port of the block is one init-repo-setup rewrites', () => {
   const pattern = new RegExp(`(?<![\\d.,])(${Object.values(ports).join('|')})(?!\\d)(?!\\s*\\+)`);
   const naming = files.filter((f) => f !== 'ports.json' && pattern.test(read(f)));
   assert.deepEqual(naming.filter((f) => !PORT_FILES.includes(f)), [], 'add the file to PORT_FILES in scripts/ports.mjs');

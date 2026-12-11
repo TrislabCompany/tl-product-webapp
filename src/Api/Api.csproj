@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <!-- The framework: the building blocks the host needs, and the modules that support single-tenant mode
-       (docs/modules.md). `init-product` keeps the modules a product chooses and removes the rest. -->
+       (docs/modules.md). The lines of a module end with `module:<name>`. -->
   <ItemGroup Label="framework">
     <PackageReference Include="Trislab.Framework.Web" />
     <PackageReference Include="Trislab.Framework.Tenancy" />

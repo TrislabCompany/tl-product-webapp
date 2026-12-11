@@ -8,7 +8,7 @@ namespace Integration.Tests;
 /// <summary>
 /// Parties, registered in single-tenant mode before InvoiceDocuments, after the real migrator and its demo data
 /// (the framework's PartiesDemoData). The module's own rules are tested in tl-framework; this checks that the
-/// starter wires it: the routes answer, the demo parties are there, and a
+/// app wires it: the routes answer, the demo parties are there, and a
 /// user without the permissions gets nothing.
 /// </summary>
 public class PartiesTests(ApiFactory factory)

@@ -1,6 +1,6 @@
 ---
 name: architecture-guard
-description: Read-only check that a change keeps this webapp's architecture intact — no framework source, feature folders that don't reach into each other, platform settings read in one place, migrations only by the migrator, the API called only from api.ts, module and staff-area lines tagged for init-product, every endpoint signed-in or deliberately public, workflows untouched, every file owned in the template manifest — with the build and tests green. Use before a commit or PR, and after adding a feature or a framework module.
+description: Read-only check that a change keeps this webapp's architecture intact — no framework source, feature folders that don't reach into each other, platform settings read in one place, migrations only by the migrator, the API called only from api.ts, module and staff-area lines tagged for init-repo-setup, every endpoint signed-in or deliberately public, workflows untouched, every file owned in the template manifest — with the build and tests green. Use before a commit or PR, and after adding a feature or a framework module.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -19,7 +19,7 @@ grep -rln "^namespace Trislab\." src --include="*.cs"     # must be empty
 ```
 
 The framework comes only as packages (`TrislabFrameworkVersion` in `src/Directory.Packages.props`,
-`@trislabcompany/framework-ui` in `web/package.json`), each pinned to a release (tl-product-ideas D-50: until the first product built on a starter is in production, a `-pr.` prerelease of an already merged framework pull request is accepted; never one of an unmerged pull request). Copied
+`@trislabcompany/framework-ui` in `web/package.json`), each pinned to a release (until the first product built on a template is in production, a `-pr.` prerelease of an already merged framework pull request is accepted; never one of an unmerged pull request). Copied
 framework code, a log formatter, correlation middleware or tenancy code here → **FAIL**: the change belongs in
 `tl-framework`.
 
@@ -67,7 +67,7 @@ from `web/src/api/generated/`; after an API change they are current:
 node scripts/api-contract.mjs --check
 ```
 
-### 6. Tags for `init-product`
+### 6. Module and feature tags
 
 Every line in `src/Api/Program.cs`, `src/Migrator/Program.cs`, the csproj files, `src/Directory.Packages.props` and
 the front end that names a framework module ends with `// module:<name>` (or the file's comment form), and every
@@ -77,8 +77,7 @@ staff-area line with `// feature:staff-area`.
 grep -n "Trislab\.Modules\." src/Api/Program.cs src/Migrator/Program.cs | grep -v "module:"   # must be empty
 ```
 
-An untagged line stays behind when a product leaves the module out, and the copy no longer builds (the `init` jobs
-of `template-init.yml`). A new module also needs its choice in `scripts/init/choices.json` with the tests it removes.
+An untagged line stays behind when a product leaves the module out, and the copy no longer builds (the template's `init` jobs). A new module also needs its choice in `scripts/init/choices.json` (in the template) with the tests it removes.
 
 ### 7. Every endpoint has a permission or is deliberately public
 
@@ -147,7 +146,7 @@ Feature boundaries   : ✅ clean | ❌ {file:line} reaches into {feature}
 Platform settings    : ✅ one place | ❌ read at {file:line}
 Migrations           : ✅ migrator only, none edited | ❌ {file}
 API calls            : ✅ only api.ts, contract current | ❌ {file:line} / contract out of date
-init-product tags    : ✅ tagged | ❌ untagged {file:line}
+module/feature tags    : ✅ tagged | ❌ untagged {file:line}
 Endpoint access      : ✅ | ❌ {endpoint} public or unpermissioned / token in browser storage
 Reuse                : ✅ looked up, no cross-feature import | ❌ {what}
 Configuration / logs : ✅ | ❌ {setting or log line}

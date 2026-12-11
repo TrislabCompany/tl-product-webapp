@@ -4,33 +4,37 @@ The framework modules this app registers, what each does, and how to choose, add
 
 ## 1. The modules
 
-Every module declares which tenancy modes it supports. A webapp runs in single-tenant mode, so this starter registers every module that supports it. `Multitenancy` and `SubscriptionsUsage` need a tenant catalog and are never registered here: `ModuleLoader.SelectSupported` would drop them, and a module listed by hand that the mode does not support stops the start-up with a message that names it.
+Every module declares which tenancy modes it supports. A webapp runs in single-tenant mode, so the template registers every module that supports it. `Multitenancy` and `SubscriptionsUsage` need a tenant catalog and are never registered here: `ModuleLoader.SelectSupported` would drop them, and a module listed by hand that the mode does not support stops the start-up with a message that names it.
 
 | Module | What it does | Keep it? |
 | --- | --- | --- |
-| Identity | Sign-in with JWTs, users, roles, permissions, groups, sessions, two-factor sign-in. Every other module relies on it | Always: `init-product` never removes it |
+| Identity | Sign-in with JWTs, users, roles, permissions, groups, sessions, two-factor sign-in. Every other module relies on it | Always kept |
 | Auditing | An append-only audit trail: entity changes, security events, exceptions and HTTP activity | Recommended |
 | Files | Uploads and downloads with presigned URLs, and the users' avatars | While the product stores files |
 | Notifications | Each user's in-app inbox. Any module adds to it by publishing `UserNotificationRequestedIntegrationEvent` | Optional |
 | Translations | Texts the administrator changes without a release, by language, namespace and key, for the API's messages and the front end alike. Cached by the API and, with an ETag, by the browser. The front end reads them under `web.<namespace>` | Recommended |
 | Webhooks | The webhooks a user sets up, signed and retried | Optional |
 | Parties | The register of the people and organisations the organisation deals with: a natural or a legal person with contact data, search, duplicate warnings and do-not-contact. Other modules keep a `PartyId` and read the party through its Contracts. In the staff area, `/admin/parties` lists, searches, creates and edits them | When the product deals with people or companies, and always with InvoiceDocuments |
-| InvoiceDocuments | The documents the organisation issues to its own customers: customers (a profile on a party) and items, quotes, pro formas, invoices, credit notes and advance invoices, numbering that never changes, a PDF, e-mail, marked paid by hand, an export for the accountant. Registered with its Slovenian rule pack (`Trislab.Modules.InvoiceDocuments.Si`, VAT, numbering and the required content); a product adds the packs of the countries it serves. In the staff area, `/admin` lists the documents, creates a draft, issues it, marks an invoice paid and opens the PDF | When the organisation issues invoices. Needs Parties: `init-product` refuses `invoice-documents` without `parties` |
+| InvoiceDocuments | The documents the organisation issues to its own customers: customers (a profile on a party) and items, quotes, pro formas, invoices, credit notes and advance invoices, numbering that never changes, a PDF, e-mail, marked paid by hand, an export for the accountant. Registered with its Slovenian rule pack (`Trislab.Modules.InvoiceDocuments.Si`, VAT, numbering and the required content); a product adds the packs of the countries it serves. In the staff area, `/admin` lists the documents, creates a draft, issues it, marks an invoice paid and opens the PDF | When the organisation issues invoices. Needs Parties: `init-repo-setup` refuses `invoice-documents` without `parties` |
 
 Each module keeps its tables in a schema of its own and ships its own migrations in its package, so a product that leaves a module out gets none of its tables. The migrator applies them for the one tenant.
 
 ## 2. Choose the modules of a product
 
-A new product is a copy of this starter that registers every module above. In its first pull request, `init-product` keeps only the modules the product needs ([the skill](../.agents/skills/init-product/SKILL.md)):
+A new product is a copy of the template that registers every module above; the repository's first pull request keeps only the modules the product needs.
+
+<!-- starter-only:start -->
+`init-repo-setup` does it ([the skill](../.agents/skills/init-repo-setup/SKILL.md)):
 
 ```sh
-node scripts/init-product.mjs --modules files,notifications --slug timesheets --port-block 2 --name "Timesheets"
-node scripts/init-product.mjs --modules none --slug timesheets --port-block 2 --dry-run   # only Identity; show what would change
+node scripts/init-repo-setup.mjs --name "Timesheets" --description "Hours and absences of our staff." --slug timesheets --port-block 2 --modules files,notifications
+node scripts/init-repo-setup.mjs --name "Timesheets" --description "Hours and absences." --slug timesheets --port-block 2 --modules none --dry-run   # only Identity; show what would change
 ```
 
-It removes, never adds. A line of a source file that ends with `module:<name>` belongs to that module (a `using`, a `typeof(...)` in the mediator's assemblies, the assembly in `moduleAssemblies`, a package reference or a package version); `scripts/init/choices.json` lists the module's own files. The same run deletes the files that `template-manifest.yaml` marks `template-only`, including the script itself. Then fix the README and run `dotnet build src/App.slnx`, `dotnet test src/App.slnx` and `pnpm --dir web test`.
+It removes, never adds. A line of a source file that ends with `module:<name>` belongs to that module (a `using`, a `typeof(...)` in the mediator's assemblies, the assembly in `moduleAssemblies`, a package reference or a package version); `scripts/init/choices.json` lists the module's own files. The same run deletes the files that `template-manifest.yaml` marks `template-only`, including the script itself. It writes the product's `README.md` and the header and Role block of `AGENTS.md` from `scripts/init/readme.template` and `scripts/init/agents-header.template`, and renames the identifiers that carry the template's name (the package name, the storage key, the compose project, the database). Then read the README once and run `dotnet build src/App.slnx`, `dotnet test src/App.slnx` and `pnpm --dir web test`.
 
-A removed module leaves nothing in an existing database. Run `init-product` before the first deploy.
+A removed module leaves nothing in an existing database. Run `init-repo-setup` before the first deploy.
+<!-- starter-only:end -->
 
 ## 3. Add a module
 
@@ -38,14 +42,14 @@ A module that supports single-tenant mode, and that the product removed or the f
 
 1. Add its two packages to `src/Directory.Packages.props` (at `$(TrislabFrameworkVersion)`) and to `src/Api/Api.csproj`.
 2. Register it in `src/Api/Program.cs`: a Contracts type and the module type in the mediator's assemblies, and its assembly in `moduleAssemblies`. A missing mediator type leaves its handlers undiscovered. Do the same for `moduleAssemblies` in `src/Migrator/Program.cs`.
-3. End each line you add with `module:<name>`, so that a later `update-from-template` and `init-product` know it.
-4. Add the module to `scripts/init/choices.json` in the starter, and run the integration tests: they start the API after the real migrator.
+3. End each line you add with `module:<name>`, so that a later `update-from-template` knows it.
+4. Add the module to `scripts/init/choices.json` in the template, and run the integration tests: they start the API after the real migrator. <!-- starter-only -->
 
 A module the framework does not have yet is built in `tl-framework`, never here. The product's own modules are added by the `add-module` skill, below.
 
 ### The product's own modules
 
-A distinct domain of the product, with its own data, that other parts use through a public interface, is a product module ([D-45](https://github.com/TrislabCompany/tl-product-ideas), `docs/v1/database-migrations.md`). The [`add-module` skill](../.agents/skills/add-module/SKILL.md) adds one with `node scripts/add-module.mjs <Name>`:
+A distinct domain of the product, with its own data, that other parts use through a public interface, is a product module. The [`add-module` skill](../.agents/skills/add-module/SKILL.md) adds one with `node scripts/add-module.mjs <Name>`:
 
 - **Two projects** under `src/Modules/<Name>/`: `Modules.<Name>` (assembly `Trislab.Modules.<Name>`, the code, internal to the module) and `Modules.<Name>.Contracts` (the only thing another module may reference: commands, queries, DTOs, events, permissions).
 - **A data model** in `src/Modules/<Name>/data-model.md`, agreed before the build (D-51; step 0 of the skill; the sections are in `docs/modules.md` of `tl-framework`). The script writes a first one for the sample entity; `ModuleDataModelTests` in `Architecture.Tests` fails a product module without it. There is no allow-list here.
@@ -55,11 +59,15 @@ A distinct domain of the product, with its own data, that other parts use throug
 - **Checked** by `src/Tests/Architecture.Tests`: `ModuleBoundaryTests` runs the framework's `ModuleBoundaryChecks` (`Trislab.Framework.Testing`) on every module the app carries: a module uses another only through its Contracts, every module with a `DbContext` declares its schema, no two modules own one, and none queries another's. The test project references the package (never a host) and every module's runtime project. A product with another assembly prefix than `Trislab.Modules.` passes it to `DiscoverModules` and `AssertModulesUseOnlyContracts`. A module's own `<Name>ModuleTests` check its order, schema and permissions, and the integration tests its endpoint.
 - **Proved in CI** by `node scripts/sample-module-check.mjs`: it copies the sources, adds a sample module with the script, builds, and runs the architecture tests and, where Docker runs, the sample's integration tests. `affected-tests.mjs` runs it as the part `sample-module` when `src/`, `.config/` or the scripts change.
 
-`init-product` never touches `src/Modules/`: the product's modules are its own.
+<!-- starter-only:start -->
+`init-repo-setup` never touches `src/Modules/`: the product's modules are its own.
+<!-- starter-only:end -->
 
 ## 4. The staff area
 
-The optional `/admin` area is a feature of the starter, not a module: it uses Identity, which is always kept, and `init-product --features staff-area` keeps it (without the option, it is removed). The Parties pages (`web/src/features/parties/`, mounted at `/admin/parties` through `web/src/staffPages.ts`) belong to both the staff area and the module, the same way. The invoice pages (`web/src/features/invoice-documents/`) belong to both: they go when either the staff area or the module goes. The staff page doesn't import them: `web/src/staffSections.ts` lists what modules add to the staff area, `App.tsx` passes the list to it, and `init-product` removes a module's line from that file, or the whole file with the staff area. The documents' API keeps its own permissions, which the Admin role holds; the `Staff` role holds those the section uses (view, create, issue, mark paid, and view customers and items; and, for the Parties pages, view, create and update parties and set their contact preferences), on lines that `init-product` removes with the module. How it works and how to switch it on: [staff-area.md](staff-area.md).
+The optional `/admin` area is a feature of the app, not a module: it uses Identity, which is always kept, and a product keeps it only when it has staff pages.
+
+The Parties pages (`web/src/features/parties/`, mounted at `/admin/parties` through `web/src/staffPages.ts`) belong to both the staff area and the module, the same way. The invoice pages (`web/src/features/invoice-documents/`) belong to both: they go when either the staff area or the module goes. The staff page doesn't import them: `web/src/staffSections.ts` lists what modules add to the staff area, `App.tsx` passes the list to it, and a module's line in that file goes with the module. The documents' API keeps its own permissions, which the Admin role holds; the `Staff` role holds those the section uses (view, create, issue, mark paid, and view customers and items; and, for the Parties pages, view, create and update parties and set their contact preferences), on lines that go with the module. How it works and how to switch it on: [staff-area.md](staff-area.md). <!-- feature:staff-area -->
 
 ## 5. Test data
 

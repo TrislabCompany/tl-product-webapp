@@ -34,8 +34,7 @@ builder.Configuration.AddPlatformSettings();
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // The modules this product uses: the ones of tl-framework that support single-tenant mode (docs/modules.md).
-// A line that ends with `module:<name>` belongs to that module: `init-product` removes the lines of the modules a
-// product does not choose, here, in the migrator's Program.cs, in Api.csproj and in Directory.Packages.props
+// A line that ends with `module:<name>` belongs to that module, so that the lines of a module that is left out are removed together: here, in the migrator's Program.cs, in Api.csproj and in Directory.Packages.props
 // (docs/modules.md). A module needs its Contracts type and its module type in the mediator's assemblies, and its
 // assembly in moduleAssemblies; a missing mediator type leaves the module's handlers undiscovered.
 builder.Services.AddMediator(o =>

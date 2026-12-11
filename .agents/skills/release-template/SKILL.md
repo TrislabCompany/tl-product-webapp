@@ -29,7 +29,7 @@ Prepares one release of this template. Only in the template repository: this ski
    - renames a skill or one of its commands, or adds a skill name;
    - adds a required variable or secret of the GitHub Environments, or a setting the infrastructure must provide;
    - changes the platform contract: a port, the non-root user, `/healthz` or `/readyz`, the names of the images or apps in `platform.yaml`, the workflow names, or how settings reach the apps (`PlatformConfiguration.cs`, `/config.json`);
-   - raises the pinned framework version to a MINOR or MAJOR (`TrislabFrameworkVersion`), or changes what `init-product` accepts.
+   - raises the pinned framework version to a MINOR or MAJOR (`TrislabFrameworkVersion`), or changes what `init-repo-setup` accepts.
 4. **Propose the version** with the reason: major when breaking, minor for a feature, patch for a fix. Under `0.x`, breaking is a minor. Check it is new (`git tag -l`, `git ls-remote --tags origin`) and higher than every tag of the template. Ask the maintainer to confirm.
 5. **Write the notes** `docs/upgrading/template-vX.Y.Z.md`, with these headings:
    - **Breaking:** yes or no, and why;
@@ -37,7 +37,7 @@ Prepares one release of this template. Only in the template repository: this ski
    - **Changes by ownership:** `platform`, `shared`, `product`, `template-only`, each with what changed and the PR;
    - **Upgrade steps:** what `update-from-template` or the team does by hand, in order, or "none".
 6. **Add the release** to the table in [docs/template-releases.md](../../../docs/template-releases.md#releases).
-7. **Run the checks:** `dotnet test src/App.slnx` and `pnpm --dir web test`, which includes the manifest check (`node scripts/check-template-manifest.mjs`) and the tests of `init-product`. Fix every failure.
+7. **Run the checks:** `dotnet test src/App.slnx` and `pnpm --dir web test`, which includes the manifest check (`node scripts/check-template-manifest.mjs`) and the tests of `init-repo-setup`. Fix every failure.
 8. **Open the PR** titled `<template> vX.Y.Z`, with the notes as its body. Nothing else is done by hand: once it is merged and `ci` passes on the merge commit, the `template-release` workflow ([.github/workflows/template-release.yml](../../../.github/workflows/template-release.yml)) tags it and publishes the GitHub Release.
 
 ## tag

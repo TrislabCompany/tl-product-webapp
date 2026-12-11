@@ -23,7 +23,7 @@ public sealed class ConfigManifestTests(ApiFactory api)
     private static readonly string[] Environments = ["local", "dev", "test", "prod"];
 
     // Options classes whose section differs from their type name and that have no SectionName constant.
-    // A line that ends with `module:<name>` goes with that module (scripts/init-product.mjs).
+    // A line that ends with `module:<name>` goes with that module.
     private static readonly Dictionary<Type, string> Sections = new()
     {
         [typeof(Trislab.Modules.Files.FilesOptions)] = "Files", // module:files

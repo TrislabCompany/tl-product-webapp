@@ -34,7 +34,7 @@ Checked by: `pnpm --dir web test`, which runs `tsc --noEmit` (strict), ESLint (`
 
 ## The client contract
 
-How the front end meets the server (D-45 and D-46 of tl-product-ideas); a module's client package follows it too.
+How the front end meets the server; a module's client package follows it too.
 
 - Call the relative `/api` only, through the feature's `api.ts` and the generated types. Never put the API's address in code or in `/config.json`.
 - Gate by the user's permissions, which the server returns (`/identity/me` and `/identity/permissions`, through framework-ui's `SessionProvider`, `useCan` and `Can`) and the query cache holds. Hiding a button is a convenience: the server checks again. Never decide from a role name or a token claim.

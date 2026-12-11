@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <!-- The web app: it serves the front end's build (web/dist, copied into wwwroot by the image) and is its
-       backend-for-frontend, the framework's building block Bff (D-46 of tl-product-ideas, docs/architecture.md). -->
+       backend-for-frontend, the framework's building block Bff (docs/architecture.md). -->
 
   <ItemGroup>
     <PackageReference Include="Trislab.Framework.Bff" />

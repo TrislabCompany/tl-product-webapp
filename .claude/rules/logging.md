@@ -49,7 +49,7 @@ What this repository does: `AddTrislabPlatform` in the API's `Program.cs` and `A
 
 ## Log contract in deployed environments
 
-Every line is JSON, with the environment and stamp, the tenant, the user id and the trace id (decision D-48, tl-product-ideas). **Never the e-mail, name or phone**, in a message or in an enricher; a value that could hold personal data goes through a redaction policy. The framework redacts personal data in properties, messages and exception text, but redaction is the last defence: log the id, never the e-mail, name or address. This app has no enricher or log line of its own that writes any.
+Every line is JSON, with the environment and stamp, the tenant, the user id and the trace id. **Never the e-mail, name or phone**, in a message or in an enricher; a value that could hold personal data goes through a redaction policy. The framework redacts personal data in properties, messages and exception text, but redaction is the last defence: log the id, never the e-mail, name or address. This app has no enricher or log line of its own that writes any.
 
 ## Meters and trace sources
 

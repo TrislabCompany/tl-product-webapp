@@ -6,7 +6,7 @@ using Trislab.Framework.Web.Observability.Logging.Serilog;
 using Trislab.Framework.Web.Observability.OpenTelemetry;
 using Web;
 
-// The web app: it serves the front end's build and is its backend-for-frontend (BFF, D-46 of tl-product-ideas). The
+// The web app: it serves the front end's build and is its backend-for-frontend (BFF). The
 // browser talks only to this app, on one origin: the files, /config.json, the BFF's /bff routes and /api, which the
 // BFF forwards to the API with the session's token. The browser holds only the session cookie, never a token
 // (docs/architecture.md, .claude/rules/security.md).

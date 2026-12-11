@@ -1,0 +1,29 @@
+# {{name}}
+
+> {{description}} A web app on the Trislab platform, for one organisation: a React front end on `framework-ui`, served by the web app, its backend-for-frontend (BFF), a .NET 11 API built on the `tl-framework` packages in single-tenant mode, and a migrator, over Postgres. Start with [README.md](README.md); the detail is in [docs/](docs/).
+
+This file is the guide for every AI coding tool (Claude Code, Cursor, Codex, …). `CLAUDE.md` only imports it: edit the conventions here.
+
+## Role
+
+The same block starts the `AGENTS.md` of every Trislab repository, so an agent in any of them knows where a change belongs.
+
+- **For:** {{name}}, a web app for one organisation: {{description}}
+- **Contains:**
+  - the API host and the migrator, on the `tl-framework` packages in single-tenant mode, with the modules this app keeps registered, and the web app, the front end's backend-for-frontend;
+  - a React app on `@trislabcompany/framework-ui`, with its texts in English and Slovenian;
+  - the app's own features, modules and data;
+  - the test-data seeder, the Dockerfiles, `platform.yaml` and the workflows that call the platform's.
+- **Never contains:**
+  - framework source (only package references), and the framework's modules or building blocks;
+  - its own copies of platform glue or logging;
+  - tenancy and quotas: a webapp has one tenant and no plans;
+  - a client's contract, price or personal data (the repository is public).
+- **A change goes elsewhere when it is:**
+  - a reusable module or building block, or a fix to the log contract: `tl-framework`, then a release and a framework upgrade here;
+  - a hostname, DNS, Access, a stamp or a new repository: `tl-cloud-infrastructure`;
+  - a reusable workflow or stamp template: `tl-platform`;
+  - a change every webapp needs: the template this repository was made from (`.template-version`), then an `update-from-template` PR here.
+- **Released as:** a tag `vX.Y.Z`, made by the `release` skill.
+- **Skills:** `.agents/skills/`, listed under [Skills](#skills).
+- **Scripts:** `node scripts/precheck.mjs`, `node scripts/update-from-template.mjs` (the routine part of a template update), and the commands of the [build and test](#build-and-test) section. Add a script when the same kind of work comes back; print a summary and the errors, not a dump.

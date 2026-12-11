@@ -99,7 +99,7 @@ Every `tl-framework` pull request that changes a package publishes a prerelease 
 
 1. **Pin the prerelease** that the framework run's summary names: `TrislabFrameworkVersion` in `src/Directory.Packages.props`, and `pnpm --dir web add @trislabcompany/framework-ui@<version> --save-exact`, which updates the lockfile.
 2. **Say `Depends on TrislabCompany/tl-framework#<number>`** in the description. Each push to the framework pull request publishes a new run: pin the newest.
-3. **Prefer the release when merging.** Once the framework pull request is merged and released, set both pins to the release in the same pull request and push. Until the first product built on a starter goes to production (tl-product-ideas D-50), a starter pull request may merge while it pins the prerelease of a framework pull request that is already merged; a release that contains the change is still preferred when one exists. A prerelease of an unmerged framework pull request never merges.
+3. **Prefer the release when merging.** Once the framework pull request is merged and released, set both pins to the release in the same pull request and push. Until the first product built on the template goes to production (the platform's pre-release rule, D-50), a template pull request may merge while it pins the prerelease of a framework pull request that is already merged; a release that contains the change is still preferred when one exists. A prerelease of an unmerged framework pull request never merges.
 
 ### The images
 

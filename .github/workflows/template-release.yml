@@ -8,7 +8,7 @@ name: template-release
 # ci failed on the commit that added the notes, a run by hand tags the first later
 # commit on main where ci passed, but never past the next release's notes.
 # Template-only: never copied to a product repository. Nobody tags by hand.
-# The job runs only in the starter: a new copy still has this file until init-product
+# The job runs only in the starter: a new copy still has this file until init-repo-setup
 # has run, and must not create a template tag.
 # The tag and the Release are made with a token of the org's GitHub App (org
 # variable RELEASE_APP_ID, org secret RELEASE_APP_PRIVATE_KEY), which is a bypass

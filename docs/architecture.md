@@ -48,12 +48,14 @@ flowchart LR
 
 - The browser talks only to `web`, on the app's hostname, through Cloudflare. In a sandbox, Cloudflare Access asks for a sign-in first.
 - The web app answers the files of the React build, with the security headers nginx used to send. A path that isn't a file gets `index.html`, and the router in the browser shows the page.
-- Its BFF (the framework's `Trislab.Framework.Bff`, D-46 of tl-product-ideas) passes every request under `/api` to `api`, at `http://ca-<stamp>-api` inside the stamp, with the path unchanged and the session's access token added. The page and the API share one origin, so the API needs no CORS settings.
+- Its BFF (the framework's `Trislab.Framework.Bff`) passes every request under `/api` to `api`, at `http://ca-<stamp>-api` inside the stamp, with the path unchanged and the session's access token added. The page and the API share one origin, so the API needs no CORS settings.
 - **The browser holds no token.** A sign-in goes through the BFF like any `/api` call; the BFF keeps the tokens in its session, refreshes them, revokes the session at sign-out (`POST /bff/logout`) and gives the browser only the cookie `__Host-bff` (httpOnly, Secure, SameSite=Strict). Every unsafe call carries the `X-CSRF` header, which framework-ui's client adds; without it the BFF answers 403. Single sign-on runs the OpenID Connect code flow between the BFF and the provider ([configuration.md](configuration.md#4-single-sign-on)).
 - The sessions and the key ring that encrypts them live in the web app's memory until the stamp has a cache (`REDIS_URL`), so `web` runs one replica, and a new revision or a scale to zero signs everyone out.
 - `api` answers from Postgres.
 
-Every endpoint of the API needs a signed-in user unless it opts out with `.AllowAnonymous()`: the sample's list of items and `/api/health/info` do (adding, changing and deleting an item needs `Permissions.Items.Manage`, which the Admin and Staff roles have), so the public part of a product is explicit. Sign-in is the framework's Identity module, through the BFF: `POST /api/v1/identity/token/issue` with an e-mail and a password, with no tenant header, or single sign-on. Production hostnames are public, so a product decides which endpoints stay anonymous before its first production stamp. An app with a public part and a few staff pages uses the optional staff area under `/admin`, guarded by the same Identity ([staff-area.md](staff-area.md)).
+Every endpoint of the API needs a signed-in user unless it opts out with `.AllowAnonymous()`: the sample's list of items and `/api/health/info` do (adding, changing and deleting an item needs `Permissions.Items.Manage`, which the Admin and Staff roles have), so the public part of a product is explicit. Sign-in is the framework's Identity module, through the BFF: `POST /api/v1/identity/token/issue` with an e-mail and a password, with no tenant header, or single sign-on. Production hostnames are public, so a product decides which endpoints stay anonymous before its first production stamp.
+
+An app with a public part and a few staff pages uses the optional staff area under `/admin`, guarded by the same Identity ([staff-area.md](staff-area.md)). <!-- feature:staff-area -->
 
 ## 5. The front end
 

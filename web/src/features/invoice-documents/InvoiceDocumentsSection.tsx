@@ -33,7 +33,7 @@ const STATUS_KEYS = {
 
 // The documents the organisation issues to its customers, from the framework's InvoiceDocuments module: the list,
 // a new draft from one item, issuing, marking an invoice paid, and the PDF. The issuer's details, customers and
-// items come from the module's API; this starter shows them, and a product adds the forms it needs.
+// items come from the module's API; this app shows them, and a product adds the forms it needs.
 export default function InvoiceDocumentsSection() {
   const { t, i18n } = useTranslation("admin");
   const [documents, setDocuments] = useState<DocumentSummary[]>();

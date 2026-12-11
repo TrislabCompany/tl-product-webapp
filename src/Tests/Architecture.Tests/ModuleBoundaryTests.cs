@@ -10,7 +10,7 @@ namespace Architecture.Tests;
 /// </summary>
 public sealed class ModuleBoundaryTests
 {
-    // Identity is always kept by init-product, so one module is the least this app has; the check throws below that, so
+    // Identity is always kept, so one module is the least this app has; the check throws below that, so
     // that a project reference lost from this project cannot make the tests pass on nothing.
     private static readonly IReadOnlyList<Assembly> Modules = ModuleBoundaryChecks.DiscoverModules(minimumCount: 1);
 

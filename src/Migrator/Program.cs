@@ -74,7 +74,7 @@ if (string.IsNullOrWhiteSpace(builder.Configuration["JwtOptions:SigningKey"]))
 
 // The mediator's handlers: Api/Program.cs lists the assemblies of the modules the product uses, and the
 // mediator's source generator in the Api project registers them (a second generator here would clash). The
-// same list of modules below is edited by `init-product` too (lines ending with `module:<name>`).
+// same list of modules below follows the same rule (lines ending with `module:<name>`).
 builder.Services.AddMediator(o => o.ServiceLifetime = ServiceLifetime.Scoped);
 
 var moduleAssemblies = new Assembly[]

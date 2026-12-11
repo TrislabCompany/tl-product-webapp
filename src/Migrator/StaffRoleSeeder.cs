@@ -25,7 +25,7 @@ internal static class StaffRoleSeeder
 
     /// <summary>
     /// What the role holds: a section added to the staff area adds the permissions its page calls with, on the line
-    /// of its module, so that init-product removes them with it.
+    /// of its module, so that they are removed with it.
     /// </summary>
     public static readonly IReadOnlyList<string> Permissions =
     [

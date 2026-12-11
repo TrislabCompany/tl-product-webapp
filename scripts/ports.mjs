@@ -1,6 +1,6 @@
 // The local ports of this repository (docs/local-ports.md): block n owns 20000 + 100n to 20099 + 100n on
 // 127.0.0.1, and each service has a fixed position in it. ports.json holds this repository's block and ports.
-// scripts/ports.test.mjs checks it and every place that repeats a number; init-product writes both for a product.
+// scripts/ports.test.mjs checks it and every place that repeats a number; init-repo-setup writes both for a product.
 
 /** Each service's position in a block. A new service gets one here, in ports.json and in docs/local-ports.md. */
 export const POSITIONS = { app: 0, aspire: 15, postgres: 22, api: 2, app_bff: 4, app_dev: 6, app_preview: 8 };

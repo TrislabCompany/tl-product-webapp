@@ -11,7 +11,7 @@ paths:
 
 # Configuration and secrets
 
-Checked by: `Api.Tests` for `PlatformConfiguration` and the web app's settings, and `Integration.Tests/ConfigManifestTests.cs` for the manifests (the framework's `Trislab.Framework.Testing` checks). This is decision D-47 (tl-product-ideas). The settings, their keys and what happens when one is unset are in [docs/configuration.md](../../docs/configuration.md); the platform's names are read only in `src/Api/Platform/PlatformConfiguration.cs`, and in the web app in `src/Web/WebPlatformSettings.cs`.
+Checked by: `Api.Tests` for `PlatformConfiguration` and the web app's settings, and `Integration.Tests/ConfigManifestTests.cs` for the manifests (the framework's `Trislab.Framework.Testing` checks). This is the configuration decision of the Trislab platform (D-47). The settings, their keys and what happens when one is unset are in [docs/configuration.md](../../docs/configuration.md); the platform's names are read only in `src/Api/Platform/PlatformConfiguration.cs`, and in the web app in `src/Web/WebPlatformSettings.cs`.
 
 ## Add a setting or a secret
 
@@ -24,7 +24,7 @@ Checked by: `Api.Tests` for `PlatformConfiguration` and the web app's settings, 
 ## Names
 
 - A platform setting is `UPPER_SNAKE` (`DATABASE_URL`, `PLATFORM_STAMP`, `SEED_ADMIN_PASSWORD`); a product setting is `Section__Key` (`StaffArea__Enabled`).
-- Test data is switched on by `SEED_TEST_DATA` here; the SaaS starter calls it `SEED_DEMO`, and step 38c gives both one name. Don't add a third.
+- Test data is switched on by `SEED_TEST_DATA` here; the SaaS template calls it `SEED_DEMO`, and step 38c gives both one name. Don't add a third.
 
 ## Secrets and values
 

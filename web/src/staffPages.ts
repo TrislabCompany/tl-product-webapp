@@ -3,8 +3,7 @@
 // App.tsx passes the list to the staff page. A page's code and its texts load together, when it first opens.
 //
 // The pages call the API through the web app's BFF with the app's client, never hold a token, and hide what the
-// user's permissions don't allow; the API checks every call again. init-product removes this file with the staff
-// area (scripts/init/choices.json).
+// user's permissions don't allow; the API checks every call again. This file goes with the staff area.
 import { IDENTITY_ROUTES, type IdentityRoute, type IdentityRouteId } from "@trislabcompany/module-identity";
 import { PARTIES_ROUTES } from "@trislabcompany/module-parties"; // module:parties
 import { lazy } from "react";

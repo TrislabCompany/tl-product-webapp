@@ -165,7 +165,7 @@ The API and the front end restore the packages of `tl-framework` from GitHub Pac
 
 | Where | Token | How it gets there |
 | --- | --- | --- |
-| `ci / ci`, `deploy.yml` and `template-init.yml` | The organisation secret `PACKAGES_READ_TOKEN` (a classic token with only `read:packages`), or the workflow's `GITHUB_TOKEN` when the secret isn't there, passed as `packages-token` to the reusable workflow | The reusable workflow gives the test command `PACKAGES_TOKEN` (`nuget.config` reads it; the command writes it to `~/.npmrc` for pnpm) and every image build the BuildKit secret `packages` (`RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN` in the three Dockerfiles). No layer keeps it |
+| `ci / ci` and `deploy.yml` | The organisation secret `PACKAGES_READ_TOKEN` (a classic token with only `read:packages`), or the workflow's `GITHUB_TOKEN` when the secret isn't there, passed as `packages-token` to the reusable workflow | The reusable workflow gives the test command `PACKAGES_TOKEN` (`nuget.config` reads it; the command writes it to `~/.npmrc` for pnpm) and every image build the BuildKit secret `packages` (`RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN` in the three Dockerfiles). No layer keeps it |
 | A developer's machine | A personal token with `read:packages` | [getting-started.md](getting-started.md#1-what-you-need) |
 | Renovate | Its own | `renovate.json` |
 

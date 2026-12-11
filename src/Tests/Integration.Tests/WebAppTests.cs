@@ -12,7 +12,7 @@ using Trislab.Framework.Bff;
 namespace Integration.Tests;
 
 /// <summary>
-/// The web app in front of the API, as the browser meets it (D-46 of tl-product-ideas, docs/architecture.md): it serves
+/// The web app in front of the API, as the browser meets it (docs/architecture.md): it serves
 /// the front end with nginx's headers, and its BFF signs in through the API, keeps the tokens and gives the browser
 /// only an httpOnly cookie.
 /// </summary>
