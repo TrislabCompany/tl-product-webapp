@@ -101,3 +101,9 @@ test('the class sample is allowed for a path but not for a skill', () => {
   input.manifest = { ...input.manifest, skills: { ...manifest.skills, extra: 'sample' } };
   assert.match(checkManifest(input).join('\n'), /skill extra: ownership must be platform, shared or template-only, not sample/);
 });
+
+test("AGENTS.md that names the template's release tags fails", () => {
+  const input = valid();
+  input.agentsMd += 'Release `template-webapp/vX.Y.Z`.\n';
+  assert.match(checkManifest(input).join('\n'), /must not name the release tags/);
+});

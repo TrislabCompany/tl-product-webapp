@@ -2,6 +2,7 @@
 // every file has an ownership, every skill folder is listed with matching front matter,
 // every skill has a .claude/skills/<name>/SKILL.md pointer with the same front matter and ownership
 // (Claude Code finds skills only there), and the template block of AGENTS.md lists the skills a product repository gets.
+// AGENTS.md is copied into every product, so it must not name the template's own release tags (<template>/v...).
 // A product repository has no manifest, so there the check passes at once.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -129,6 +130,10 @@ export function checkManifest({ manifest, files, skillFiles, pointerFiles = {}, 
   }
   for (const name of Object.keys(pointerFiles)) {
     if (!(name in skillFiles)) errors.push(`.claude/skills/${name} points to no skill in .agents/skills/`);
+  }
+
+  if (agentsMd?.includes(`${manifest.template}/v`)) {
+    errors.push(`AGENTS.md is copied into every product: it must not name the release tags ${manifest.template}/v...`);
   }
 
   const listed = agentsMd === undefined ? undefined : blockSkills(agentsMd);
