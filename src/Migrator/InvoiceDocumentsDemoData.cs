@@ -15,7 +15,7 @@ namespace Migrator;
 /// a made-up Slovenian issuer (the Slovenian rule pack is registered), two customers (parties of the Parties demo data, with a customer profile), three items, and one document
 /// of each kind and state: a pro forma, a paid invoice, an open invoice, a credit note to the paid one, and a draft.
 /// Every name, number and account is invented; the tax number only passes the checksum. It runs once: an issuer
-/// profile means the data is there. The parties come first (PartiesDemoData), because a customer is a profile on a party. Delete this file with the module (init-product does).
+/// profile means the data is there. The parties come first (PartiesDemoData), because a customer is a profile on a party. Delete this file with the module.
 /// </summary>
 internal static class InvoiceDocumentsDemoData
 {

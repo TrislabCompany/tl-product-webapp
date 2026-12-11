@@ -24,7 +24,7 @@ Checked by: `Api.Tests` for `PlatformConfiguration` and the web app's settings, 
 ## Names
 
 - A platform setting is `UPPER_SNAKE` (`DATABASE_URL`, `PLATFORM_STAMP`, `SEED_ADMIN_PASSWORD`); a product setting is `Section__Key` (`StaffArea__Enabled`).
-- Test data is switched on by `SEED_TEST_DATA` here; the SaaS starter calls it `SEED_DEMO`, and step 38c gives both one name. Don't add a third.
+- Test data is switched on by `SEED_TEST_DATA` here; the SaaS template calls it `SEED_DEMO`, and step 38c gives both one name. Don't add a third.
 
 ## Secrets and values
 

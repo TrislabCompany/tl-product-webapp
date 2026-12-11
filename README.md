@@ -22,15 +22,15 @@ Use it for an app where people work with data, such as forms, lists or a workflo
 
 You don't create a repository from this starter yourself. The platform creates it when your product is onboarded: the onboarding PR in `tl-cloud-infrastructure` adds the repository to `catalog/products.yaml`, named `<customer>-webapp-<product>` (for example `trislab-webapp-timesheets`), and the pipeline creates it from this starter with its team and rules. Its `dev` Environment (the stamp) comes later, in a separate onboarding PR, once the product passes locally and Trislab says go; until then `ci / ci` passes without it and `deploy.yml` builds nothing. Don't use GitHub's "Use this template" button.
 
-In its first pull request, the new repository runs `init-product`, which keeps only the framework modules the product needs and deletes what is only for the starter ([docs/modules.md](docs/modules.md)). From then on the code, this README and `docs/` are your team's. Scaffolding improvements reach the repository as `update-from-template` pull requests, one starter release at a time ([docs/upgrading/README.md](docs/upgrading/README.md)); the framework reaches it through the version in `src/Directory.Packages.props`, raised by Renovate.
+In its first pull request, the new repository runs `init-repo-setup` with the product's name, a one-line description, its id and port block: it keeps only the framework modules the product needs, writes the product's own `README.md` and the header of `AGENTS.md`, renames what carries the starter's name, and deletes what is only for the starter ([docs/modules.md](docs/modules.md)). From then on the code, this README and `docs/` are your team's. Scaffolding improvements reach the repository as `update-from-template` pull requests, one starter release at a time ([docs/upgrading/README.md](docs/upgrading/README.md)); the framework reaches it through the version in `src/Directory.Packages.props`, raised by Renovate.
 
 ## Features included
 
 What works on the first deploy, with no change:
 
 - The sample feature, a list of items with forms, ready to replace with your own features.
-- **The framework in single-tenant mode:** one fixed tenant set in configuration, no tenant catalog, sign-up, plans or quotas. Sign-in, users, roles and sessions (Identity), the audit trail (Auditing), files, in-app notifications, webhooks, parties (the people and companies) and invoice documents are registered; `init-product` removes the ones a product does not need ([docs/modules.md](docs/modules.md)).
-- **An optional staff area under `/admin`,** for an app with a public part: staff sign in through the framework's Identity, and every `/api/admin` endpoint answers only to a user with the staff permission; a test fails if one answers without a sign-in. Administrators manage users, invitations, roles, groups and sessions there with the framework's identity pages ([docs/staff-area.md](docs/staff-area.md)). `init-product` removes it unless the product keeps it.
+- **The framework in single-tenant mode:** one fixed tenant set in configuration, no tenant catalog, sign-up, plans or quotas. Sign-in, users, roles and sessions (Identity), the audit trail (Auditing), files, in-app notifications, webhooks, parties (the people and companies) and invoice documents are registered; `init-repo-setup` removes the ones a product does not need ([docs/modules.md](docs/modules.md)).
+- **An optional staff area under `/admin`,** for an app with a public part: staff sign in through the framework's Identity, and every `/api/admin` endpoint answers only to a user with the staff permission; a test fails if one answers without a sign-in. Administrators manage users, invitations, roles, groups and sessions there with the framework's identity pages ([docs/staff-area.md](docs/staff-area.md)). `init-repo-setup` removes it unless the product keeps it.
 - **Every endpoint protected by default:** the framework requires a signed-in user unless the endpoint says `.AllowAnonymous()`. The sample's list of items and the health info are public on purpose; changing an item needs a staff sign-in. Rate limiting is on.
 - **A front end on `@trislabcompany/framework-ui`,** with every text in English and Slovenian, a language switch, and a test that fails when one language lacks a key.
 - **Mail** through Azure Communication Services, with the framework's SMTP sender; off until the stamp passes its credentials.
@@ -51,14 +51,14 @@ Sandbox hostnames are behind the platform's Zero Trust sign-in; production hostn
 
 | Technology | Version |
 | --- | --- |
-| tl-framework packages | 0.2.0 (`TrislabFrameworkVersion`), from GitHub Packages |
-| `@trislabcompany/framework-ui` | 0.2.0, with i18next 26.7.1 and react-i18next 17.1.12 |
+| tl-framework packages | 0.21.0 (`TrislabFrameworkVersion`), from GitHub Packages |
+| `@trislabcompany/framework-ui` | 0.21.0, with i18next 26.7.2 and react-i18next 17.1.12 |
 | React | 19.3.1, with React Router 8.5.1 |
 | Vite | 8.3.5 |
 | TypeScript | 5.9.3 |
 | Node.js | 24.22.3 (`node:24.22.3-alpine`, build stage of `web` only) |
 | pnpm | 10.34.9 |
-| ESLint and Vitest | ESLint 10.13.0 with `typescript-eslint` 8.72.1; Vitest 5.0.5 |
+| ESLint and Vitest | ESLint 10.15.0 with `typescript-eslint` 8.74.0; Vitest 5.0.5 |
 | .NET | SDK 11.0.100 (`global.json`), runtime 11.0.1 (`aspnet:11.0.1-resolute-chiseled`) |
 | ASP.NET Core | 11.0.0 |
 | EF Core | 11.0.0, with Npgsql's provider 11.0.0 |
@@ -81,7 +81,7 @@ Every base image is pinned by digest. Renovate will keep the versions current; u
 | `docker-compose.yml`, `.env.example` | The whole app locally |
 | `ports.json` | The local ports, all from the product's port block ([local-ports.md](docs/local-ports.md)) |
 | `platform.yaml` | The images and the sizing of each app, within the stamp's caps |
-| `template-manifest.yaml`, `scripts/` | The ownership of every path, `init-product` and the manifest check; in the starter only |
+| `template-manifest.yaml`, `scripts/` | The ownership of every path, `init-repo-setup` and the manifest check; in the starter only |
 | `.github/` | The workflows, the PR template and the code owners |
 | `.agents/skills/`, `.claude/` | The skills, and the coding rules |
 | `docs/` | The detail behind this README |
@@ -89,7 +89,7 @@ Every base image is pinned by digest. Renovate will keep the versions current; u
 ## First steps
 
 1. **Get a token for the framework's packages** ([getting-started.md](docs/getting-started.md#1-what-you-need)), then **run it locally:** `cp .env.example .env`, then `docker compose up --build`, and open <http://localhost:20000>. Several products side by side, or on a Postgres that already runs: [local-ports.md](docs/local-ports.md). Before you push, run `node scripts/affected-tests.mjs`, the tests your branch affects. [getting-started.md](docs/getting-started.md) also runs the API and the front end separately.
-2. **Open your first PR:** run `init-product` to choose the modules, then change something in `web/src/` or `src/Api/`, push a branch and open a PR. `ci / ci` must pass and a code owner must approve.
+2. **Open your first PR:** run `init-repo-setup` to choose the modules and set the name, then change something in `web/src/` or `src/Api/`, push a branch and open a PR. `ci / ci` must pass and a code owner must approve.
 3. **Deploy, release and promote:** a merge to `main` deploys to `dev`, a tag `vX.Y.Z` releases to the `release` tier, and a promotion moves a release to production. `deploy.yml` and `release.yml` do the first two, and the platform adds `promote.yml` before the first production Environment; [deployment.md](docs/deployment.md) explains how they work, and [its section 7](docs/deployment.md#7-steps-for-developers) lists your steps. The `release` skill runs them.
 4. **Add a migration:** change the model in `src/Api/Data/`, then `dotnet ef migrations add <Name>`. Keep it backward compatible once the product is in production; in development mode it may break ([AGENTS.md](AGENTS.md)). A module's migrations come in its package.
 5. **Add a setting or a secret:** add it to the stamp, then map it in `src/Api/Platform/PlatformConfiguration.cs`, and list it in `src/Api/config-manifest.json` ([configuration.md](docs/configuration.md#5-add-a-setting-or-a-secret)).
@@ -100,7 +100,7 @@ Every base image is pinned by digest. Renovate will keep the versions current; u
 - [Getting started](docs/getting-started.md): the token, running the app with Docker Compose or piece by piece, the services, and the tests.
 - [Local ports](docs/local-ports.md): every local port and the port blocks, the database and compose project of each product, a shared Postgres, and the Aspire dashboard.
 - [Architecture](docs/architecture.md): the images, the apps, the migrator, where data lives, the request path, the front end and the framework.
-- [Modules](docs/modules.md): the framework modules registered here, `init-product`, adding a module, and the test data.
+- [Modules](docs/modules.md): the framework modules registered here, `init-repo-setup`, adding a module, and the test data.
 - [The look of the app](docs/theme.md): the Trislab theme, the one file that restyles a product, and the colour check.
 - [Staff area](docs/staff-area.md): the optional `/admin` area, its permission and role, its user management, how to switch it on, and how to add a staff page.
 - [Configuration](docs/configuration.md): the settings, `PlatformConfiguration.cs`, the tenancy options, `/config.json`, the `/api` upstream, mail, and how to add a setting or a secret.

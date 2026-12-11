@@ -3,8 +3,8 @@
 #   platform       copied over the product's file on every update; the product never edits it
 #   shared         the template's change is 3-way merged into the product's file; conflicts are listed
 #   product        never touched; the template's change is shown as a suggestion
-#   template-only  never copied to a product repository; `node scripts/init-product.mjs` deletes it
-#   sample         the template's sample content: shown in the template, deleted by init-product,
+#   template-only  never copied to a product repository; `node scripts/init-repo-setup.mjs` deletes it
+#   sample         the template's sample content: shown in the template, deleted by init-repo-setup,
 #                  never copied to a product repository (none today: the sample feature, items, is the
 #                  product's starting point and stays `product`)
 # The first rule whose pattern matches a path wins. `*` matches within one folder, `**` across folders.
@@ -21,19 +21,19 @@ skills:
   release: platform
   update-from-template: platform
   release-template: template-only
-  init-product: template-only
+  init-repo-setup: template-only
 
 paths:
   # Maintaining the template itself
   - { path: template-manifest.yaml, ownership: template-only }
-  # The init script and its input: `node scripts/init-product.mjs` runs once, in the repository's first PR
-  - { path: scripts/init-product.mjs, ownership: template-only }
-  - { path: scripts/init-product.test.mjs, ownership: template-only }
+  # The init script and its input: `node scripts/init-repo-setup.mjs` runs once, in the repository's first PR
+  - { path: scripts/init-repo-setup.mjs, ownership: template-only }
+  - { path: scripts/init-repo-setup.test.mjs, ownership: template-only }
   - { path: scripts/init/**, ownership: template-only }
   - { path: .agents/skills/release-template/**, ownership: template-only }
   - { path: .claude/skills/release-template/**, ownership: template-only }
-  - { path: .agents/skills/init-product/**, ownership: template-only }
-  - { path: .claude/skills/init-product/**, ownership: template-only }
+  - { path: .agents/skills/init-repo-setup/**, ownership: template-only }
+  - { path: .claude/skills/init-repo-setup/**, ownership: template-only }
   - { path: docs/template-releases.md, ownership: template-only }
   - { path: docs/upgrading/template-*.md, ownership: template-only }
   - { path: .github/workflows/template-release.yml, ownership: template-only }
@@ -74,7 +74,7 @@ paths:
   - { path: .audit-accepted, ownership: product }
   - { path: platform.yaml, ownership: product }
   - { path: docs/brief.md, ownership: product }
-  # The product's port block, written by init-product
+  # The product's port block, written by init-repo-setup
   - { path: ports.json, ownership: product }
   - { path: web/pnpm-lock.yaml, ownership: product }
   # Generated from the product's own API: after an update that changes the API, run node scripts/api-contract.mjs

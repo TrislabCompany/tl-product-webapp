@@ -32,8 +32,8 @@ packages.
 - No framework source copied here, no log formatter, correlation middleware or tenancy code. A missing framework
   feature is a `tl-framework` change.
 - A line that belongs to a framework module ends with `// module:<name>`, and a staff-area line with
-  `// feature:staff-area`, so `init-product` can remove it. An untagged import or registration of a module breaks
-  the copies that leave the module out (CI's `init` jobs).
+  `// feature:staff-area`, so that every line of a module or feature can be found and removed together. An untagged
+  import or registration of a module breaks the copies that leave the module out (the template's `init` jobs).
 - **Reuse and the rule of three** (D-45): the PR says what was looked up in the framework's module list
   (`docs/modules.md`, the packages) before a new entity, module, endpoint group or UI section. A need that a second
   product has too is kept here with a candidate comment naming the other product, and the PR says so. A third
@@ -115,10 +115,10 @@ packages.
 - The PR title is an imperative sentence of 72 characters or fewer; no `Co-Authored-By:` or "generated with" line in
   a commit or the PR.
 - A new file has an ownership in `template-manifest.yaml` (`node scripts/check-template-manifest.mjs`). A line or
-  file only the starter has carries the `starter-only` marker.
+  file only the template has carries the `starter-only` marker.
 - Framework pins are a release, preferably. A `-pr.` prerelease in `TrislabFrameworkVersion` or
   `@trislabcompany/framework-ui` is accepted only when its framework pull request is already merged
-  (tl-product-ideas D-50, until the first product built on a starter is in production).
+  (tl-product-ideas D-50, until the first product built on a template is in production).
 - Docs travel with the change: a setting, endpoint, image or way of running is reflected in `README.md` and
   `docs/`. A changed convention changes its rule file.
 - In development mode the PR body lists every breaking change and what a product has to change.

@@ -53,7 +53,9 @@ flowchart LR
 - The sessions and the key ring that encrypts them live in the web app's memory until the stamp has a cache (`REDIS_URL`), so `web` runs one replica, and a new revision or a scale to zero signs everyone out.
 - `api` answers from Postgres.
 
-Every endpoint of the API needs a signed-in user unless it opts out with `.AllowAnonymous()`: the sample's list of items and `/api/health/info` do (adding, changing and deleting an item needs `Permissions.Items.Manage`, which the Admin and Staff roles have), so the public part of a product is explicit. Sign-in is the framework's Identity module, through the BFF: `POST /api/v1/identity/token/issue` with an e-mail and a password, with no tenant header, or single sign-on. Production hostnames are public, so a product decides which endpoints stay anonymous before its first production stamp. An app with a public part and a few staff pages uses the optional staff area under `/admin`, guarded by the same Identity ([staff-area.md](staff-area.md)).
+Every endpoint of the API needs a signed-in user unless it opts out with `.AllowAnonymous()`: the sample's list of items and `/api/health/info` do (adding, changing and deleting an item needs `Permissions.Items.Manage`, which the Admin and Staff roles have), so the public part of a product is explicit. Sign-in is the framework's Identity module, through the BFF: `POST /api/v1/identity/token/issue` with an e-mail and a password, with no tenant header, or single sign-on. Production hostnames are public, so a product decides which endpoints stay anonymous before its first production stamp.
+
+An app with a public part and a few staff pages uses the optional staff area under `/admin`, guarded by the same Identity ([staff-area.md](staff-area.md)). <!-- feature:staff-area -->
 
 ## 5. The front end
 

@@ -8,7 +8,7 @@ namespace Integration.Tests;
 /// <summary>
 /// InvoiceDocuments with its Slovenian rule pack, registered in single-tenant mode, after the real migrator and its
 /// demo data (src/Migrator/InvoiceDocumentsDemoData.cs). The module's own rules are tested in tl-framework; this
-/// checks that the starter wires it: the routes answer, the demo documents are there in each state, a PDF renders,
+/// checks that the app wires it: the routes answer, the demo documents are there in each state, a PDF renders,
 /// and a user without the permissions gets nothing.
 /// </summary>
 public class InvoiceDocumentsTests(ApiFactory factory)

@@ -4,17 +4,17 @@ How many products run on one machine at the same time, without a clash of ports,
 
 ## 1. What each product has of its own
 
-| What | Where it is set | The starter's value |
+| What | Where it is set | Default value |
 | --- | --- | --- |
 | The compose project name, so its own containers and volumes | `name:` in `docker-compose.yml` | `tl-product-webapp` |
 | The database `trislab_<slug>` | `POSTGRES_DB` and `DATABASE_URL` in `.env`, and `DATABASE_URL` in `src/Api/Properties/launchSettings.json` | `trislab_webapp` |
-| A port block: every port it opens on your machine | `ports.json`, and the files in the table below | The starter's block |
+| A port block: every port it opens on your machine | `ports.json`, and the files in the table below | Block 0 |
 
-`init-product` writes all three from the product's id and port block (`--slug`, `--port-block`). Copy `.env.example` to `.env` again after it changes.
+A product gets all three from its id and port block when it is set up. Copy `.env.example` to `.env` again after it changes.
 
 ## 2. The ports
 
-Block `n` owns the ports `20000 + 100n` to `20099 + 100n` on `127.0.0.1`, and each service has the same position in every block. `ports.json` at the repository root names this repository's block and ports. The starters have their own blocks; a product's hand-off plan names its block, from 2.
+Block `n` owns the ports `20000 + 100n` to `20099 + 100n` on `127.0.0.1`, and each service has the same position in every block. `ports.json` at the repository root names this repository's block and ports. The templates have their own blocks; a product's hand-off plan names its block, from 2.
 
 | Key in `ports.json` | Service | Port | Position | Set in |
 | --- | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # The staff area
 
-An optional `/admin` area for staff, in the same app and on the same hostname as the public part. Use it when an app has a public part with no sign-in, such as a wizard anyone may fill in, but also needs a few pages only staff may see: the list of submissions, a re-send button. An app with no public part signs every user in and needs no separate staff area. `init-product` keeps it only when the product asks for it (`--features staff-area`); in the starter it is built in and, at run time, off until it is switched on ([section 2](#2-turn-it-on)).
+An optional `/admin` area for staff, in the same app and on the same hostname as the public part. Use it when an app has a public part with no sign-in, such as a wizard anyone may fill in, but also needs a few pages only staff may see: the list of submissions, a re-send button. An app with no public part signs every user in and needs no separate staff area. It is kept only when the product has staff pages, and at run time it is off until it is switched on ([section 2](#2-turn-it-on)).
 
 The staff area is protected by the app itself, through the framework's Identity module in single-tenant mode. There is no second hostname, no second app and no Cloudflare Access in front of production: signing in, not the hostname, protects the endpoints, so a routing mistake cannot expose them. In the sandbox, the platform's Zero Trust sign-in still sits in front of the whole hostname, as it does for every sandbox.
 

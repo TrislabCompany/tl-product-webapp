@@ -20,7 +20,7 @@ The platform sets environment variables on each app. Locally, `.env` sets the sa
 | `SMTP_PASSWORD` | `api` | The secret `smtp-password`: the password of the ACS Email resource | Not set |
 | `SMTP_HOST` | `api` | Only to use another SMTP server than ACS | Not set |
 | `REDIS_URL` | `api`, `migrator` | The stamp's `cache`, when it has one | Not set |
-| `StaffArea__Enabled` | `api` | `apps[].env` of `api`: `true` maps the staff area under `/api/admin`; default `false` ([staff-area.md](staff-area.md)) | `true` |
+| `StaffArea__Enabled` | `api` | `apps[].env` of `api`: `true` maps the staff area under `/api/admin`; default `false` ([staff-area.md](staff-area.md)) | `true` <!-- feature:staff-area --> |
 | `TenancyOptions__SingleTenant__*` | `api`, `migrator` | `apps[].env`, the same values for both ([section 2a](#2a-tenancy-mode)) | `src/Api/appsettings.json` |
 | `RateLimitingOptions__*` | `api` | `apps[].env` of `api`, only to raise a limit: on by default, per tenant (1000), user (200) and address (300) a minute, and 10 sign-ins a minute per address. Never `Enabled` false | `src/Api/appsettings.json` |
 | `TrustedProxyOptions__*` | `api` | Not set: `appsettings.json` trusts the private networks and three hops (the web app's ingress, the web app, the API's ingress), so the limits and the audit see the visitor's address | `src/Api/appsettings.json` |
@@ -71,7 +71,7 @@ The values in the template (`app`, `Sample organisation`, `admin@trislab.com`) a
 
 ## 2b. The settings manifest
 
-Every setting of a host is listed in its manifest: `src/Api/config-manifest.json` for the API (the migrator reads the same settings) and `src/Web/config-manifest.json` for the web app. An entry has its `key`, the `env` variable that sets it, its `type`, a `default`, whether it is `required` or a `secret`, who sets it (`setBy`: `platform`, `stamp` or `product`), the `environments` it applies to (`local`, `dev`, `test`, `prod`), and a `description`. A required setting or a secret has no default. A setting read outside an options class, such as a logging level, is `external`. The files allow comments: a line that ends with `// module:<name>` goes when `init-product` removes that module.
+Every setting of a host is listed in its manifest: `src/Api/config-manifest.json` for the API (the migrator reads the same settings) and `src/Web/config-manifest.json` for the web app. An entry has its `key`, the `env` variable that sets it, its `type`, a `default`, whether it is `required` or a `secret`, who sets it (`setBy`: `platform`, `stamp` or `product`), the `environments` it applies to (`local`, `dev`, `test`, `prod`), and a `description`. A required setting or a secret has no default. A setting read outside an options class, such as a logging level, is `external`. The files allow comments: a line that ends with `// module:<name>` goes when `init-repo-setup` removes that module.
 
 `src/Tests/Integration.Tests/ConfigManifestTests.cs` runs the framework's checks (`Trislab.Framework.Testing`):
 
