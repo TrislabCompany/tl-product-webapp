@@ -57,6 +57,7 @@ paths:
   - { path: docs/upgrading/README.md, ownership: platform }
   - { path: CLAUDE.md, ownership: platform }
   - { path: .claude/settings.json, ownership: platform }
+  - { path: .claude/hooks/**, ownership: platform }
   - { path: renovate.json, ownership: platform }
   - { path: platform.schema.json, ownership: platform }
   - { path: scripts/check-template-manifest.mjs, ownership: platform }
