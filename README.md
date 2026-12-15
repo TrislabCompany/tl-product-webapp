@@ -59,9 +59,9 @@ Sandbox hostnames are behind the platform's Zero Trust sign-in; production hostn
 | Node.js | 24.22.3 (`node:24.22.3-alpine`, build stage of `web` only) |
 | pnpm | 10.34.9 |
 | ESLint and Vitest | ESLint 10.15.0 with `typescript-eslint` 8.74.0; Vitest 5.0.5 |
-| .NET | SDK 11.0.100 (`global.json`), runtime 11.0.1 (`aspnet:11.0.1-resolute-chiseled`) |
-| ASP.NET Core | 11.0.0 |
-| EF Core | 11.0.0, with Npgsql's provider 11.0.0 |
+| .NET | SDK 11.0.101 (`global.json`), runtime 11.0.1 (`aspnet:11.0.1-resolute-chiseled`) |
+| ASP.NET Core | 11.0.1 |
+| EF Core | 11.0.1, with Npgsql's provider 11.0.0 |
 | Postgres | 17.11 (`postgres:17.11-alpine`, in `docker-compose.yml` and the integration tests) |
 | xUnit and Testcontainers | xUnit v3 4.0.2; Testcontainers 4.16.0 |
 | Trivy | 0.74.0, in `ci / ci` |
