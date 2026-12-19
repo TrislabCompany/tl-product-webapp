@@ -71,7 +71,7 @@ These steps work from a clone of this repository alone. This repository's own ru
 | `nuget.config`, `web/.npmrc` | The GitHub Packages feeds of the framework's NuGet and npm packages |
 | `ports.json` | The local ports, one block per product ([docs/local-ports.md](docs/local-ports.md)) |
 | `platform.yaml` | The images and each app's sizing, within the stamp's caps ([docs/deployment.md](docs/deployment.md#5-platformyaml-and-the-caps)) |
-| `.github/workflows/` | `ci.yml` (the check `ci / ci`), `deploy.yml`, `release.yml`, `audit.yml`: they call the platform's reusable workflows. `template-update.yml` opens the next template update every day |
+| `.github/workflows/` | `ci.yml` (the check `ci / ci`), `deploy.yml`, `release.yml`, `audit.yml`: they call the platform's reusable workflows. The factory opens the next template update, not a workflow |
 | `template-manifest.yaml` | The ownership of every path, for `update-from-template` ([docs/template-releases.md](docs/template-releases.md)) <!-- starter-only --> |
 | `scripts/` | The affected tests, the precheck, the manifest check, the template update (`update-from-template.mjs`) |
 | `scripts/init-repo-setup.mjs`, `scripts/init/` | Turns a new copy of the template into a repository of its own, once <!-- starter-only --> |
