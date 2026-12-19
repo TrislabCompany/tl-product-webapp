@@ -20,7 +20,6 @@ skills:
   add-module: shared
   release: platform
   update-from-template: platform
-  release-template: template-only
   init-repo-setup: template-only
 
 paths:
@@ -30,13 +29,15 @@ paths:
   - { path: scripts/init-repo-setup.mjs, ownership: template-only }
   - { path: scripts/init-repo-setup.test.mjs, ownership: template-only }
   - { path: scripts/init/**, ownership: template-only }
-  - { path: .agents/skills/release-template/**, ownership: template-only }
-  - { path: .claude/skills/release-template/**, ownership: template-only }
   - { path: .agents/skills/init-repo-setup/**, ownership: template-only }
   - { path: .claude/skills/init-repo-setup/**, ownership: template-only }
   - { path: docs/template-releases.md, ownership: template-only }
   - { path: docs/upgrading/template-*.md, ownership: template-only }
-  - { path: .github/workflows/template-release.yml, ownership: template-only }
+  - { path: .github/workflows/release-please.yml, ownership: template-only }
+  - { path: release-please-config.json, ownership: template-only }
+  - { path: .release-please-manifest.json, ownership: template-only }
+  - { path: version.txt, ownership: template-only }
+  - { path: CHANGELOG.md, ownership: template-only }
   - { path: .github/workflows/template-init.yml, ownership: template-only }
 
   # The add-module skill is the template's starting point: a product may adapt it

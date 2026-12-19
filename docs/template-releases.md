@@ -47,13 +47,13 @@ A framework upgrade in the template is a pull request that raises `TrislabFramew
 
 ## Releasing
 
-The `release-template` skill does these steps:
+The template releases by itself through release-please ([.github/workflows/release-please.yml](../.github/workflows/release-please.yml), `release-please-config.json`, `.release-please-manifest.json`). Nobody tags by hand, and never a `v*` tag.
 
-1. Choose the version from the changes since the last tag. **Breaking** means removing or renaming a path that products use, changing a `docs/` heading a skill links to, renaming a skill or a command, adding a skill name, a new required variable or secret, a change of the platform contract (a port, the non-root user, `/healthz` or `/readyz`, the names in `platform.yaml`, how settings reach the apps), raising the framework to a MINOR, or changing what `init-repo-setup` accepts. Breaking is a major version (a minor under `0.x`); a feature is a minor; a fix is a patch.
-2. Write the notes `docs/upgrading/template-vX.Y.Z.md` (Breaking, Requires, Changes by ownership, Upgrade steps) and add a row to the table below.
-3. Open the release PR `template-webapp vX.Y.Z`.
-4. After the merge, when `ci` passes on the merge commit, the `template-release` workflow ([.github/workflows/template-release.yml](../.github/workflows/template-release.yml)) tags it `template-webapp/vX.Y.Z` (annotated, pushed alone) and publishes the GitHub Release with the notes. Nobody tags by hand. Never a `v*` tag. A tag is never moved or deleted. If it did not run, `release-template tag` starts it with the version. When `ci` failed on the merge commit, merge the fix as a normal PR, then start it: it tags the first later commit where `ci` passed, never past the next release's notes, so the release also contains the PRs merged until then. It pushes with a token of the org's GitHub App (org variable `RELEASE_APP_ID`, org secret `RELEASE_APP_PRIVATE_KEY`), the only bypass actor of the tag ruleset `release-tag-creation`.
-5. The canary, the first `active` repository of this template in `catalog/products.yaml` of `tl-cloud-infrastructure`, takes the release first with `update-from-template`. The others follow once its update is merged and deployed.
+1. **Title every PR as a Conventional Commit** (`feat: …`, `fix: …`, `feat!: …` for a breaking change). A squash merge uses the title, and release-please reads it. Other titles are ignored, so nothing releases. Under `0.x` a feature and a breaking change are a minor version and a fix is a patch. **Breaking** means removing or renaming a path that products use, changing a `docs/` heading a skill links to, renaming a skill or a command, adding a skill name, or a new required variable or secret of the GitHub Environments.
+2. When a change merges to `main`, release-please opens or updates one release PR `chore(main): release template-webapp X.Y.Z` with the new version and `CHANGELOG.md`. The app `trislab-release-please` opens it, so `ci / ci` runs on it.
+3. **Add the upgrade notes to the release PR's branch** (`release-please--branches--main--components--template-webapp`): `docs/upgrading/template-vX.Y.Z.md` (Breaking, Requires, Changes by ownership, Upgrade steps) and a row in the table below. `update-from-template` reads the notes at the tag, so a release without them makes every update PR ask for an agent.
+4. A person merges the release PR. release-please tags the merge commit `template-webapp/vX.Y.Z` and creates the GitHub Release. The app pushes the tag through the bypass of the tag ruleset `release-tag-creation`; if that is refused, check that the app is a bypass actor.
+5. The canary `<repository>` takes the release first with `update-from-template`. The other `active` repositories of this template in `catalog/repos.yaml` follow once its update is merged and deployed.
 
 ## Releases
 

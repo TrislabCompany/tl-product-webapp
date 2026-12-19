@@ -26,7 +26,7 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
   - a reusable workflow or stamp template: `tl-platform`;
   - a change every webapp needs: this starter, then a template release and an `update-from-template` PR in each webapp;
   - a product's plan, brief or analysis: `tl-product-ideas` (private), which writes `docs/brief.md`.
-- **Released as:** a webapp: a tag `vX.Y.Z`, made by the `release` skill. The starter itself never takes a `v*` tag: it is released only with its `release-template` skill, which a product does not have.
+- **Released as:** a webapp: a tag `vX.Y.Z`, made by the `release` skill. The starter itself never takes a `v*` tag: it is released by release-please, which a product does not have.
 - **Skills:** `.agents/skills/`, listed under [Skills](#skills).
 - **Scripts:** `node scripts/check-template-manifest.mjs`, `node scripts/update-from-template.mjs` (the routine part of a template update), the commands of the [build and test](#build-and-test) section, and in the starter `node scripts/init-repo-setup.mjs` (once, in a new copy). Add a script when the same kind of work comes back; print a summary and the errors, not a dump.
 
@@ -157,7 +157,7 @@ The rules for writing code are in `.claude/rules/`. Each has `paths:` front matt
 ## Rules
 
 - **Release, deploy and promote only with the workflows** ([docs/deployment.md](docs/deployment.md#7-steps-for-developers)). A webapp releases a tag `vX.Y.Z`, made by the `release` skill; a tag is never moved or deleted, and a wrong release is replaced by the next version.
-  The starter itself never takes a `v*` tag: it is released only with its `release-template` skill, which a product does not have. <!-- starter-only -->
+  The starter itself never takes a `v*` tag: it is released by release-please, which a product does not have. <!-- starter-only -->
 - **Don't change the workflows** in `.github/workflows/`: they only call the platform's reusable workflows. Ask the platform team.
 - **No framework source here.** Use the packages. A missing feature or a bug in a module is a change in `tl-framework`; do not copy the code, and do not write a log formatter, correlation middleware or tenancy code.
 - **Every endpoint needs a permission or is explicitly anonymous, with a reason and a test** ([.claude/rules/security.md](.claude/rules/security.md)). The framework requires a sign-in for all of them; a public endpoint says `.AllowAnonymous()` (`/api/health/info` and the sample's list of items do; changing an item needs `Permissions.Items.Manage`). A staff or admin endpoint requires a permission, never just a sign-in: staff endpoints go inside the group of `Features/Staff/StaffEndpoints.cs`, which `StaffAreaTests` checks. The server reads permissions from the database, never from the token.
@@ -183,7 +183,7 @@ Skills live in `.agents/skills/<name>/SKILL.md`, each with a pointer in `.claude
 | [`update-from-template`](.agents/skills/update-from-template/SKILL.md) | Taking the next release of the template into this repository, as one PR |
 <!-- template-skills:end -->
 
-In the starter only (never copied to a product): [`release-template`](.agents/skills/release-template/SKILL.md) prepares a template release, and [`init-repo-setup`](.agents/skills/init-repo-setup/SKILL.md) turns a new copy into a product. <!-- starter-only -->
+In the starter only (never copied to a product): [`init-repo-setup`](.agents/skills/init-repo-setup/SKILL.md) turns a new copy into a product. <!-- starter-only -->
 
 ### Project skills
 
