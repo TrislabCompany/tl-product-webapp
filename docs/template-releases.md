@@ -60,3 +60,4 @@ The template releases by itself through release-please ([.github/workflows/relea
 | Version | Breaking | Requires | Notes |
 | --- | --- | --- | --- |
 | `v0.1.0` | yes (first release: the starter on the framework packages) | `app-workflows >= v0.2.0`; `tl-framework` 0.2.0; read access to the framework's packages ([deployment.md](deployment.md#8-access-to-the-frameworks-packages)) | [template-v0.1.0.md](upgrading/template-v0.1.0.md) |
+| `v0.3.1` | no | nothing new | [template-v0.3.1.md](upgrading/template-v0.3.1.md) |
