@@ -77,8 +77,8 @@ if (string.IsNullOrWhiteSpace(builder.Configuration["JwtOptions:SigningKey"]))
 // same list of modules below follows the same rule (lines ending with `module:<name>`).
 builder.Services.AddMediator(o => o.ServiceLifetime = ServiceLifetime.Scoped);
 
-var moduleAssemblies = new Assembly[]
-{
+Assembly[] moduleAssemblies =
+[
     typeof(IdentityModule).Assembly, // module:identity
     typeof(AuditingModule).Assembly, // module:auditing
     typeof(FilesModule).Assembly, // module:files
@@ -87,8 +87,8 @@ var moduleAssemblies = new Assembly[]
     typeof(WebhooksModule).Assembly, // module:webhooks
     typeof(PartiesModule).Assembly, // module:parties
     typeof(InvoiceDocumentsModule).Assembly, // module:invoice-documents
-    // add-module:assemblies
-};
+    ..GeneratedMigratorModules.Assemblies,
+];
 
 StaffPermissions.Register(); // feature:staff-area
 ItemPermissions.Register();

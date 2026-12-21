@@ -71,6 +71,8 @@ export const RULES = [
   ['scripts/api-contract.mjs', ['contract', 'web']],
   // The add-module script and its sample-module check; the web part runs the script's unit tests.
   ['scripts/add-module.mjs', ['sample-module', 'web']],
+  // The generator writes the lists the sample module registers in, and its tests run with the front end's.
+  ['scripts/generate-modules.py', ['api', 'sample-module', 'web']],
   ['scripts/sample-module-check.mjs', ['sample-module']],
   // The front end, and the scripts and the manifest, which `pnpm --dir web test` checks.
   ['web/**', ['web']],

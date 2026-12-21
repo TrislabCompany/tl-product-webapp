@@ -6,7 +6,7 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute@sha256:6a14ece77c00a311b4328
 WORKDIR /repo
 COPY global.json nuget.config ./
 COPY src/Directory.Build.props src/Directory.Packages.props src/
-COPY src/Api/Api.csproj src/Api/
+COPY src/Api/Api.csproj src/Api/Modules.g.props src/Api/
 # The product's own modules, which the Api references (src/Api/Dockerfile).
 COPY src/Modules/ src/Modules/
 COPY src/Migrator/Migrator.csproj src/Migrator/

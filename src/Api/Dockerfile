@@ -11,7 +11,7 @@ WORKDIR /repo
 # the dependencies stay the same.
 COPY global.json nuget.config ./
 COPY src/Directory.Build.props src/Directory.Packages.props src/
-COPY src/Api/Api.csproj src/Api/
+COPY src/Api/Api.csproj src/Api/Modules.g.props src/Api/
 # The product's own modules (src/Modules, added by scripts/add-module.mjs): the Api references them, so they are
 # restored with it. The folder always exists (src/Modules/.gitkeep), also with no module.
 COPY src/Modules/ src/Modules/

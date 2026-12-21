@@ -33,37 +33,17 @@ builder.Configuration.AddPlatformSettings();
 // Enums travel as string names, as the framework's own API sends them.
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-// The modules this product uses: the ones of tl-framework that support single-tenant mode (docs/modules.md).
-// A line that ends with `module:<name>` belongs to that module, so that the lines of a module that is left out are removed together: here, in the migrator's Program.cs, in Api.csproj and in Directory.Packages.props
-// (docs/modules.md). A module needs its Contracts type and its module type in the mediator's assemblies, and its
-// assembly in moduleAssemblies; a missing mediator type leaves the module's handlers undiscovered.
-builder.Services.AddMediator(o =>
-{
-    o.ServiceLifetime = ServiceLifetime.Scoped;
-    o.Assemblies =
-    [
-        typeof(GenerateTokenCommand), // module:identity
-        typeof(GenerateTokenCommandHandler), // module:identity
-        typeof(Trislab.Modules.Auditing.Contracts.AuditEnvelope), // module:auditing
-        typeof(Trislab.Modules.Auditing.Persistence.AuditDbContext), // module:auditing
-        typeof(Trislab.Modules.Files.Contracts.v1.Commands.RequestUploadUrlCommand), // module:files
-        typeof(FilesModule), // module:files
-        typeof(Trislab.Modules.Notifications.Contracts.v1.Commands.MarkNotificationReadCommand), // module:notifications
-        typeof(NotificationsModule), // module:notifications
-        typeof(Trislab.Modules.Translations.Contracts.TranslationsContractsMarker), // module:translations
-        typeof(TranslationsModule), // module:translations
-        typeof(Trislab.Modules.Webhooks.Contracts.v1.CreateWebhookSubscription.CreateWebhookSubscriptionCommand), // module:webhooks
-        typeof(WebhooksModule), // module:webhooks
-        typeof(Trislab.Modules.Parties.Contracts.v1.Parties.CreatePartyCommand), // module:parties
-        typeof(PartiesModule), // module:parties
-        typeof(Trislab.Modules.InvoiceDocuments.Contracts.v1.Documents.IssueDocumentCommand), // module:invoice-documents
-        typeof(InvoiceDocumentsModule), // module:invoice-documents
-        // add-module:mediator (the product's own modules: node scripts/add-module.mjs <Name>)
-    ];
-});
+// The modules this product uses: the ones of tl-framework that support single-tenant mode (docs/modules.md), and the
+// product's own (src/Modules, docs/modules.md). The mediator's assemblies are generated: the framework's lines are in
+// framework-mediator.txt (a line that ends with `module:<name>` belongs to that module, so that the lines of a module
+// that is left out are removed together: there, here, in the migrator's Program.cs, in Api.csproj and in
+// Directory.Packages.props), and the product's modules' types come from their module.json, through
+// `python3 scripts/generate-modules.py` into Modules.g.cs. A module needs its Contracts type and its module type in the
+// mediator's assemblies, and its assembly in moduleAssemblies; a missing mediator type leaves its handlers undiscovered.
+builder.Services.AddGeneratedMediator();
 
-var moduleAssemblies = new Assembly[]
-{
+Assembly[] moduleAssemblies =
+[
     typeof(IdentityModule).Assembly, // module:identity
     typeof(AuditingModule).Assembly, // module:auditing
     typeof(FilesModule).Assembly, // module:files
@@ -72,8 +52,8 @@ var moduleAssemblies = new Assembly[]
     typeof(WebhooksModule).Assembly, // module:webhooks
     typeof(PartiesModule).Assembly, // module:parties
     typeof(InvoiceDocumentsModule).Assembly, // module:invoice-documents
-    // add-module:assemblies
-};
+    ..GeneratedApiModules.Assemblies,
+];
 
 // The app's own permissions, registered before the modules: the optional staff area's (docs/staff-area.md) and
 // the sample's.

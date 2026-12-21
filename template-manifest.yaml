@@ -46,6 +46,12 @@ paths:
   - { path: .claude/skills/add-module/**, ownership: shared }
   # The product's own modules (src/Modules/<Name>), added by the skill
   - { path: src/Modules/**, ownership: product }
+  # What lists the product's modules is generated from src/Modules and web/src/features/*/module.web.json by
+  # scripts/generate-modules.py: never merged from the template, rewritten by the generator
+  - { path: src/Api/Modules.g.*, ownership: product }
+  - { path: src/Migrator/Modules.g.cs, ownership: product }
+  - { path: src/Tests/Architecture.Tests/Modules.g.props, ownership: product }
+  - { path: web/src/modules.g.ts, ownership: product }
   # The tests the add-module script generates for each module are the module's own
   - { path: src/Tests/*/*ModuleTests.cs, ownership: product }
 

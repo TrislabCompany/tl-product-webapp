@@ -28,7 +28,7 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
   - a product's plan, brief or analysis: `tl-product-ideas` (private), which writes `docs/brief.md`.
 - **Released as:** a webapp: a tag `vX.Y.Z`, made by the `release` skill. The starter itself never takes a `v*` tag: it is released by release-please, which a product does not have.
 - **Skills:** `.agents/skills/`, listed under [Skills](#skills).
-- **Scripts:** `node scripts/check-template-manifest.mjs`, `node scripts/update-from-template.mjs` (the routine part of a template update), the commands of the [build and test](#build-and-test) section, and in the starter `node scripts/init-repo-setup.mjs` (once, in a new copy). Add a script when the same kind of work comes back; print a summary and the errors, not a dump.
+- **Scripts:** `node scripts/check-template-manifest.mjs`, `node scripts/update-from-template.mjs` (the routine part of a template update), `python3 scripts/generate-modules.py` (writes the generated lists of the product's modules, never edited by hand; `--check` after a merge of `main`), the commands of the [build and test](#build-and-test) section, and in the starter `node scripts/init-repo-setup.mjs` (once, in a new copy). Add a script when the same kind of work comes back; print a summary and the errors, not a dump.
 
 ## Working on a change
 

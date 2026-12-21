@@ -5,6 +5,10 @@
 import { lazy } from "react"; // module:invoice-documents
 import type { StaffSection } from "./features/admin/AdminPage";
 
+import { generatedStaffSections } from "./modules.g";
+
 export const staffSections: StaffSection[] = [
   lazy(() => import("./features/invoice-documents/InvoiceDocumentsSection")), // module:invoice-documents
+  // The product's own web features, generated from their module.web.json (docs/modules.md).
+  ...generatedStaffSections,
 ];

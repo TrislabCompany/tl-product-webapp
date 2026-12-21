@@ -27,6 +27,10 @@ import { pathToFileURL } from 'node:url';
 /** The files that may hold marked lines. */
 export const MARKED_FILES = [
   'src/Api/Program.cs',
+  // The framework modules' mediator entries and the generated file that copies them (scripts/generate-modules.py):
+  // both lose the same lines, so the generated file stays current.
+  'src/Api/framework-mediator.txt',
+  'src/Api/Modules.g.cs',
   'src/Api/Api.csproj',
   'src/Migrator/Program.cs',
   'src/Migrator/TestDataSeeder.cs',

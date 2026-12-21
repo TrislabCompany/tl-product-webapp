@@ -1,6 +1,7 @@
 import { createFrameworkI18n, namespacesFromGlob, type Catalog } from "@trislabcompany/framework-ui";
 import { identityTranslations } from "@trislabcompany/module-identity"; // feature:staff-area
 import { partiesTranslations } from "@trislabcompany/module-parties"; // module:parties
+import { generatedLazyCatalogs } from "./modules.g";
 import common from "./locales/en-US/common.json";
 import items from "./locales/en-US/items.json";
 
@@ -25,6 +26,8 @@ const lazyCatalogs = {
   ...identityTranslations["en-US"], // feature:staff-area
   // The Parties pages (staff area): the namespace `parties`. // module:parties
   ...partiesTranslations["en-US"], // module:parties
+  // The namespaces of the product's own web features, generated from their module.web.json (docs/modules.md).
+  ...generatedLazyCatalogs,
 } satisfies Record<string, () => Promise<{ default: Catalog }>>;
 
 export type LazyNamespace = keyof typeof lazyCatalogs;
