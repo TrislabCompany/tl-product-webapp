@@ -4,15 +4,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { addModule, FIRST_ORDER, insertBeforeMarker, moduleFiles, nextOrder, registrations } from './add-module.mjs';
+import { addModule, FIRST_ORDER, GENERATED, moduleFiles, nextOrder } from './add-module.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-
-test('a line is inserted before its marker, with the marker\'s indentation and the file\'s line endings', () => {
-  assert.equal(insertBeforeMarker('a\n  // m:x\nb', 'm:x', 'one\ntwo'), 'a\n  one\n  two\n  // m:x\nb');
-  assert.equal(insertBeforeMarker('a\r\n  // m:x\r\nb', 'm:x', 'one'), 'a\r\n  one\r\n  // m:x\r\nb');
-  assert.throws(() => insertBeforeMarker('a', 'm:x', 'one'), /m:x/);
-});
 
 test('the module owns a schema in a const Schema, a first order of 1000 or more, and its own Contracts project', () => {
   const files = moduleFiles('Timesheets', 1010);
@@ -27,18 +21,22 @@ test('the module owns a schema in a const Schema, a first order of 1000 or more,
   assert.doesNotMatch(csproj, /Include="Trislab\.Modules\./);
 });
 
-test('every registration marker exists in the app, so one command registers a module', () => {
-  for (const [file, marker] of registrations('Timesheets')) {
-    assert.ok(readFileSync(join(repo, file), 'utf8').includes(marker), `${file} has no ${marker}`);
-  }
+test('the module is registered by its module.json, and every generated file exists in the app', () => {
+  const files = moduleFiles('Timesheets', 1010);
+  const meta = JSON.parse(files['src/Modules/Timesheets/module.json']);
+  assert.equal(meta.moduleType, 'Trislab.Modules.Timesheets.TimesheetsModule');
+  assert.deepEqual(meta.mediator, ['Trislab.Modules.Timesheets.Contracts.TimesheetsContractsMarker', 'Trislab.Modules.Timesheets.TimesheetsModule']);
+  for (const file of GENERATED) assert.ok(existsSync(join(repo, file)), `${file} is missing`);
 });
 
-test('a dry run lists the files and the four registrations, and changes nothing', () => {
+test('a dry run lists the files and the generated lists, and changes nothing', () => {
   const written = addModule(repo, 'DryRunSample', { dryRun: true });
-  assert.ok(written.includes('src/Api/Program.cs'));
-  assert.ok(written.includes('src/Migrator/Program.cs'));
+  assert.ok(written.includes('src/Modules/DryRunSample/module.json'));
+  assert.ok(written.includes('src/Api/Modules.g.cs'));
+  assert.ok(written.includes('src/Migrator/Modules.g.cs'));
   assert.ok(written.includes('src/App.slnx'));
   assert.ok(written.some((f) => f.endsWith('DryRunSampleModuleTests.cs')));
+  assert.ok(!existsSync(join(repo, 'src/Modules/DryRunSample')));
 });
 
 test('a name must be PascalCase, and an order below 1000 or an existing module is refused', () => {
@@ -80,7 +78,7 @@ test('the images copy src/Modules before they restore, so a module\'s project re
   assert.ok(existsSync(join(repo, 'src', 'Modules', '.gitkeep')), 'src/Modules must exist with no module, or the COPY fails');
 });
 
-test('a module that exists already, or is registered already, is never overwritten', () => {
+test('a module that exists already is never overwritten', () => {
   const root = mkdtempSync(join(tmpdir(), 'add-module-'));
   mkdirSync(join(root, 'src'), { recursive: true });
   writeFileSync(join(root, 'src', 'Directory.Packages.props'), '<Project />');

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // What ci / ci runs on a change without building or testing it, run locally
-// before a pull request: Markdown lint on the changed files, the template manifest and the local ports.
+// before a pull request: Markdown lint on the changed files, the template manifest, the local ports and the generated module files.
 // This repository's own checks: keep them equal to its CI.
 //
 //   node scripts/precheck.mjs              # against origin/main
@@ -72,6 +72,8 @@ export function checks(files) {
   }
   list.push({ name: 'template manifest', command: ['node', 'scripts/check-template-manifest.mjs'] });
   list.push({ name: 'local ports', command: ['node', '--test', 'scripts/ports.test.mjs'] });
+  // The lists of the product's modules are generated; a stale one fails here as it fails in the tests.
+  list.push({ name: 'generated module files', command: [process.platform === 'win32' ? 'python' : 'python3', 'scripts/generate-modules.py', '--check'] });
   return list;
 }
 

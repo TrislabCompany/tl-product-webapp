@@ -27,6 +27,10 @@ import { pathToFileURL } from 'node:url';
 /** The files that may hold marked lines. */
 export const MARKED_FILES = [
   'src/Api/Program.cs',
+  // The framework modules' mediator entries and the generated file that copies them (scripts/generate-modules.py):
+  // both lose the same lines, so the generated file stays current.
+  'src/Api/framework-mediator.txt',
+  'src/Api/Modules.g.cs',
   'src/Api/Api.csproj',
   'src/Migrator/Program.cs',
   'src/Migrator/TestDataSeeder.cs',
@@ -427,6 +431,11 @@ function main() {
       // A folder the deletion leaves empty goes too, up to the repository root.
       for (let d = dirname(f); d !== '.' && existsSync(d) && readdirSync(d).length === 0; d = dirname(d)) rmdirSync(d);
     }
+  }
+
+  // The generated lists (scripts/generate-modules.py) name the features and the staff area: write them again for what is left.
+  if (!args.dryRun && existsSync('scripts/generate-modules.py')) {
+    execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['scripts/generate-modules.py'], { stdio: 'inherit' });
   }
 
   let problems = [];

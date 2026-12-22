@@ -9,8 +9,10 @@
 //   node scripts/add-module.mjs <Name> --no-migration # skip `dotnet ef migrations add Baseline`
 //   node scripts/add-module.mjs <Name> --root <dir>   # work in another copy of the repository (the sample-module test)
 //
-// The registration lines are inserted before the `add-module:` markers in src/Api/Api.csproj, src/Api/Program.cs,
-// src/Migrator/Program.cs, src/App.slnx and src/Tests/Architecture.Tests/Architecture.Tests.csproj.
+// Nothing shared is edited: the module's folder gets a module.json, and scripts/generate-modules.py (run at the end)
+// writes the lists that register it: src/Api/Modules.g.cs and Modules.g.props, src/Migrator/Modules.g.cs,
+// src/Tests/Architecture.Tests/Modules.g.props and the /Modules/ folders of src/App.slnx. Two modules added in
+// parallel never edit the same file.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -294,6 +296,9 @@ public sealed class List${name}EntriesQueryHandler(${name}DbContext dbContext)
     }
 }
 `,
+    // What the generator reads to register the module (scripts/generate-modules.py).
+    [`src/Modules/${name}/module.json`]: `${JSON.stringify({ moduleType: `${ns}.${name}Module`, mediator: [`${ns}.Contracts.${name}ContractsMarker`, `${ns}.${name}Module`] }, null, 2)}
+`,
     // The data model (D-51): the sample entity, in business terms; the person replaces it with the agreed one (add-module, step 0).
     [`src/Modules/${name}/data-model.md`]: `# ${name} data model
 
@@ -427,32 +432,23 @@ public class ${name}ModuleTests(ApiFactory factory)
   };
 }
 
-/** Inserts `text` (one or more lines) before the line holding `marker`, with that line's indentation. */
-export function insertBeforeMarker(source, marker, text) {
-  const eol = source.includes('\r\n') ? '\r\n' : '\n';
-  const lines = source.split(eol);
-  const index = lines.findIndex((l) => l.includes(marker));
-  if (index < 0) throw new Error(`the marker "${marker}" is missing`);
-  const indent = lines[index].match(/^\s*/)[0];
-  const added = text.split('\n').map((l) => indent + l);
-  return [...lines.slice(0, index), ...added, ...lines.slice(index)].join(eol);
-}
+/** The files scripts/generate-modules.py rewrites when a module is added. */
+export const GENERATED = ['src/Api/Modules.g.cs', 'src/Api/Modules.g.props', 'src/Migrator/Modules.g.cs', 'src/Tests/Architecture.Tests/Modules.g.props', 'src/App.slnx'];
 
-/** The registration edits: file -> [marker, text]. */
-export function registrations(name) {
-  const ns = `${PREFIX}.${name}`;
-  return [
-    ['src/Api/Api.csproj', 'add-module:references', `<ProjectReference Include="..\\Modules\\${name}\\Modules.${name}\\Modules.${name}.csproj" />`],
-    ['src/Tests/Architecture.Tests/Architecture.Tests.csproj', 'add-module:references', `<ProjectReference Include="..\\..\\Modules\\${name}\\Modules.${name}\\Modules.${name}.csproj" />`],
-    ['src/App.slnx', '<Folder Name="/Tests/">',
-      `<Folder Name="/Modules/${name}/">
-  <Project Path="Modules/${name}/Modules.${name}/Modules.${name}.csproj" />
-  <Project Path="Modules/${name}/Modules.${name}.Contracts/Modules.${name}.Contracts.csproj" />
-</Folder>`],
-    ['src/Api/Program.cs', 'add-module:mediator', `typeof(${ns}.Contracts.${name}ContractsMarker),\ntypeof(${ns}.${name}Module),`],
-    ['src/Api/Program.cs', 'add-module:assemblies', `typeof(${ns}.${name}Module).Assembly,`],
-    ['src/Migrator/Program.cs', 'add-module:assemblies', `typeof(${ns}.${name}Module).Assembly,`],
-  ];
+/** Runs the generator on `root` (the script of this repository, whatever copy of the sources `root` is). */
+export function generate(root, extra = []) {
+  const script = join(dirname(fileURLToPath(import.meta.url)), 'generate-modules.py');
+  let error;
+  for (const python of ['python3', 'python']) {
+    try {
+      execFileSync(python, [script, '--root', root, ...extra], { stdio: ['ignore', 'inherit', 'inherit'] });
+      return;
+    } catch (e) {
+      error = e;
+      if (e.code !== 'ENOENT') break;
+    }
+  }
+  throw new Error(`scripts/generate-modules.py failed (${error.message})`);
 }
 
 /** The product modules in src/Modules: their folder name and load order. */
@@ -507,25 +503,17 @@ export function addModule(root, name, { order, dryRun = false, migration = true 
   if (finalOrder < FIRST_ORDER) throw new Error(`the order is ${finalOrder}: a product module's order is ${FIRST_ORDER} or more`);
 
   const files = moduleFiles(name, finalOrder);
-  const edits = registrations(name);
   // Nothing is overwritten and nothing is registered twice: every target file and every line must be new.
   const existing = Object.keys(files).filter((f) => existsSync(join(root, f)));
   if (existing.length > 0) throw new Error(`these files exist already: ${existing.join(', ')}`);
-  // Read and check every edit before writing anything.
-  const edited = new Map();
-  for (const [file, marker, text] of edits) {
-    const current = edited.get(file) ?? readFileSync(join(root, file), 'utf8');
-    if (current.includes(text.split('\n')[0])) throw new Error(`${file} registers ${name} already`);
-    edited.set(file, insertBeforeMarker(current, marker, text));
-  }
-  if (dryRun) return [...Object.keys(files), ...edited.keys()];
+  if (dryRun) return [...Object.keys(files), ...GENERATED];
 
   for (const [file, text] of Object.entries(files)) {
     const target = join(root, file);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, text);
   }
-  for (const [file, text] of edited) writeFileSync(join(root, file), text);
+  generate(root);
 
   const rt = `src/Modules/${name}/Modules.${name}`;
   if (migration) {
@@ -536,10 +524,10 @@ export function addModule(root, name, { order, dryRun = false, migration = true 
         '--context', `${name}DbContext`, '--output-dir', 'Migrations']);
     } catch (error) {
       // Everything was checked before the first write, so the module is whole except its migration.
-      throw new Error(`the module is added and registered, but its Baseline migration failed (${error.message}); fix the build, then run the dotnet ef command of the add-module skill, step 2`);
+      throw new Error(`the module is added and its lists are generated, but its Baseline migration failed (${error.message}); fix the build, then run the dotnet ef command of the add-module skill, step 2`);
     }
   }
-  return [...Object.keys(files), ...edited.keys()];
+  return [...Object.keys(files), ...GENERATED];
 }
 
 function main(argv) {
