@@ -3,7 +3,7 @@
 // features with a menu entry) added in two worktrees merge without a conflict.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, appendFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, appendFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -21,6 +21,8 @@ function scratch() {
   const root = mkdtempSync(join(tmpdir(), 'generate-modules-'));
   copyFileSync(join(repo, '.gitattributes'), join(root, '.gitattributes'));
   for (const file of ['src/App.slnx', 'src/Api/framework-mediator.txt', 'src/Api/Modules.g.cs', 'src/Api/Modules.g.props', 'src/Migrator/Modules.g.cs', 'src/Tests/Architecture.Tests/Modules.g.props', 'web/src/modules.g.ts', 'web/src/features/admin/AdminPage.tsx']) {
+    // A product made without the staff area has no AdminPage.tsx.
+    if (!existsSync(join(repo, file))) continue;
     mkdirSync(dirname(join(root, file)), { recursive: true });
     copyFileSync(join(repo, file), join(root, file));
   }
@@ -69,7 +71,9 @@ test('a stale generated file is caught', () => {
   }
 });
 
-test('two modules added in two worktrees merge without a conflict, menu and texts included', () => {
+const hasStaffArea = existsSync(join(repo, 'web/src/features/admin/AdminPage.tsx'));
+
+test('two modules added in two worktrees merge without a conflict, menu and texts included', { skip: !hasStaffArea && 'the menu entries need the staff area' }, () => {
   const root = scratch();
   try {
     git(root, 'worktree', 'add', '-q', '-b', 'mod-a', join(root, '..', `${root.split(/[\\/]/).pop()}-a`), 'main');
@@ -103,7 +107,7 @@ test('two modules added in two worktrees merge without a conflict, menu and text
 test('the product\'s own web features add nothing to a product without the staff area', () => {
   const root = scratch();
   try {
-    rmSync(join(root, 'web/src/features/admin'), { recursive: true });
+    rmSync(join(root, 'web/src/features/admin'), { recursive: true, force: true });
     assert.equal(generate(root).status, 0);
     assert.doesNotMatch(readFileSync(join(root, 'web/src/modules.g.ts'), 'utf8'), /StaffSection/);
   } finally {
