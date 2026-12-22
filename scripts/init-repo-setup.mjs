@@ -433,6 +433,11 @@ function main() {
     }
   }
 
+  // The generated lists (scripts/generate-modules.py) name the features and the staff area: write them again for what is left.
+  if (!args.dryRun && existsSync('scripts/generate-modules.py')) {
+    execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['scripts/generate-modules.py'], { stdio: 'inherit' });
+  }
+
   let problems = [];
   if (!args.dryRun) {
     const remaining = files.filter((f) => !deleted.has(f));
