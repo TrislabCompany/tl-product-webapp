@@ -3,6 +3,7 @@ bin/
 obj/
 node_modules/
 dist/
+__pycache__/
 
 # Local settings: .env holds local values, .env.example is the committed copy.
 .env
