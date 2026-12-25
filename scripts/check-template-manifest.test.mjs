@@ -60,6 +60,14 @@ test('an unlisted skill folder fails', () => {
   assert.match(checkManifest(input).join('\n'), /\.agents\/skills\/extra is not listed/);
 });
 
+test("the factory's copies are not the template's skills", () => {
+  const input = valid();
+  const copy = '---\n# Generated from `tl-product-ideas` (.claude/skills/uat/SKILL.md), do not edit here.\nname: uat\n---\n';
+  input.skillFiles.uat = copy;
+  input.pointerFiles.uat = copy;
+  assert.deepEqual(checkManifest(input), []);
+});
+
 test('front matter must repeat the owner and ownership', () => {
   const input = valid();
   input.skillFiles.release = skill('release', 'shared');
