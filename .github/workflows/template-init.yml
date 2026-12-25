@@ -38,7 +38,6 @@ jobs:
       contents: read
       packages: read
     env:
-      COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
       PACKAGES_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN || secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,7 +46,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
           package-manager-cache: false
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -57,8 +56,7 @@ jobs:
       - name: Copy the repository and initialise it
         run: |
           set -euo pipefail
-          corepack enable
-          corepack install --global "$(jq -r .packageManager web/package.json)"
+          npm install --global "$(jq -r .packageManager web/package.json)"
           echo "//npm.pkg.github.com/:_authToken=$PACKAGES_TOKEN" >> ~/.npmrc
           # init-repo-setup reads the manifest from the web/ dependencies, so install first, then copy.
           pnpm --dir web install --frozen-lockfile

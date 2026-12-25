@@ -5,15 +5,15 @@
 # The framework's npm and NuGet packages come from GitHub Packages, which asks for a token: the build gets it as the
 # BuildKit secret `packages` (docker build --secret id=packages,env=PACKAGES_TOKEN), and no layer keeps it.
 
-FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS front-end
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS front-end
 WORKDIR /app
-# pnpm comes from Corepack, at the version in packageManager of package.json. pnpm trusts a token only in
-# ~/.npmrc, so the same RUN writes it there, installs and deletes it. The pnpm store is a BuildKit cache mount: it
-# outlives the layers, so a changed lockfile downloads only the packages that changed.
+# Node 26 has no Corepack, so npm installs pnpm, at the version in packageManager of package.json. pnpm trusts a
+# token only in ~/.npmrc, so the same RUN writes it there, installs and deletes it. The pnpm store is a BuildKit cache
+# mount: it outlives the layers, so a changed lockfile downloads only the packages that changed.
 COPY web/package.json web/pnpm-lock.yaml web/.npmrc ./
-RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN --mount=type=cache,id=pnpm-store,target=/pnpm-store corepack enable \
-    && echo "//npm.pkg.github.com/:_authToken=${PACKAGES_TOKEN}" > ~/.npmrc \
+RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
+RUN --mount=type=secret,id=packages,env=PACKAGES_TOKEN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
+    echo "//npm.pkg.github.com/:_authToken=${PACKAGES_TOKEN}" > ~/.npmrc \
     && pnpm install --frozen-lockfile --store-dir /pnpm-store \
     && rm ~/.npmrc
 # vite.config.ts reads the ports from ../ports.json.
