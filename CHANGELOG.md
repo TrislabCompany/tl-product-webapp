@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/TrislabCompany/tl-product-webapp/compare/template-webapp/v0.4.0...template-webapp/v0.4.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* take the patched parse5 and semver so that the audit passes ([#119](https://github.com/TrislabCompany/tl-product-webapp/issues/119)) ([d7abd06](https://github.com/TrislabCompany/tl-product-webapp/commit/d7abd0698af8b2616bbbf47a8e08032439806903))
+
 ## [0.4.0](https://github.com/TrislabCompany/tl-product-webapp/compare/template-webapp/v0.3.1...template-webapp/v0.4.0) (2026-12-25)
 
 
