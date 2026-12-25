@@ -7,6 +7,7 @@
     "api": 20002,
     "app_bff": 20004,
     "app_dev": 20006,
-    "app_preview": 20008
+    "app_preview": 20008,
+    "app_prototype": 20026
   }
 }

@@ -25,6 +25,7 @@ Block `n` owns the ports `20000 + 100n` to `20099 + 100n` on `127.0.0.1`, and ea
 | `app_bff` | The web host (BFF), `dotnet run` | 20004 | 4 | `src/Web/Properties/launchSettings.json`; `web/vite.config.ts` reads `ports.json` |
 | `app_dev` | Vite dev server, `pnpm dev` | 20006 | 6 | `web/vite.config.ts` reads `ports.json`; `FrontendOptions` in `src/Api/appsettings.Development.json` |
 | `app_preview` | Built files, `pnpm preview` and browser tests | 20008 | 8 | `web/vite.config.ts` reads `ports.json` |
+| `app_prototype` | The app's UI prototype, `npm run dev` in `clients/web-prototype` | 20026 | 26 | `clients/web-prototype` reads `ports.json`; the folder exists only while a prototype is built ([the tool's guide](https://github.com/TrislabCompany/tl-framework/blob/main/packages/framework-ui-prototype/README.md)) |
 
 Ports inside containers don't change: the apps listen on 8080, Postgres on 5432. The Vite servers fail when their port is taken, they don't move to another one. Tests that start containers take random free ports. Two worktrees of one product share its block, so they can't run the app at the same time.
 
