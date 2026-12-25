@@ -54,7 +54,10 @@
   },
   "pnpm": {
     "overrides": {
-      "cross-spawn@7": "7.1.2"
+      "cross-spawn@7": "7.1.2",
+      "parse5@8": "8.1.1",
+      "semver@6": "6.3.2",
+      "semver@7": "7.8.6"
     }
   }
 }
