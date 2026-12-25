@@ -21,7 +21,7 @@ COPY ports.json /ports.json
 COPY web/ ./
 RUN pnpm build
 
-FROM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101-resolute@sha256:d50f6bd1a60bcc7a16eb0ea542e5663a7ddba5308a35f106c53e5c4465873831 AS build
 WORKDIR /repo
 # Restores first, from the project files only, so the layer is reused while the dependencies stay the same.
 COPY global.json nuget.config ./
@@ -34,7 +34,7 @@ NUGET_HTTP_CACHE_PATH=/nuget-http dotnet restore src/Web/Web.csproj
 COPY src/Web/ src/Web/
 RUN dotnet publish src/Web/Web.csproj --configuration Release --no-restore --output /app
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.1-resolute-chiseled@sha256:c0ae9f8e4c8d69cee1d66dbed6b0fcc9fbbe460ac20315ea4abd1fc11fc8adf6
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1-resolute-chiseled@sha256:a6fc620aae47a926d932f1e076c5f0e97028e39ae3619ddffb8bdc7570b163d4
 WORKDIR /app
 COPY --from=build /app .
 COPY --from=front-end /app/dist wwwroot/
