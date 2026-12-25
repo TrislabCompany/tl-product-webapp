@@ -8,8 +8,8 @@ How to run the app on your machine, and how to run the tests.
 | --- | --- | --- |
 | Docker, with Compose | Any current version | The whole app with `docker compose`, and the integration tests' Postgres |
 | .NET SDK | The version in `global.json` | The API, the migrator and their tests |
-| Node.js | 22 | The front end |
-| pnpm | From `packageManager` in `web/package.json`: run `corepack enable` once | The front end |
+| Node.js | 26 | The front end |
+| pnpm | From `packageManager` in `web/package.json`: run `npm install --global pnpm@<that version>` once | The front end |
 
 Docker is enough to run the app. The SDK, Node and pnpm are needed to work on the code and to run the tests.
 

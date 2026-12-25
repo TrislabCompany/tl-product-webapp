@@ -54,9 +54,9 @@ Sandbox hostnames are behind the platform's Zero Trust sign-in; production hostn
 | tl-framework packages | 0.22.0 (`TrislabFrameworkVersion`), from GitHub Packages |
 | `@trislabcompany/framework-ui` | 0.22.0, with i18next 26.7.2 and react-i18next 17.1.12 |
 | React | 19.3.1, with React Router 8.5.1 |
-| Vite | 8.3.5 |
+| Vite | 8.3.7 |
 | TypeScript | 5.9.3 |
-| Node.js | 24.22.3 (`node:24.22.3-alpine`, build stage of `web` only) |
+| Node.js | 26.15.1, LTS (`node:26.15.1-alpine`, build stage of `web` only) |
 | pnpm | 10.34.9 |
 | ESLint and Vitest | ESLint 10.15.0 with `typescript-eslint` 8.74.0; Vitest 5.0.5 |
 | .NET | SDK 11.0.101 (`global.json`), runtime 11.0.1 (`aspnet:11.0.1-resolute-chiseled`) |
