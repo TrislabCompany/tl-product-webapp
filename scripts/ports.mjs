@@ -3,7 +3,7 @@
 // scripts/ports.test.mjs checks it and every place that repeats a number; init-repo-setup writes both for a product.
 
 /** Each service's position in a block. A new service gets one here, in ports.json and in docs/local-ports.md. */
-export const POSITIONS = { app: 0, aspire: 15, postgres: 22, api: 2, app_bff: 4, app_dev: 6, app_preview: 8 };
+export const POSITIONS = { app: 0, aspire: 15, postgres: 22, api: 2, app_bff: 4, app_dev: 6, app_preview: 8, app_prototype: 26 };
 
 /** The files that repeat a port number. Configuration that can read ports.json does so instead (web/vite.config.ts). */
 export const PORT_FILES = [
