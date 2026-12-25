@@ -60,17 +60,27 @@ export function blockSkills(agentsMd) {
   return names;
 }
 
+// A skill that the factory copies here says so in its file. It is not the template's to list; its paths have rules.
+const COPY = /Generated from `[^`]+` \([^)]+\), do not edit here\./;
+
+/** The skills that are this repository's own: without the factory's copies. */
+function own(files) {
+  return Object.fromEntries(Object.entries(files).filter(([, text]) => !COPY.test(text ?? '')));
+}
+
 /**
  * @param {object} input
- * @param {object} input.manifest  the parsed template-manifest.yaml
+ * @param {object} input.manifest the parsed template-manifest.yaml
  * @param {string[]} input.files   every path of the repository
  * @param {Record<string, string>} input.skillFiles  folder name -> SKILL.md text (undefined when missing)
  * @param {Record<string, string>} [input.pointerFiles]  .claude/skills folder name -> SKILL.md text (undefined when missing)
  * @param {string | undefined} input.agentsMd
  * @returns {string[]} the errors
  */
-export function checkManifest({ manifest, files, skillFiles, pointerFiles = {}, agentsMd }) {
+export function checkManifest({ manifest, files, skillFiles: allSkills, pointerFiles: allPointers = {}, agentsMd }) {
   const errors = [];
+  const skillFiles = own(allSkills);
+  const pointerFiles = own(allPointers);
   if (!/^template-(website|webapp|saas)$/.test(manifest.template ?? '')) {
     errors.push(`template must be template-website, template-webapp or template-saas, not ${manifest.template}`);
   }

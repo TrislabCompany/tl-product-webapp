@@ -308,7 +308,9 @@ test('turns a copy into a repository with its own identity, and nothing of the t
     const left = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], { cwd: dir, encoding: 'utf8' }).split('\0').filter((f) => f && existsSync(join(dir, f)));
     assert.deepEqual(leftoverProblems(left, read, (f) => existsSync(join(dir, f))), []);
     // A developer without access to the private records can follow every Markdown file.
-    for (const f of left.filter((f) => f.endsWith('.md'))) assert.doesNotMatch(read(f), /tl-product-ideas/, `${f} names a private repository`);
+    // The factory's copies name it as their source; they are not the template's text.
+    const copy = /Generated from `[^`]+` \([^)]+\), do not edit here\./;
+    for (const f of left.filter((f) => f.endsWith('.md') && !copy.test(read(f)))) assert.doesNotMatch(read(f), /tl-product-ideas/, `${f} names a private repository`);
     for (const f of left.filter((f) => /\.(md|json|yml|yaml|ts|tsx|cs|csproj|html|example)$/.test(f) && !f.includes('pnpm-lock') && !f.startsWith('web/src/api/generated'))) {
       assert.doesNotMatch(read(f), /trislab_webapp/, `${f} keeps the template's database`);
     }
