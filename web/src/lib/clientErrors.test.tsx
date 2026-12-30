@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ErrorFallback } from "../ErrorFallback";
 import { startClientErrorReporting } from "./clientErrors";
 
-// The front end's errors reach the web app's BFF (D-48): the reporter is switched off under a test runner, so each test
+// The front end's errors reach the web app's BFF (ADR-017): the reporter is switched off under a test runner, so each test
 // turns it on with a fake fetch and a window of its own.
 const answer = () => vi.fn(async () => new Response(null, { status: 204 }));
 

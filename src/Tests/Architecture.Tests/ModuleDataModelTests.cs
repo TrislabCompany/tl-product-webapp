@@ -4,7 +4,7 @@ using Trislab.Framework.Testing;
 namespace Architecture.Tests;
 
 /// <summary>
-/// D-51: every product module has a <c>data-model.md</c> next to its two projects, agreed before the build.
+/// ADR-032: every product module has a <c>data-model.md</c> next to its two projects, agreed before the build.
 /// Only this product's own modules (src/Modules/&lt;Name&gt;/Modules.&lt;Name&gt;) are checked; the framework's modules
 /// are not, and there is no allow-list: a new module has its file.
 /// </summary>

@@ -12,7 +12,7 @@ using WebPlatformSettings = web::Web.WebPlatformSettings;
 namespace Integration.Tests;
 
 /// <summary>
-/// The settings manifests of the two hosts (D-47, .claude/rules/configuration.md): <c>src/Api/config-manifest.json</c>
+/// The settings manifests of the two hosts (ADR-016, .claude/rules/configuration.md): <c>src/Api/config-manifest.json</c>
 /// and <c>src/Web/config-manifest.json</c> list every setting, and these tests keep them true: every option
 /// is in its manifest and validated at start, a stamp's variables give every required value, and no value for a
 /// deployed environment sits in a committed file. The migrator reads the API's settings, so its options are the API's.

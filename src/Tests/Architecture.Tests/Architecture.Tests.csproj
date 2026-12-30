@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <!-- The module boundary checks (D-45): test projects only, never a host. -->
+    <!-- The module boundary checks (ADR-012): test projects only, never a host. -->
     <PackageReference Include="Trislab.Framework.Testing" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="xunit.v3" />

@@ -34,7 +34,7 @@ packages.
 - A line that belongs to a framework module ends with `// module:<name>`, and a staff-area line with
   `// feature:staff-area`, so that every line of a module or feature can be found and removed together. An untagged
   import or registration of a module breaks the copies that leave the module out (the template's `init` jobs).
-- **Reuse and the rule of three** (D-45): the PR says what was looked up in the framework's module list
+- **Reuse and the rule of three** (ADR-012): the PR says what was looked up in the framework's module list
   (`docs/modules.md`, the packages) before a new entity, module, endpoint group or UI section. A need that a second
   product has too is kept here with a candidate comment naming the other product, and the PR says so. A third
   product's need is a stop: the PR reports what can be shared, what stays a profile and what moving it affects, and

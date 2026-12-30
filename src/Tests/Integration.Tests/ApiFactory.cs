@@ -37,7 +37,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["DATABASE_URL"] = $"postgresql://{b.Username}:{b.Password}@{b.Host}:{b.Port}/trislab_webapp_test",
             ["PLATFORM_ENVIRONMENT"] = "test",
             ["JWT_SIGNING_KEY"] = "integration-test-signing-key-integration-test-signing-key",
-            // The links in e-mails go to the web app, as docker-compose.yml sets it; every environment validates it (D-47).
+            // The links in e-mails go to the web app, as docker-compose.yml sets it; every environment validates it (ADR-016).
             ["FrontendOptions__DefaultOrigin"] = "http://localhost:8080",
             ["SEED_ADMIN_PASSWORD"] = AdminPassword,
             ["SEED_TEST_DATA"] = "true",

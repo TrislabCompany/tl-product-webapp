@@ -15,7 +15,7 @@ A product module is the unit that keeps the product's own code apart: it owns it
 - A **feature** (an endpoint group, a page, a table of the app) stays in `src/Api/Features/<feature>/` and `AppDbContext`. Use a module only for a distinct domain with its own data that other parts of the product use through a public interface, or that may become reusable.
 - Reuse first: the framework's modules (`docs/modules.md`, and `docs/modules.md` in `tl-framework`) already cover identity, files, notifications, invoices and more. A module the framework should have is built in `tl-framework`, not here. A third product that needs yours is a report to the user, never a move.
 
-## Step 0: the data model, before any code (D-51)
+## Step 0: the data model, before any code (ADR-032)
 
 Draft `src/Modules/<Name>/data-model.md` in business terms first (the sections are in `docs/modules.md` of `tl-framework`, "The data model file"): `## Entities`, one `###` per entity with a table of its fields (shared name, kind of value, meaning, required or not), and `## Demo data`. Use the shared field names in `docs/field-names.md` of `tl-framework`, and reuse a name that exists. Ask the person only what is unclear, show the draft, and build after a yes. `Architecture.Tests` fails a product module without the file. There is no allow-list in this repository: every module has its file.
 

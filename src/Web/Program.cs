@@ -29,17 +29,17 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     }
 });
 
-// The framework's logging, as in the API (D-48): JSON lines in a stamp, the trace id on every line, personal data redacted.
+// The framework's logging, as in the API (ADR-017): JSON lines in a stamp, the trace id on every line, personal data redacted.
 // The BFF writes the front end's errors (POST /bff/client-errors) through it, so a report is one line with the trace id.
 // The request enricher reads the user and the trace from the current request.
 builder.Services.AddHttpContextAccessor();
 builder.AddTrislabLogging();
 
-// Traces and metrics, as in the API (D-48): the web app's HTTP server and its HttpClient, the BFF's sign-in, refresh and
+// Traces and metrics, as in the API (ADR-017): the web app's HTTP server and its HttpClient, the BFF's sign-in, refresh and
 // proxy calls to the API, so a request is one trace from the browser's call to the API's work in the Aspire dashboard.
 // The framework keeps /healthz, /readyz, /alive and /api/health out of the traces. The web app has no modules, so no
 // module meters. Span events and exception recording stay off: the framework's redaction does not cover span events
-// (a known gap of D-48).
+// (a known gap of ADR-017).
 builder.AddTrislabOpenTelemetry();
 
 // The sessions and the key ring that encrypts them: Redis when the stamp has a cache (REDIS_URL), shared by every

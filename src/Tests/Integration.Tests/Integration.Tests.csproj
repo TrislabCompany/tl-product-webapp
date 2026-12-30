@@ -9,7 +9,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Testcontainers.PostgreSql" />
-    <!-- The checks of config-manifest.json (D-47): test projects only, never a host. -->
+    <!-- The checks of config-manifest.json (ADR-016): test projects only, never a host. -->
     <PackageReference Include="Trislab.Framework.Testing" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.runner.visualstudio" />

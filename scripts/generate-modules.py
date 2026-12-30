@@ -15,7 +15,7 @@ list that used to be edited by hand is generated:
                                           [modules:end] comments
   web/src/modules.g.ts                    the staff sections and the lazy English texts of the web features
 
-The webapp has one database and one DbContext of its own (AppDbContext, D-26); each product module has its
+The webapp has one database and one DbContext of its own (AppDbContext, ADR-011); each product module has its
 own DbContext, schema and Migrations folder in its own project, so there is no shared EF snapshot to merge.
 
   python3 scripts/generate-modules.py           # write the files

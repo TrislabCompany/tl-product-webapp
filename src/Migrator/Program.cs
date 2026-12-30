@@ -109,7 +109,7 @@ builder.AddTrislabPlatform(o =>
     o.EnableFeatureFlags = false;
     o.EnableIdempotency = false;
     o.EnableCaching = true;
-    // The migrator builds no links to the front end, so it needs no FrontendOptions:DefaultOrigin (D-47).
+    // The migrator builds no links to the front end, so it needs no FrontendOptions:DefaultOrigin (ADR-016).
     o.EnableFrontendOrigins = false;
 });
 builder.Services.AddEventingCore(builder.Configuration);
