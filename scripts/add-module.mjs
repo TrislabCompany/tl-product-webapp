@@ -299,7 +299,7 @@ public sealed class List${name}EntriesQueryHandler(${name}DbContext dbContext)
     // What the generator reads to register the module (scripts/generate-modules.py).
     [`src/Modules/${name}/module.json`]: `${JSON.stringify({ moduleType: `${ns}.${name}Module`, mediator: [`${ns}.Contracts.${name}ContractsMarker`, `${ns}.${name}Module`] }, null, 2)}
 `,
-    // The data model (D-51): the sample entity, in business terms; the person replaces it with the agreed one (add-module, step 0).
+    // The data model (ADR-032): the sample entity, in business terms; the person replaces it with the agreed one (add-module, step 0).
     [`src/Modules/${name}/data-model.md`]: `# ${name} data model
 
 ## Entities

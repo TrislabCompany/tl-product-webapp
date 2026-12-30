@@ -33,6 +33,7 @@ const PLACES = [
 const OUTSIDE = [
   'host.docker.internal:5432', // a shared Postgres that already runs on the machine
   'localhost:4317', // the OTLP standard default the framework would send to; nothing here listens on it
+  '127.0.0.1:14318', // the shared local collector of tl-platform, named in .factory/factory.yaml
 ];
 
 // How a fixed host port is written in configuration, scripts and docs.

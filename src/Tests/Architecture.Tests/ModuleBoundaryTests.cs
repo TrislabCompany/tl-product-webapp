@@ -4,7 +4,7 @@ using Trislab.Framework.Testing;
 namespace Architecture.Tests;
 
 /// <summary>
-/// The module rules of D-45, for the framework's modules this app registers and for its own (src/Modules/):
+/// The module rules of ADR-012, for the framework's modules this app registers and for its own (src/Modules/):
 /// a module uses another only through that module's Contracts, and no module owns or queries another's schema.
 /// A product with another assembly prefix than <c>Trislab.Modules.</c> passes it to both calls.
 /// </summary>
