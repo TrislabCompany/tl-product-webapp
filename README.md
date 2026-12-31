@@ -2,6 +2,8 @@
 
 The starter for interactive web apps on the Trislab platform. Read this first; the detail is in [`docs/`](docs/).
 
+What it lets people do, without the technical detail: [docs/product/](docs/product/README.md).
+
 ## What it is
 
 A React front end built on the framework's UI package and served by the web app, a small .NET host that is also its backend-for-frontend (BFF: the browser holds a session cookie, never a token), a .NET 11 API built on the `tl-framework` packages in single-tenant mode, and a migrator that builds the Postgres schema before the API starts. The framework brings sign-in, users and roles, the audit trail, files, notifications, webhooks, mail through Azure Communication Services, background jobs and the log contract; this repository brings the host, the migrator, the app and the setup around them. The sample app keeps a list of items: you add an item, rename it, tick it as done or delete it, and the API stores the list in Postgres.
