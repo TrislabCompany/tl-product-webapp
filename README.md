@@ -6,7 +6,7 @@ The starter for interactive web apps on the Trislab platform. Read this first; t
 
 A React front end built on the framework's UI package and served by the web app, a small .NET host that is also its backend-for-frontend (BFF: the browser holds a session cookie, never a token), a .NET 11 API built on the `tl-framework` packages in single-tenant mode, and a migrator that builds the Postgres schema before the API starts. The framework brings sign-in, users and roles, the audit trail, files, notifications, webhooks, mail through Azure Communication Services, background jobs and the log contract; this repository brings the host, the migrator, the app and the setup around them. The sample app keeps a list of items: you add an item, rename it, tick it as done or delete it, and the API stores the list in Postgres.
 
-The starter is itself deployed in the Trislab sandbox, with demo data only, and is a release gate of the framework: each framework release is deployed here and smoke-tested before any product takes it.
+The starter is not deployed anywhere: the platform has no environment for it yet. It is a release gate of the framework: each framework release passes `ci / ci` here before any product takes it.
 
 ## When to use it
 
