@@ -8,7 +8,7 @@ This file is the guide for every AI coding tool (Claude Code, Cursor, Codex, …
 
 The same block starts the `AGENTS.md` of every Trislab repository, so an agent in any of them knows where a change belongs.
 
-- **For:** one webapp for one organisation made from `tl-product-webapp`, or the starter itself, which every webapp is copied from. The starter is deployed in the sandbox at `webapp.trislab.com` and is the second release gate of the framework.
+- **For:** one webapp for one organisation made from `tl-product-webapp`, or the starter itself, which every webapp is copied from. The starter's `ci / ci` is the second release gate of the framework. It can also be deployed to the sandbox at `webapp.trislab.com`, for demos and to check the deploy process.
 - **Contains:**
   - the API host and the migrator, on the `tl-framework` packages in single-tenant mode, with every module that supports that mode registered, and the web app, the front end's backend-for-frontend;
   - a React app on `@trislabcompany/framework-ui`, with its texts in English and Slovenian;

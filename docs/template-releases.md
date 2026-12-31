@@ -43,7 +43,7 @@ Every change is a PR to `main`, and `ci / ci` must pass. `update-from-template`,
 
 How developers deploy and release is written in two places that must agree: `docs/deployment.md` (section 7, "Steps for developers") and the `release` skill, which links to those headings and to the workflows' names. Change them together, and keep the headings the skill links to: changing one is breaking. A product repository gets the change only through a template release and its `update-from-template` PR, the canary first ([Releasing](#releasing)).
 
-A framework upgrade in the template is a pull request that raises `TrislabFrameworkVersion` in `src/Directory.Packages.props` to a published version, takes every MINOR in order, and passes `ci / ci` with the integration tests. The starter is deployed in the sandbox and smoke-tested with each framework release before products take it.
+A framework upgrade in the template is a pull request that raises `TrislabFrameworkVersion` in `src/Directory.Packages.props` to a published version, takes every MINOR in order, and passes `ci / ci` with the integration tests. That check is the gate before products take the release. The starter can also be deployed to the sandbox, for demos and to check the deploy process.
 
 ## Releasing
 
